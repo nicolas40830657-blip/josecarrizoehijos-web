@@ -776,7 +776,7 @@ function pintarPlan(){
 // El banner de arriba simula el clima de ahora donde está la pileta: sol, nubes, lluvia, tormenta o noche,
 // con la luz según la hora (amanecer, día, atardecer, noche). Se actualiza cada vez que abrís la app.
 var AHORA = null, ESCENAS_DEMO = [{ c: 0, dia: 1 }, { c: 2, dia: 1 }, { c: 3, dia: 1 }, { c: 61, dia: 1 }, { c: 95, dia: 1 }, { c: 1, dia: 0 }, { c: 63, dia: 0 }], ESC_I = 0;
-var IMG_CLIMA = SUPABASE_URL + '/storage/v1/object/public/web/clima/';   // fotos de fondo: sol, parcial, nublado, llovizna, tormenta, noche (.jpg)
+var IMG_CLIMA = 'img/clima/';   // fotos de fondo: sol, parcial, nublado, llovizna, tormenta, noche (.jpg)
 function escenaActual(){
   var a = AHORA || { c: 0, dia: 1, temp: null }, t = tipoClima(a.c)[0], h = new Date().getHours();
   var luz = !a.dia ? 'noche' : h < 9 ? 'amanecer' : h >= 18 ? 'tarde' : 'dia';
