@@ -48,7 +48,7 @@
       <div class="btns"><button class="btn btn--brand" id="registrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Registrar lo que hice hoy</button></div>
 
       <div class="sec-h"><h2>Lo que sigue</h2><button class="pill" id="nuevoRec">+ Recordatorio</button></div>
-      <div class="list" id="tareas"></div>
+      <div class="desl" id="tareas"></div>
 
       <div class="sec-h"><h2>Tu plan</h2></div>
       <div class="plan" id="plan"></div>
@@ -69,7 +69,7 @@
     <button data-tab="videoteca" aria-label="Videoteca" title="Videoteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></button>
   </nav>
 
-  <div class="globo" id="globo" role="status"><b>José Carrizo</b><span id="globoT"></span><div class="globo__a" id="globoA"></div><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="globo" id="globo" role="status"><img class="globo__j" src="img/jose-cabeza-azul-c.png" alt="José Carrizo"><div class="globo__c"><span id="globoT"></span><div class="globo__a" id="globoA"></div></div><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
 
 <div class="perfil" id="perfil" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="perfil__p" id="perfilP"></div></div>
@@ -386,7 +386,7 @@ function pintarAvatar(el){
   if(PILETA && PILETA.avatar) urlsFotos([PILETA.avatar]).then(function(l){ if(l[0]) el.innerHTML = '<img src="' + l[0] + '" alt="">'; });
 }
 function equipoTengo(){ return (PILETA.equipo && PILETA.equipo.items) || []; }
-function verCuenta(){
+function verCuenta(yaAbierta){
   var p = PILETA, tengo = equipoTengo(), pl = PLAN.plan;
   var kv = function(k, v){ return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; };
   var med = [p.largo, p.ancho, p.prof].every(function(x){ return x; }) ? n1(p.largo) + ' × ' + n1(p.ancho) + ' × ' + n1(p.prof) + ' m' : '';
@@ -402,20 +402,32 @@ function verCuenta(){
       (!p.m3 ? '<p class="muted" style="margin:6px 0 0;font-size:13.5px">Cargá las medidas y José calcula las dosis.</p>' : '') + '</div>' +
     '<div class="sec-h"><h2>Tu equipo</h2><small>Tocá lo que tenés</small></div>' +
     '<div class="eq" id="pfEq">' + Object.keys(EQUIPO).map(function(k){ return '<button data-eq="' + k + '"' + (tengo.indexOf(k) >= 0 ? ' class="on"' : '') + '>' + (tengo.indexOf(k) >= 0 ? OK : '') + EQUIPO[k] + '</button>'; }).join('') + '</div>' +
-    (faltan.length ? '<div class="sec-h"><h2>José te sugiere tener</h2></div><div class="list">' + faltan.slice(0, 4).map(function(x){
-      return '<div class="item"><span class="item__ic"><img src="' + JOSE_IMG + '" alt="" style="width:26px;height:26px"></span><span class="item__b"><b>' + EQUIPO[x[0]] + '</b><small style="white-space:normal">' + x[1] + '</small></span></div>'; }).join('') + '</div>' : '') +
-    '<div class="sec-h"><h2>Productos para tener en casa</h2></div><div class="card"><div class="acc" style="margin:0 0 10px">' + BASICOS.map(function(b){ return '<span class="pill">' + b + '</span>'; }).join('') + '</div>' +
-      '<p class="muted" style="margin:0 0 12px;font-size:13.5px">Los vende José Carrizo e Hijos en Mar del Plata.</p><a class="btn btn--wa btn--sm" style="width:100%" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Quería consultar por productos para mi pileta.') + '">Consultar por WhatsApp</a></div>' +
+    (faltan.length ? '<div class="sec-h"><h2>José te sugiere tener</h2><small>Deslizá</small></div><div class="desl">' + faltan.map(function(x){
+      return '<div class="sug"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><b>' + EQUIPO[x[0]] + '</b><p>' + x[1] + '</p><button class="pill" data-tengo="' + x[0] + '">Ya lo tengo</button></div>'; }).join('') + '</div>' : '') +
+    '<div class="sec-h"><h2>Productos para tener en casa</h2></div><div class="desl">' + BASICOS.map(function(b){ return '<div class="prod"><span class="prod__ic">' + IC2.frasco + '</span><b>' + b + '</b></div>'; }).join('') + '</div>' +
+      '<a class="btn btn--wa btn--sm" style="width:100%;margin-top:4px" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Quería consultar por productos para mi pileta.') + '">Consultar a José Carrizo e Hijos por WhatsApp</a>' +
     '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
   pintarAvatar($('#pfAv'));
-  // Animación: crece desde el ícono de la cuenta
-  var r = $('#cuenta').getBoundingClientRect(), pp = $('#perfilP'), o = $('#perfil');
-  o.classList.add('on'); document.body.style.overflow = 'hidden';
-  var pr = pp.getBoundingClientRect();
-  pp.style.transformOrigin = (r.left + r.width / 2 - pr.left) + 'px ' + (r.top + r.height / 2 - pr.top) + 'px';
-  pp.classList.remove('abre'); void pp.offsetWidth; pp.classList.add('abre'); pp.scrollTop = 0;
+  if(yaAbierta) return;
+  var o = $('#perfil'), pp = $('#perfilP');
+  o.classList.add('on'); document.body.style.overflow = 'hidden'; pp.scrollTop = 0;
+  animarCuenta(true);
 }
-function cerrarCuenta(){ var pp = $('#perfilP'); pp.classList.remove('abre'); $('#perfil').classList.remove('on'); document.body.style.overflow = ''; }
+// Sale de la burbujita del avatar, como cuando abrís una app en el iPhone
+function recorte(){
+  var a = $('#cuenta').getBoundingClientRect(), p = $('#perfilP').getBoundingClientRect();
+  return 'inset(' + (a.top - p.top) + 'px ' + (p.right - a.right) + 'px ' + (p.bottom - a.bottom) + 'px ' + (a.left - p.left) + 'px round ' + (a.width / 2) + 'px)';
+}
+function animarCuenta(abrir, fin){
+  var pp = $('#perfilP'), o = $('#perfil');
+  if(!pp.animate){ if(fin) fin(); return; }
+  var desde = { clipPath: recorte(), opacity: .6 }, hasta = { clipPath: 'inset(0px 0px 0px 0px round 30px)', opacity: 1 };
+  var an = pp.animate(abrir ? [desde, hasta] : [hasta, desde], { duration: abrir ? 520 : 360, easing: abrir ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,.6,1)' });
+  var hijos = $$('#perfilP > *'); hijos.forEach(function(h, i){ if(h.animate) h.animate(abrir ? [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: abrir ? 420 : 200, delay: abrir ? 80 + Math.min(i, 6) * 25 : 0, easing: 'ease-out', fill: 'backwards' }); });
+  o.animate(abrir ? [{ background: 'rgba(4,20,55,0)' }, { background: 'rgba(4,20,55,.55)' }] : [{ background: 'rgba(4,20,55,.55)' }, { background: 'rgba(4,20,55,0)' }], { duration: abrir ? 520 : 360, fill: 'forwards' });
+  an.onfinish = function(){ if(fin) fin(); };
+}
+function cerrarCuenta(){ animarCuenta(false, function(){ $('#perfil').classList.remove('on'); document.body.style.overflow = ''; $$('#perfil').forEach(function(o){ o.getAnimations && o.getAnimations().forEach(function(x){ x.cancel(); }); }); }); }
 var eqT;
 $('#perfil').addEventListener('click', function(e){
   var b;
@@ -427,6 +439,8 @@ $('#perfil').addEventListener('click', function(e){
   }, 600);
   if(e.target.closest('[data-pfed]')){ cerrarCuenta(); return formPileta(false); }
   if(e.target.closest('[data-pfsalir]')){ if(DEMO) return location.href = 'https://www.josecarrizoehijos.ar/'; return sb.auth.signOut().then(function(){ location.reload(); }); }
+  if((b = e.target.closest('[data-tengo]'))){ var kk = b.dataset.tengo, ll = equipoTengo().slice(); if(ll.indexOf(kk) < 0) ll.push(kk); PILETA.equipo = Object.assign({}, PILETA.equipo, { items: ll });
+    if(!DEMO) sb.from('dp_piletas').update({ equipo: PILETA.equipo }).eq('id', PILETA.id); toast('Anotado en tu equipo'); return verCuenta(true); }
   if((b = e.target.closest('[data-eq]'))){
     var k = b.dataset.eq, l = equipoTengo().slice(), i = l.indexOf(k);
     if(i >= 0) l.splice(i, 1); else l.push(k);
@@ -570,11 +584,11 @@ function avisoListo(id){
 /* ---------- Plan ---------- */
 var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg>';
 function pintarPlan(){
-  var pl = PLAN.plan, li = function(t){ return '<li>' + OK + t + '</li>'; };
-  var ben = li('Muchas más preguntas a José, casi sin límite') + li('Diagnóstico por foto ilimitado') + li('Los 12 pasos del piletero y la videoteca') + li('Avisos automáticos y José carga los datos por vos') + li('Sumá a tu familia o a un vecino para que la cuiden cuando no estás');
+  var pl = PLAN.plan, li = function(t){ return '<span class="ben__i">' + OK + t + '</span>'; };
+  var ben = li('Muchas más preguntas a José') + li('Diagnóstico por foto sin límite') + li('Los 12 pasos del piletero y la videoteca') + li('Avisos automáticos: José carga los datos por vos') + li('Tu familia o un vecino, para cuando no estás');
   $('#plan').innerHTML = pl === 'gratis'
-    ? '<div class="plan__top"><div><b>Plan gratis</b><small>Con la suscripción: ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes' + (inv() ? ' en invierno' : '') + '</small></div><button class="btn" id="suscribir">Suscribirme</button></div><ul>' + ben + '</ul>'
-    : '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div><ul>' + ben + '</ul><button class="btn" id="famBtn" style="margin-top:14px;background:var(--brand-light);color:var(--ink)">Agregar un familiar</button>';
+    ? '<div class="plan__top"><div><b>Plan gratis</b><small>Con la suscripción: ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes' + (inv() ? ' en invierno' : '') + '</small></div><button class="btn" id="suscribir">Suscribirme</button></div><div class="desl ben">' + ben + '</div>'
+    : '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div><div class="desl ben">' + ben + '</div><button class="btn" id="famBtn" style="margin-top:14px;background:var(--brand-light);color:var(--ink)">Agregar un familiar</button>';
 }
 
 /* ---------- Clima del banner ---------- */
@@ -631,17 +645,18 @@ function abrirHistorias(lista, mia){
   HV.lista = lista; HV.i = 0; HV.mia = !!mia; $('#globo').classList.remove('on');
   $('#hv').classList.add('on'); document.body.style.overflow = 'hidden'; verHistoria();
 }
-function cerrarHistorias(){ cancelAnimationFrame(HV.raf); $('#hv').classList.remove('on'); $('#hv').innerHTML = ''; document.body.style.overflow = ''; pintarHistorias(); }
+function cerrarHistorias(){ cancelAnimationFrame(HV.raf); pararCamara(); $('#hv').classList.remove('on'); $('#hv').innerHTML = ''; document.body.style.overflow = ''; pintarHistorias(); }
 function verHistoria(){
   var h = HV.lista[HV.i]; if(!h) return cerrarHistorias();
   VISTAS[h.id] = 1; guardarVistas();
   var bars = HV.lista.map(function(_, k){ return '<i><b style="width:' + (k < HV.i ? 100 : 0) + '%"></b></i>'; }).join('');
-  var jose = h.tipo === 'jose';
+  var jose = h.tipo === 'jose', es = h.estilo || {};
   var cuerpo = jose && !h.foto
     ? '<div class="hv__promo"><span class="jc"><img src="' + JOSE_IMG + '" alt=""></span><h2>' + esc(h.texto || '') + '</h2>' + (h.sticker ? '<p>' + esc(h.sticker) + '</p>' : '') +
       (PLAN.plan === 'gratis' ? '<button class="btn" data-hsus="1">Quiero suscribirme</button>' : '') + '</div>'
-    : '<img class="hv__img" id="hvImg" alt="Historia de ' + esc(h.autor || '') + '">' + (h.texto ? '<div class="hv__txt"><span>' + esc(h.texto) + '</span></div>' : '') +
-      (h.sticker ? '<div class="st"><img src="' + JOSE_IMG + '" alt="">' + esc(h.sticker) + '</div>' : '');
+    : '<img class="hv__img" id="hvImg" alt="Historia de ' + esc(h.autor || '') + '">' +
+      (h.texto ? '<div class="ed__t te-' + esc(es.te || 'azul') + '" style="left:' + (+es.tx || 50) + '%;top:' + (+es.ty || 40) + '%"><span>' + esc(h.texto) + '</span></div>' : '') +
+      (h.sticker ? '<div class="st ed__s" style="left:' + (+es.sx || 50) + '%;top:' + (+es.sy || 78) + '%"><span class="st__ic">' + icSticker(h.sticker) + '</span><span class="st__tx">' + esc(h.sticker) + '</span></div>' : '');
   $('#hv').innerHTML = cuerpo + '<div class="hv__bars">' + bars + '</div>' +
     '<div class="hv__top"><span class="hv__av' + (jose ? ' jose' : '') + '"><img src="' + (jose ? JOSE_IMG : '') + '" id="hvAv" alt=""></span><b>' + esc(jose ? 'José Carrizo' : (h.autor || 'Dueño')) + '</b><small>' + horasDesde(h.creada) + '</small>' +
     '<button class="hv__x" data-hx="1" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
@@ -661,7 +676,7 @@ $('#hv').addEventListener('click', function(e){
   if(e.target.closest('[data-hx]')) return cerrarHistorias();
   if((b = e.target.closest('[data-hz]'))){ HV.i = Math.max(0, HV.i + (+b.dataset.hz)); return verHistoria(); }
   if(e.target.closest('[data-hsus]')){ cerrarHistorias(); return toast('Muy pronto: suscripción con Mercado Pago'); }
-  if(e.target.closest('[data-hnueva]')){ cerrarHistorias(); return nuevaHistoria(); }
+  if(e.target.closest('[data-hnueva]')){ cancelAnimationFrame(HV.raf); return nuevaHistoria(); }
   if((b = e.target.closest('[data-hrep]'))){
     var id = b.dataset.hrep; cancelAnimationFrame(HV.raf);
     (DEMO ? Promise.resolve({}) : sb.from('dp_reportes').insert({ historia: id })).then(function(){ toast('Gracias, José la va a revisar'); HV.i++; verHistoria(); });
@@ -676,10 +691,11 @@ $('#hv').addEventListener('click', function(e){
   }
 });
 document.addEventListener('keydown', function(e){
-  if(!$('#hv').classList.contains('on') || $('.he')) return;
+  if(!$('#hv').classList.contains('on') || $('.ed') || $('.cam')) return;
   if(e.key === 'ArrowRight'){ HV.i++; verHistoria(); } else if(e.key === 'ArrowLeft'){ HV.i = Math.max(0, HV.i - 1); verHistoria(); } else if(e.key === 'Escape') cerrarHistorias();
 });
 
+function icSticker(t){ return /^Racha/.test(t) ? IC2.fuego : /cristalina/i.test(t) ? IC2.gota : /^pH/.test(t) ? IC2.frasco : /invierno/i.test(t) ? IC2.copo : '<img src="' + JOSE_IMG + '" alt="">'; }
 // Racha: semanas seguidas con al menos un registro
 function racha(){
   var sem = {}; REGS.forEach(function(r){ var d = new Date(r.fecha + 'T12:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); sem[ymd(d)] = 1; });
@@ -689,44 +705,128 @@ function racha(){
   return n;
 }
 function stickersPosibles(){
-  var l = [], r = racha(), m = ultMedicion();
-  if(r >= 1) l.push('Racha de ' + r + (r === 1 ? ' semana' : ' semanas'));
-  if(palabra()[0] === 'cristalina') l.push('Agua cristalina');
-  if(m && m.ph != null && m.cloro != null) l.push('pH ' + String(m.ph).replace('.', ',') + ' · cloro ' + String(m.cloro).replace('.', ','));
-  if(inv()) l.push('Modo invierno');
-  l.push('La cuido con José Carrizo');
+  var l = [], r = racha(), m = ultMedicion(), J = '<img src="' + JOSE_IMG + '" alt="">';
+  if(r >= 1) l.push({ t: 'Racha de ' + r + (r === 1 ? ' semana' : ' semanas'), corto: 'Racha', ic: IC2.fuego });
+  if(palabra()[0] === 'cristalina') l.push({ t: 'Agua cristalina', corto: 'Cristalina', ic: IC2.gota });
+  if(m && m.ph != null && m.cloro != null) l.push({ t: 'pH ' + n1(m.ph) + ' · cloro ' + n1(m.cloro), corto: 'pH y cloro', ic: IC2.frasco });
+  if(inv()) l.push({ t: 'Modo invierno', corto: 'Invierno', ic: IC2.copo });
+  l.push({ t: 'La cuido con José Carrizo', corto: 'José', ic: J });
   return l;
 }
-// Editor: foto + texto + sticker + consentimiento
+// Cámara propia de la app: el permiso lo recuerda el celular
+var CAM = { stream: null, frente: false };
+var IC2 = {
+  gal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+  giro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  fuego: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>',
+  gota: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg>',
+  frasco: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.6 18.4A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3.1L14 9.2V3"/></svg>',
+  copo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M4 7l16 10M20 7 4 17"/></svg>',
+  no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/></svg>'
+};
 function nuevaHistoria(){
   if(!PILETA || !PILETA.id) return;
   var gratisUsada = PLAN.plan === 'gratis' && misHistorias().some(function(h){ return h.creada.slice(0, 7) === new Date().toISOString().slice(0, 7); });
   if(gratisUsada) return sheet('<h2>Ya subiste tu historia <em>de este mes</em></h2><p class="sub">En el plan gratis podés subir 1 historia por mes. Con la suscripción, todas las que quieras.</p><div class="btns"><button class="btn btn--brand" onclick="cerrarSheet();toast(\'Muy pronto: suscripción con Mercado Pago\')">Suscribirme</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
-  pedirFoto(function(blob){
-    var url = URL.createObjectURL(blob), st = stickersPosibles(), sel = st[0];
-    $('#hv').classList.add('on'); document.body.style.overflow = 'hidden';
-    $('#hv').innerHTML = '<div class="he"><div class="he__lienzo"><img class="hv__img" src="' + url + '" alt=""><div class="hv__txt" id="heTxt" hidden><span></span></div><div class="st" id="heSt"><img src="' + JOSE_IMG + '" alt=""><span></span></div></div>' +
-      '<div class="he__ctl"><input type="text" id="heIn" maxlength="120" placeholder="Escribí algo (opcional)">' +
-      '<div class="sts" id="heSts">' + st.map(function(x, i){ return '<button type="button" data-st="' + i + '"' + (i ? '' : ' class="on"') + '>' + esc(x) + '</button>'; }).join('') + '<button type="button" data-st="-1">Sin sticker</button></div>' +
-      '<label class="he__ok"><input type="checkbox" id="heOk"><span>Acepto que otros usuarios de Mi pileta vean esta foto durante 7 días.' + (PLAN.plan === 'gratis' ? ' En el plan gratis tenés 1 historia por mes.' : '') + '</span></label>' +
-      '<div class="he__bt"><button class="btn btn--ghost" id="heNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Cancelar</button><button class="btn btn--brand" id="heSi">Subir historia</button></div></div></div>';
-    var pintarSt = function(){ $('#heSt').hidden = !sel; $('#heSt span').textContent = sel || ''; };
-    pintarSt();
-    $('#heIn').oninput = function(){ var v = this.value.trim(); $('#heTxt').hidden = !v; $('#heTxt span').textContent = v; };
-    $('#heSts').onclick = function(e){ var b = e.target.closest('[data-st]'); if(!b) return; sel = +b.dataset.st < 0 ? null : st[+b.dataset.st]; $$('#heSts button').forEach(function(x){ x.classList.toggle('on', x === b); }); pintarSt(); };
-    $('#heNo').onclick = function(){ URL.revokeObjectURL(url); cerrarHistorias(); };
-    $('#heSi').onclick = function(){
-      if(!$('#heOk').checked){ toast('Tenés que aceptar que otros la vean'); return; }
-      var btn = this; btn.disabled = true;
-      var d = { autor: NOMBRE || 'Dueño', texto: $('#heIn').value.trim() || null, sticker: sel, consiente: true };
-      var pr = DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), usuario: USR.id, tipo: 'usuario', foto: url, creada: new Date().toISOString() }, d) })
-        : (function(){ var ruta = USR.id + '/' + Date.now() + '.jpg';
-            return sb.storage.from('dp-historias').upload(ruta, blob, { contentType: 'image/jpeg' }).then(function(r){ if(r.error) throw r.error; d.foto = ruta; return sb.from('dp_historias').insert(d).select().single(); }); })();
-      pr.then(function(r){ if(r.error) throw r.error; HIST.push(r.data); cerrarHistorias(); toast('¡Listo! Tu historia está arriba'); })
-        .catch(function(e){ btn.disabled = false; toast((e.message || 'No se pudo subir').replace(/^.*: /, '')); });
-    };
-  }, 1600);
+  $('#globo').classList.remove('on');
+  $('#hv').classList.add('on'); document.body.style.overflow = 'hidden';
+  $('#hv').innerHTML = '<div class="cam"><video id="camV" playsinline autoplay muted></video>' +
+    '<div class="cam__top"><button data-camx aria-label="Cerrar">' + IC2.x + '</button><b>Tu historia</b><span style="width:44px"></span></div>' +
+    '<div class="cam__msg" id="camMsg" hidden></div>' +
+    '<div class="cam__pie"><button class="cam__bt" data-camgal aria-label="Elegir de la galería">' + IC2.gal + '</button><button class="cam__disp" data-camfoto aria-label="Sacar la foto"></button><button class="cam__bt" data-camgiro aria-label="Dar vuelta la cámara">' + IC2.giro + '</button></div></div>';
+  iniciarCamara();
 }
+function iniciarCamara(){
+  pararCamara();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return sinCamara();
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: CAM.frente ? 'user' : 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+    .then(function(st){ var v = $('#camV'); if(!v){ st.getTracks().forEach(function(t){ t.stop(); }); return; } CAM.stream = st; v.srcObject = st; v.classList.toggle('espejo', CAM.frente); $('#camMsg').hidden = true; })
+    .catch(sinCamara);
+}
+function sinCamara(){
+  var m = $('#camMsg'); if(!m) return;
+  m.hidden = false; m.innerHTML = '<b>No pudimos abrir la cámara</b><p>Fijate que Mi pileta tenga permiso para usarla, o elegí una foto de tu galería.</p><button class="btn btn--sm" data-camgal style="background:#fff;color:var(--ink)">Elegir de la galería</button>';
+}
+function pararCamara(){ if(CAM.stream){ CAM.stream.getTracks().forEach(function(t){ t.stop(); }); CAM.stream = null; } }
+function sacarFoto(){
+  var v = $('#camV'); if(!v || !v.videoWidth) return;
+  var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+  var x = c.getContext('2d'), k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
+  if(CAM.frente){ x.translate(W, 0); x.scale(-1, 1); }
+  x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+  $('.cam').classList.add('flash');
+  c.toBlob(function(b){ if(b) editarHistoria(b); }, 'image/jpeg', .86);
+}
+
+// Editor a pantalla completa: se ve como va a quedar; texto y sticker se arrastran
+function editarHistoria(blob){
+  pararCamara();
+  var url = URL.createObjectURL(blob), st = stickersPosibles();
+  var E = { texto: '', te: 'azul', st: st[0] || null, tx: 50, ty: 36, sx: 50, sy: 74 };
+  var circulo = function(attr, on, cara, txt){ return '<button class="ci' + (on ? ' on' : '') + '" ' + attr + '><span class="ci__c">' + cara + '</span><small>' + txt + '</small></button>'; };
+  $('#hv').innerHTML = '<div class="ed" id="ed"><img class="hv__img" src="' + url + '" alt="">' +
+    '<div class="ed__t te-azul" id="edT" data-drag="t" hidden><span></span></div>' +
+    '<div class="st ed__s" id="edS" data-drag="s"><span class="st__ic"></span><span class="st__tx"></span></div>' +
+    '<div class="ed__top"><button data-edx aria-label="Descartar">' + IC2.x + '</button><button class="ed__aa" data-edaa aria-label="Agregar texto">Aa</button></div>' +
+    '<div class="ed__pie"><div class="ed__op" id="edOp">' +
+      circulo('data-est="-1"', !E.st, IC2.no, 'Sin sticker') +
+      st.map(function(x, i){ return circulo('data-est="' + i + '"', i === 0, x.ic, esc(x.corto)); }).join('') +
+      circulo('data-ete="azul"', true, '<i class="ci__aa te-azul">Aa</i>', 'Texto azul') +
+      circulo('data-ete="blanco"', false, '<i class="ci__aa te-blanco">Aa</i>', 'Texto blanco') +
+      circulo('data-ete="claro"', false, '<i class="ci__aa te-claro">Aa</i>', 'Sin fondo') +
+    '</div><label class="ed__ok"><input type="checkbox" id="edOk"><span>Acepto que otros usuarios de Mi pileta vean esta foto durante 7 días' + (PLAN.plan === 'gratis' ? ' (gratis: 1 por mes)' : '') + '.</span></label>' +
+    '<div class="ed__bt"><button class="ed__tu" id="edSi"><span class="ed__av" id="edAv"></span>Tu historia</button></div></div>' +
+    '<div class="ed__esc" id="edEsc" hidden><textarea id="edIn" maxlength="120" rows="3" placeholder="Escribí algo"></textarea><button class="btn btn--sm" data-edlisto style="background:#fff;color:var(--ink)">Listo</button></div></div>';
+  pintarAvatar($('#edAv'));
+  var ed = $('#ed');
+  var ubicar = function(){
+    var t = $('#edT'), s = $('#edS');
+    t.hidden = !E.texto; $('span', t).textContent = E.texto; t.className = 'ed__t te-' + E.te; t.style.left = E.tx + '%'; t.style.top = E.ty + '%';
+    s.hidden = !E.st; if(E.st){ $('.st__ic', s).innerHTML = E.st.ic; $('.st__tx', s).textContent = E.st.t; } s.style.left = E.sx + '%'; s.style.top = E.sy + '%';
+  };
+  ubicar();
+  var escribir = function(){ $('#edEsc').hidden = false; var i = $('#edIn'); i.value = E.texto; setTimeout(function(){ i.focus(); }, 50); };
+  // Arrastrar con el dedo
+  var arr = null;
+  ed.addEventListener('pointerdown', function(e){
+    var el = e.target.closest('[data-drag]'); if(!el) return;
+    arr = { el: el, k: el.dataset.drag, x0: e.clientX, y0: e.clientY, movio: false }; el.setPointerCapture(e.pointerId); el.classList.add('mueve');
+  });
+  ed.addEventListener('pointermove', function(e){
+    if(!arr) return; if(Math.abs(e.clientX - arr.x0) + Math.abs(e.clientY - arr.y0) > 6) arr.movio = true; if(!arr.movio) return;
+    var r = ed.getBoundingClientRect(), px = Math.max(8, Math.min(92, (e.clientX - r.left) / r.width * 100)), py = Math.max(10, Math.min(82, (e.clientY - r.top) / r.height * 100));
+    if(arr.k === 't'){ E.tx = px; E.ty = py; } else { E.sx = px; E.sy = py; } ubicar();
+  });
+  var soltar = function(){ if(!arr) return; arr.el.classList.remove('mueve'); if(!arr.movio && arr.k === 't') escribir(); arr = null; };
+  ed.addEventListener('pointerup', soltar); ed.addEventListener('pointercancel', soltar);
+  ed.addEventListener('click', function(e){
+    var b;
+    if(e.target.closest('[data-edx]')){ URL.revokeObjectURL(url); return cerrarHistorias(); }
+    if(e.target.closest('[data-edaa]')) return escribir();
+    if(e.target.closest('[data-edlisto]')){ E.texto = $('#edIn').value.trim(); $('#edEsc').hidden = true; return ubicar(); }
+    if((b = e.target.closest('[data-est]'))){ E.st = +b.dataset.est < 0 ? null : st[+b.dataset.est]; $$('[data-est]', ed).forEach(function(x){ x.classList.toggle('on', x === b); }); return ubicar(); }
+    if((b = e.target.closest('[data-ete]'))){ E.te = b.dataset.ete; $$('[data-ete]', ed).forEach(function(x){ x.classList.toggle('on', x === b); }); if(!E.texto) escribir(); return ubicar(); }
+  });
+  $('#edSi').onclick = function(){
+    if(!$('#edOk').checked){ toast('Tenés que aceptar que otros la vean'); $('.ed__ok').classList.add('tilt'); setTimeout(function(){ $('.ed__ok') && $('.ed__ok').classList.remove('tilt'); }, 600); return; }
+    var btn = this; btn.disabled = true;
+    var d = { autor: NOMBRE || 'Dueño', texto: E.texto || null, sticker: E.st ? E.st.t : null, consiente: true,
+      estilo: { tx: Math.round(E.tx), ty: Math.round(E.ty), sx: Math.round(E.sx), sy: Math.round(E.sy), te: E.te } };
+    var pr = DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), usuario: USR.id, tipo: 'usuario', foto: url, creada: new Date().toISOString() }, d) })
+      : (function(){ var ruta = USR.id + '/' + Date.now() + '.jpg';
+          return sb.storage.from('dp-historias').upload(ruta, blob, { contentType: 'image/jpeg' }).then(function(r){ if(r.error) throw r.error; d.foto = ruta; return sb.from('dp_historias').insert(d).select().single(); }); })();
+    pr.then(function(r){ if(r.error) throw r.error; HIST.push(r.data); cerrarHistorias(); toast('¡Listo! Tu historia está arriba'); })
+      .catch(function(e){ btn.disabled = false; toast((e.message || 'No se pudo subir').replace(/^.*: /, '')); });
+  };
+}
+$('#hv').addEventListener('click', function(e){
+  if(e.target.closest('[data-camx]')){ pararCamara(); return cerrarHistorias(); }
+  if(e.target.closest('[data-camfoto]')) return sacarFoto();
+  if(e.target.closest('[data-camgiro]')){ CAM.frente = !CAM.frente; return iniciarCamara(); }
+  if(e.target.closest('[data-camgal]')) return pedirFoto(function(b){ editarHistoria(b); }, 1600);
+});
+document.addEventListener('visibilitychange', function(){ if(document.hidden) pararCamara(); else if($('#camV')) iniciarCamara(); });
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click', function(e){
@@ -743,7 +843,7 @@ $('#modoBtn').onclick = cambiarModo;
 $('#registrar').onclick = formRegistro;
 $('#nuevoRec').onclick = formRecordatorio;
 $('#verReg').onclick = function(){ tab('registros'); };
-$('#cuenta').onclick = verCuenta;
+$('#cuenta').onclick = function(){ verCuenta(); };
 
 /* ---------- Carga ---------- */
 function mostrar(){

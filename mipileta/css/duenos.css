@@ -13,7 +13,7 @@
 body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,255,.5),transparent 60%),linear-gradient(160deg,#0B1F3F 0%,#3B5C8C 100%)}
 
 /* ---------- Foto grande de la pileta ---------- */
-.hero{position:relative;margin-top:-18px;z-index:2;border-radius:30px;overflow:hidden;aspect-ratio:4/5;max-height:72vh;width:100%;background:linear-gradient(160deg,#8CC8FF,#1F63E8);box-shadow:0 26px 50px -30px rgba(7,27,69,.7)}
+.hero{position:relative;margin-top:14px;z-index:2;border-radius:30px;overflow:hidden;aspect-ratio:4/5;max-height:72vh;width:100%;background:linear-gradient(160deg,#8CC8FF,#1F63E8);box-shadow:0 26px 50px -30px rgba(7,27,69,.7)}
 .hero img{width:100%;height:100%;object-fit:cover}
 .hero__vacia{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px}
 .hero__vacia svg{width:44px;height:44px;margin:0 auto 8px;opacity:.9}
@@ -71,15 +71,20 @@ body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,2
 @keyframes pulso{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.55);opacity:0}}
 @keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
-/* ---------- Burbujita de José ---------- */
-.globo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:60;width:min(330px,calc(100% - 40px));transform:translate(-50%,12px) scale(.96);opacity:0;pointer-events:none;
-  background:#fff;color:var(--ink);border-radius:20px;padding:12px 38px 12px 14px;font-size:14px;line-height:1.4;box-shadow:0 22px 44px -18px rgba(4,20,55,.55);transition:opacity .35s var(--ease),transform .35s var(--ease)}
-.globo:after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:3px}
-.globo.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
-.globo b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-mid);margin-bottom:2px}
-.globo button.x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
-.globo button.x svg{width:14px;height:14px}
-.globo .ir{display:inline-block;margin-top:6px;font-weight:700;color:var(--brand-mid)}
+/* ---------- Burbujita de José: vidrio, chiquita ---------- */
+.globo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 98px);z-index:60;width:min(360px,calc(100% - 32px));display:flex;align-items:flex-start;gap:9px;
+  transform:translate(-50%,10px);opacity:0;pointer-events:none;padding:8px 32px 8px 8px;border-radius:18px;color:var(--ink);font-size:13.5px;line-height:1.35;
+  background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.75);box-shadow:0 12px 30px -14px rgba(4,20,55,.45),inset 0 1px 0 rgba(255,255,255,.8);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.globo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.globo__j{flex-shrink:0;width:26px;height:26px;padding:3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+.globo__c{flex:1;min-width:0;padding-top:3px}
+.globo button.x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.globo button.x svg{width:12px;height:12px}
+.globo__a{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.globo__a:not(:empty){margin-top:7px}
+.globo__a button{flex:0 0 auto;height:30px;padding:0 12px;border-radius:999px;background:rgba(31,99,232,.12);color:var(--brand-mid);font-weight:700;font-size:12.5px}
+.globo__a button:first-child{background:var(--brand-mid);color:#fff}
 
 /* ---------- Hoja de José ---------- */
 .jose-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -107,7 +112,7 @@ body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,2
 .toast{top:calc(env(safe-area-inset-top) + 14px);bottom:auto;transform:translate(-50%,-20px)}
 
 /* ---------- Clima animado del banner ---------- */
-.top{padding-bottom:30px}
+.top{padding-bottom:20px}
 .top>.clima{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .sol{position:absolute;top:44px;right:-58px;width:170px;height:170px;opacity:.9;border-radius:50%;background:radial-gradient(circle,#FFEDB0 0 30%,rgba(255,214,110,.45) 31%,rgba(255,214,110,0) 64%);animation:solLate 6s ease-in-out infinite}
 .sol i{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(rgba(255,236,170,.3) 0 5deg,transparent 5deg 22deg);
@@ -222,19 +227,12 @@ body.invierno .plan{background:#2E3F57}
 .avatar{overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 
-/* ---------- Burbujita con respuestas ---------- */
-.globo__a{display:flex;flex-wrap:wrap;gap:6px}
-.globo__a:not(:empty){margin-top:9px}
-.globo__a button{height:34px;padding:0 13px;border-radius:999px;background:var(--sky);color:var(--brand-mid);font-weight:700;font-size:13px}
-.globo__a button:first-child{background:var(--brand-mid);color:#fff}
 
 /* ---------- Tu cuenta (crece desde el ícono) ---------- */
-.perfil{position:fixed;inset:0;z-index:120;background:rgba(4,20,55,0);visibility:hidden;transition:background .3s,visibility .3s}
-.perfil.on{visibility:visible;background:rgba(4,20,55,.55)}
+.perfil{position:fixed;inset:0;z-index:120;visibility:hidden}
+.perfil.on{visibility:visible}
 .perfil__p{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;bottom:10px;max-width:620px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;
-  background:var(--bg);border-radius:30px;padding:0 16px 24px;transform:scale(.06);opacity:0;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
-.perfil__p.abre{animation:crece .42s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes crece{from{transform:scale(.06);opacity:0;border-radius:50%}to{transform:scale(1);opacity:1;border-radius:30px}}
+  background:var(--bg);border-radius:30px;padding:0 16px 24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
 .pf__cab{position:relative;margin:0 -16px;padding:28px 20px 22px;text-align:center;color:#fff;border-radius:30px 30px 28px 28px;
   background:radial-gradient(90% 120% at 100% 0%,rgba(140,200,255,.45),transparent 60%),linear-gradient(160deg,var(--brand-dark-1),var(--brand-dark-2))}
 .pf__cab h2{font-size:26px;font-weight:500;margin:10px 0 2px}
@@ -249,3 +247,78 @@ body.invierno .plan{background:#2E3F57}
 .eq button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:13.5px;color:var(--muted)}
 .eq button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .eq button svg{width:15px;height:15px;color:var(--brand-light)}
+
+/* ---------- Deslizar hacia los costados ---------- */
+.desl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.desl::-webkit-scrollbar{display:none}
+.desl>*{flex:0 0 auto;scroll-snap-align:start}
+#tareas>.item{width:min(300px,82%)}
+.plan .desl{margin:12px -16px 0;padding-bottom:2px}
+.ben__i{display:flex;align-items:center;gap:8px;max-width:210px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.3;color:#DCE7FA}
+.ben__i svg{width:16px;height:16px;color:var(--brand-light);flex-shrink:0}
+.sug{width:220px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 14px 30px -24px rgba(7,27,69,.55);display:flex;flex-direction:column;gap:6px}
+.sug__j{width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--ink);display:grid;place-items:center}
+.sug__j img{width:26px;height:26px}
+.sug b{font-family:var(--ff-title);font-size:16px;font-weight:600}
+.sug p{margin:0;color:var(--muted);font-size:13px;line-height:1.35;flex:1}
+.sug .pill{align-self:flex-start}
+.prod{width:130px;background:#fff;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 30px -24px rgba(7,27,69,.55)}
+.prod__ic{width:38px;height:38px;border-radius:12px;background:var(--sky);color:var(--brand-mid);display:grid;place-items:center}
+.prod__ic svg{width:20px;height:20px}
+.prod b{font-size:13.5px;line-height:1.25}
+
+/* ---------- Cámara de historias ---------- */
+.cam{position:absolute;inset:0;background:#000}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam video.espejo{transform:scaleX(-1)}
+.cam.flash:after{content:"";position:absolute;inset:0;background:#fff;animation:flash .35s ease-out forwards;z-index:5}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
+.cam__top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.cam__top button,.ed__top button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.25)}
+.cam__top svg,.ed__top svg{width:22px;height:22px}
+.cam__msg{position:absolute;left:24px;right:24px;top:38%;transform:translateY(-50%);text-align:center;z-index:3}
+.cam__msg b{display:block;font-family:var(--ff-title);font-size:22px;font-weight:500;margin-bottom:6px}
+.cam__msg p{margin:0 0 14px;color:#C9D8F2;font-size:14px}
+.cam__pie{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;align-items:center;justify-content:space-evenly;z-index:3}
+.cam__bt{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cam__bt svg{width:24px;height:24px}
+.cam__disp{width:78px;height:78px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35);transition:transform .15s}
+.cam__disp:active{transform:scale(.9)}
+
+/* ---------- Editor de historias (pantalla completa) ---------- */
+.ed{position:absolute;inset:0;background:#000;touch-action:none}
+.ed__top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;justify-content:space-between;z-index:4}
+.ed__aa{font-family:var(--ff-title);font-weight:600;font-size:18px}
+.ed__t,.ed__s{position:absolute;transform:translate(-50%,-50%);z-index:3;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ed__t{width:max-content;max-width:84%;text-align:center}
+.ed__t span{font-family:var(--ff-title);font-size:26px;line-height:1.45;padding:3px 10px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.te-azul span{background:rgba(7,27,69,.85);color:#fff}
+.te-blanco span{background:#fff;color:var(--ink)}
+.te-claro span{background:none;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);font-weight:600}
+.ed__s{bottom:auto;transform:translate(-50%,-50%) rotate(-3deg);pointer-events:auto}
+.mueve{cursor:grabbing;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.st__ic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sky);color:var(--brand-mid)}
+.st__ic svg{width:16px;height:16px}
+.st__ic img{width:24px;height:24px}
+.ed__pie{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:40px 0 calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.55) 40%)}
+.ed__op{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 16px 10px;scrollbar-width:none}
+.ed__op::-webkit-scrollbar{display:none}
+.ci{flex:0 0 auto;width:62px;text-align:center;color:#fff;scroll-snap-align:center}
+.ci__c{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:50%;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:2px solid transparent}
+.ci__c svg{width:24px;height:24px}
+.ci__c img{width:34px;height:34px;padding:2px;border-radius:50%;background:#fff}
+.ci.on .ci__c{border-color:#fff;background:rgba(255,255,255,.3)}
+.ci small{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci__aa{font-style:normal;font-family:var(--ff-title);font-weight:600;font-size:16px;padding:1px 6px;border-radius:5px}
+.ci__aa.te-azul{background:#071B45;color:#fff}.ci__aa.te-blanco{background:#fff;color:#071B45}.ci__aa.te-claro{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.ed__ok{display:flex;align-items:flex-start;gap:10px;margin:2px 16px 10px;font-size:12.5px;color:#E4ECFA;line-height:1.35}
+.ed__ok input{width:20px;height:20px;margin:0;flex-shrink:0;accent-color:#2E86FF}
+.ed__ok.tilt{animation:tilt .5s}
+@keyframes tilt{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.ed__bt{display:flex;justify-content:flex-end;padding:0 16px}
+.ed__tu{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 6px;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:14.5px}
+.ed__av{width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.ed__av img{width:100%;height:100%;object-fit:cover}
+.ed__esc{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.ed__esc textarea{width:100%;background:none;border:0;outline:0;color:#fff;text-align:center;font-family:var(--ff-title);font-size:28px;resize:none}
+.ed__esc textarea::placeholder{color:rgba(255,255,255,.6)}
