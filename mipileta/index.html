@@ -64,6 +64,8 @@
     <!-- ============ AVISOS ============ -->
     <section class="view" id="v-avisos">
       <div class="av-hero" id="avHero"></div>
+      <div class="sec-h"><h2>El clima de la semana</h2><span id="avClimaSub"></span></div>
+      <div id="avClima"></div>
       <div class="sec-h"><h2>Avisame en un rato</h2><small>Tocá uno</small></div>
       <div class="desl" id="avRapidos"></div>
       <div class="sec-h"><h2>Activos</h2><button class="pill" id="avNuevo">+ Otro</button></div>
@@ -241,6 +243,7 @@ function mensajes(){
     L.push({ k: 'prod', p: 30, t: 'La última vez pusiste ' + pr + '. Fijate si te queda para la próxima.' });
   }
   if(u && palabra()[0] === 'cristalina') L.push({ k: 'bien', p: 25, t: 'La última limpieza fue ' + hace(u.fecha) + ' y el agua viene bien. ¡Seguí así!' });
+  if(CLIMA) CLIMA.forEach(function(c, i){ L.push({ k: 'clima' + i + c.t, p: c.p || 60, t: c.t + ' en ' + lugarPileta().ciudad + ': ' + c.d, acc: [{ l: 'Ver la semana', f: function(){ tab('avisos'); } }] }); });
   var l = inv() ? TIPS_INV : TIPS; L.push({ k: 'tip' + (tipI % l.length), p: 10, t: l[tipI++ % l.length] });
   return L.sort(function(a, b){ return b.p - a.p; });
 }
@@ -547,7 +550,8 @@ function verCuenta(yaAbierta){
       '<span class="pill ' + (pl === 'gratis' ? '' : 'pill--ok') + '">' + (pl === 'gratis' ? 'Plan gratis' : pl === 'invierno' ? 'Suscripción · modo invierno' : 'Suscripción activa') + '</span></div>' +
     '<div class="sec-h"><h2>Tu pileta</h2><button class="pill" data-pfed="1">Editar</button></div>' +
     '<div class="card"><dl class="kv">' + kv('Nombre', p.nombre) + kv('Forma', cap(p.forma)) + kv('Material', cap(p.tipo)) + kv('Medidas', med) +
-      kv('Volumen', p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³ · ' + Math.round(p.m3 * 1000).toLocaleString('es-AR') + ' litros' : '') + kv('Modo', inv() ? 'Invierno desde el ' + fechaTxt(p.modo_desde) : 'Verano') + '</dl>' +
+      kv('Volumen', p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³ · ' + Math.round(p.m3 * 1000).toLocaleString('es-AR') + ' litros' : '') + kv('Modo', inv() ? 'Invierno desde el ' + fechaTxt(p.modo_desde) : 'Verano') + kv('Ubicación', lugarPileta().ciudad) + '</dl>' +
+      '<button class="pill" data-lugar style="margin-top:8px">Cambiar la ubicación</button>' +
       (!p.m3 ? '<p class="muted" style="margin:6px 0 0;font-size:13.5px">Cargá las medidas y José calcula las dosis.</p>' : '') + '</div>' +
     '<div class="sec-h"><h2>Tu equipo</h2><small>Tocá lo que tenés</small></div>' +
     '<div class="eq" id="pfEq">' + Object.keys(EQUIPO).map(function(k){ return '<button data-eq="' + k + '"' + (tengo.indexOf(k) >= 0 ? ' class="on"' : '') + '>' + (tengo.indexOf(k) >= 0 ? OK : '') + EQUIPO[k] + '</button>'; }).join('') + '</div>' +
@@ -1117,6 +1121,7 @@ function pintarAvisos(){
     '<button class="btn btn--sm" data-avreg>Registrar</button></div>';
   // Avisos rápidos
   $('#avRapidos').innerHTML = AV_RAPIDOS.map(function(a, i){ return '<button class="avr" data-avr="' + i + '"><span>' + a.ic + '</span><b>' + esc(a.t) + '</b><small>' + a.m.map(function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? x / 1440 + ' día' : x / 60 + ' h'; }).join(' · ') + '</small></button>'; }).join('');
+  pintarClimaSemana();
   pintarActivos();
   pintarAvisos2();
 }
@@ -1173,20 +1178,108 @@ function alertasJose(){
   if(!L.length) L.push({ tono: 'ok', ic: '✅', t: 'Todo en orden', d: 'José te avisa si algo cambia.' });
   return L;
 }
-// Clima de Mar del Plata (Open-Meteo, gratis, sin clave)
+/* ==========================================================================
+   CLIMA de la semana donde está la pileta (Open-Meteo: gratis, sin clave, combina los mejores modelos)
+   Para todos: el pronóstico. Con la suscripción: lo que José te aconseja para cada día y los avisos.
+   ========================================================================== */
+var DIAS_CLIMA = null, LUGAR = { lat: -38.0, lon: -57.55, ciudad: 'Mar del Plata' };
+function lugarPileta(){ return PILETA && PILETA.lat != null ? { lat: +PILETA.lat, lon: +PILETA.lon, ciudad: PILETA.ciudad || 'Tu ubicación' } : LUGAR; }
+// Código del tiempo (WMO) → tipo de ícono y nombre
+function tipoClima(c){ return c === 0 ? ['sol', 'Despejado'] : c <= 2 ? ['parcial', 'Algo nublado'] : c === 3 ? ['nube', 'Nublado'] : c <= 48 ? ['niebla', 'Niebla']
+  : c <= 57 ? ['llovizna', 'Llovizna'] : c <= 67 || (c >= 80 && c <= 82) ? ['lluvia', 'Lluvia'] : c <= 77 || c === 85 || c === 86 ? ['nieve', 'Nieve'] : ['tormenta', 'Tormenta']; }
+var ICL = {
+  sol: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9" fill="#FFC53D"/><g stroke="#FFC53D" stroke-width="3" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/></g></svg>',
+  parcial: '<svg viewBox="0 0 48 48"><circle cx="18" cy="17" r="8" fill="#FFC53D"/><g stroke="#FFC53D" stroke-width="2.6" stroke-linecap="round"><path d="M18 3v3M4 17h3M8 7l2 2M28 7l-2 2"/></g><path d="M15 38h21a7 7 0 0 0 .6-14 10 10 0 0 0-19 3A5.5 5.5 0 0 0 15 38z" fill="#fff" stroke="#B9C8DE" stroke-width="1.5"/></svg>',
+  nube: '<svg viewBox="0 0 48 48"><path d="M13 37h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 37z" fill="#E3EAF4" stroke="#9FB1CB" stroke-width="1.5"/></svg>',
+  niebla: '<svg viewBox="0 0 48 48"><path d="M14 27h21a7 7 0 0 0 .6-14 10 10 0 0 0-19 3A5.5 5.5 0 0 0 14 27z" fill="#E3EAF4"/><g stroke="#9FB1CB" stroke-width="3" stroke-linecap="round"><path d="M9 32h30M13 38h22"/></g></svg>',
+  llovizna: '<svg viewBox="0 0 48 48"><path d="M13 29h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 29z" fill="#E3EAF4" stroke="#9FB1CB" stroke-width="1.5"/><g stroke="#4AA3FF" stroke-width="2.6" stroke-linecap="round"><path d="M17 34l-1 3M25 34l-1 3M33 34l-1 3"/></g></svg>',
+  lluvia: '<svg viewBox="0 0 48 48"><path d="M13 27h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 27z" fill="#C9D6E8" stroke="#8597B3" stroke-width="1.5"/><g stroke="#1F63E8" stroke-width="3" stroke-linecap="round"><path d="M16 32l-2 6M24 32l-2 6M32 32l-2 6"/></g></svg>',
+  tormenta: '<svg viewBox="0 0 48 48"><path d="M13 26h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 26z" fill="#9FB0C8" stroke="#6F819E" stroke-width="1.5"/><path d="M25 28l-6 9h5l-3 8 9-11h-5l3-6z" fill="#FFC53D"/></svg>',
+  nieve: '<svg viewBox="0 0 48 48"><path d="M13 27h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 27z" fill="#E3EAF4" stroke="#9FB1CB" stroke-width="1.5"/><g fill="#8CC8FF"><circle cx="17" cy="35" r="2.2"/><circle cx="25" cy="38" r="2.2"/><circle cx="33" cy="35" r="2.2"/></g></svg>'
+};
+function nombreDia(f, i){ return i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DN[new Date(f + 'T12:00').getDay()].slice(0, 3); }
 function traerClima(){
-  if(DEMO){ CLIMA = [{ tono: 'info', ic: '☀️', t: 'Mañana 31°', d: 'Con calor el cloro se gasta rápido: filtrá 8 horas y medí el cloro a la tarde.' }]; return; }
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=-38.0&longitude=-57.55&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3')
+  var L = lugarPileta(), k = 'dp_clima_' + L.lat + '_' + L.lon;
+  try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if(c && Date.now() - c.t < 3 * 36e5 && c.d[0] && c.d[0].f >= hoy()){ DIAS_CLIMA = c.d; armarAlertasClima(); return; } } catch(e){}
+  if(DEMO){ DIAS_CLIMA = [[0, 31, 18, 5, 0, 20, 9], [2, 29, 19, 10, 0, 35, 8], [61, 22, 16, 80, 12, 30, 3], [80, 21, 14, 65, 6, 45, 4], [3, 23, 15, 20, 0, 50, 5], [1, 27, 16, 5, 0, 15, 8], [0, 30, 18, 0, 0, 12, 9]]
+      .map(function(x, i){ var d = new Date(); d.setDate(d.getDate() + i); return { f: ymd(d), c: x[0], max: x[1], min: x[2], prob: x[3], mm: x[4], viento: x[5], uv: x[6] }; }); armarAlertasClima(); return; }
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + L.lat + '&longitude=' + L.lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=7')
     .then(function(r){ return r.json(); }).then(function(j){
-      var d = j.daily, A = []; if(!d) return;
-      for(var i = 0; i < 3; i++){
-        var cuando = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DN[new Date(d.time[i] + 'T12:00').getDay()];
-        if(d.precipitation_sum[i] >= 8){ A.push({ tono: 'warn', ic: '🌧️', t: cuando + ' llueve (' + Math.round(d.precipitation_sum[i]) + ' mm)', d: 'La lluvia baja el cloro y sube el nivel: medí el agua después.' }); break; }
-        if(d.temperature_2m_max[i] >= 30){ A.push({ tono: 'info', ic: '☀️', t: cuando + ' ' + Math.round(d.temperature_2m_max[i]) + '°', d: 'Con calor el cloro se gasta rápido: filtrá 8 horas y medí a la tarde.' }); break; }
-        if(d.wind_speed_10m_max[i] >= 45){ A.push({ tono: 'info', ic: '🍃', t: cuando + ' viento fuerte', d: 'Van a caer hojas: vaciá el skimmer y pasá el sacahojas.' }); break; }
-      }
-      CLIMA = A; if(TAB === 'avisos') pintarAvisos();
+      var d = j.daily; if(!d) return;
+      DIAS_CLIMA = d.time.map(function(f, i){ return { f: f, c: d.weather_code[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), prob: d.precipitation_probability_max[i] || 0, mm: d.precipitation_sum[i] || 0, viento: Math.round(d.wind_speed_10m_max[i] || 0), uv: Math.round(d.uv_index_max[i] || 0) }; });
+      try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: DIAS_CLIMA })); } catch(e){}
+      armarAlertasClima(); if(TAB === 'avisos') pintarAvisos();
     }).catch(function(){});
+}
+// Lo que José aconseja para un día según el pronóstico y tu pileta
+function consejoDia(d, i){
+  var cuando = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : 'El ' + DN[new Date(d.f + 'T12:00').getDay()].toLowerCase(), m = ultMedicion(), t = [];
+  if(d.prob >= 60 || d.mm >= 5){ t.push({ ic: '🌧️', t: cuando + ' llueve (' + d.prob + '%)', d: 'No pongas cloro antes: la lluvia lo diluye. Después medí pH y cloro y fijate el nivel del agua.', p: 66 }); }
+  else if(d.max >= 30){ t.push({ ic: '☀️', t: cuando + ' ' + d.max + '°', d: 'Con calor el cloro se gasta rápido: filtrá 8 horas, poné cloro al atardecer y medí a la tarde.', p: 62 }); }
+  if(d.viento >= 40) t.push({ ic: '🍃', t: cuando + ' viento fuerte (' + d.viento + ' km/h)', d: 'Van a caer hojas: tapá la pileta si podés, y después vaciá el skimmer y pasá el sacahojas.', p: 58 });
+  if(d.uv >= 8 && d.max >= 26) t.push({ ic: '🧴', t: cuando + ' UV muy alto (' + d.uv + ')', d: 'El sol quema el cloro: aplicalo recién al atardecer.', p: 40 });
+  if(!t.length) t.push({ ic: '👌', t: cuando + ' tranquilo', d: (m ? 'Buen día para mantener: medí y corregí lo que haga falta.' : 'Buen día para medir el pH y el cloro.'), p: 20 });
+  return t;
+}
+function mejorDiaLimpiar(){
+  if(!DIAS_CLIMA) return null;
+  var c = DIAS_CLIMA.map(function(d, i){ return { i: i, d: d, pts: (d.prob >= 50 ? 50 : d.prob / 2) + (d.viento >= 35 ? 25 : 0) + (d.max < 18 ? 10 : 0) + i * 2 }; }).sort(function(a, b){ return a.pts - b.pts; })[0];
+  return c ? (c.i === 0 ? 'hoy' : c.i === 1 ? 'mañana' : 'el ' + DN[new Date(c.d.f + 'T12:00').getDay()].toLowerCase()) : null;
+}
+var CLIMA = null;
+function armarAlertasClima(){
+  if(!DIAS_CLIMA) return;
+  var A = [];
+  DIAS_CLIMA.slice(0, 3).forEach(function(d, i){ consejoDia(d, i).forEach(function(x){ if(x.p >= 55) A.push({ tono: x.p >= 65 ? 'warn' : 'info', ic: x.ic, t: x.t, d: x.d, p: x.p }); }); });
+  CLIMA = A.slice(0, 2);
+}
+function pintarClimaSemana(){
+  var c = $('#avClima'); if(!c) return;
+  var L = lugarPileta(), pago = esPago();
+  $('#avClimaSub').innerHTML = '<button class="pill" data-lugar>' + esc(L.ciudad) + '</button>';
+  if(!DIAS_CLIMA){ c.innerHTML = '<p class="muted" style="margin:0;padding:8px">Cargando el pronóstico…</p>'; return; }
+  c.innerHTML = '<div class="desl clima7">' + DIAS_CLIMA.map(function(d, i){ var tp = tipoClima(d.c);
+      return '<button class="cd' + (i === 0 ? ' cd--hoy' : '') + '" data-cdia="' + i + '" aria-label="' + nombreDia(d.f, i) + ': ' + tp[1] + '"><small>' + nombreDia(d.f, i) + '</small>' + ICL[tp[0]] + '<b>' + d.max + '°</b><span>' + d.min + '°</span>' + (d.prob >= 20 ? '<em>💧 ' + d.prob + '%</em>' : '<em>&nbsp;</em>') + '</button>'; }).join('') + '</div>' +
+    '<div class="jclima' + (pago ? '' : ' jclima--bloq') + '"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José para tu semana</b><p>' +
+      (CLIMA && CLIMA.length ? esc(CLIMA[0].t) + ': ' + esc(CLIMA[0].d) : 'Semana tranquila para la pileta. ') + (mejorDiaLimpiar() ? ' El mejor día para limpiarla es <b>' + mejorDiaLimpiar() + '</b>.' : '') + '</p></div>' +
+      (pago ? '' : '<button class="jclima__lock" id="climaSus">🔒 Con la suscripción José te avisa según el clima</button>') + '</div>';
+}
+function verDiaClima(i){
+  var d = DIAS_CLIMA[i], tp = tipoClima(d.c);
+  if(!esPago()) return hojaSuscripcion('El clima con José', 'Tocás un día y José te dice qué hacer con tu pileta: si conviene poner cloro, cuándo limpiar y qué medir después de la lluvia. Y te avisa solo, sin que tengas que mirar.');
+  sheet('<div class="cdia">' + ICL[tp[0]] + '<div><h2>' + cap(nombreDia(d.f, i) === 'Hoy' || nombreDia(d.f, i) === 'Mañana' ? nombreDia(d.f, i) : DN[new Date(d.f + 'T12:00').getDay()]) + ' · ' + tp[1] + '</h2><p class="sub">Máx ' + d.max + '° · mín ' + d.min + '° · lluvia ' + d.prob + '% · viento ' + d.viento + ' km/h · UV ' + d.uv + '</p></div></div>' +
+    '<div class="list">' + consejoDia(d, i).map(function(x){ return '<div class="item"><span class="item__ic" style="font-size:20px">' + x.ic + '</span><span class="item__b"><b>' + esc(x.t) + '</b><small style="white-space:normal">' + esc(x.d) + '</small></span></div>'; }).join('') + '</div>' +
+    '<p class="muted" style="font-size:12px;margin:12px 4px 0">Pronóstico de Open-Meteo para ' + esc(lugarPileta().ciudad) + '.</p>');
+}
+// Ubicación de la pileta: con el GPS del celular o buscando la ciudad
+function formLugar(){
+  sheet('<h2>¿Dónde está tu <em>pileta</em>?</h2><p class="sub">Para darte el pronóstico justo de tu zona.</p>' +
+    '<div class="btns" style="margin:0 0 14px"><button class="btn btn--brand" id="lgGps">Usar mi ubicación</button></div>' +
+    '<label class="f"><span>O buscá tu ciudad</span><input id="lgQ" placeholder="Ej.: Mar del Plata, Pinamar, Tandil" autocomplete="off"></label><div class="list" id="lgRes"></div>');
+  var guardar = function(lat, lon, ciudad){
+    var d = { lat: +(+lat).toFixed(4), lon: +(+lon).toFixed(4), ciudad: ciudad };
+    (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update(d).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; Object.assign(PILETA, d); DIAS_CLIMA = null; cerrarSheet(); traerClima(); pintarAvisos(); toast('Listo: el clima de ' + ciudad); })
+      .catch(function(e){ toast(e.message || 'No se pudo guardar'); });
+  };
+  $('#lgGps').onclick = function(){
+    if(!navigator.geolocation) return toast('Tu celular no deja usar la ubicación');
+    toast('Buscando tu ubicación…');
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var la = pos.coords.latitude, lo = pos.coords.longitude;
+      guardar(la, lo, 'Tu ubicación');
+    }, function(){ toast('No se pudo usar la ubicación. Buscá tu ciudad.'); }, { timeout: 10000, maximumAge: 6e5 });
+  };
+  var t;
+  $('#lgQ').oninput = function(){
+    var q = this.value.trim(); clearTimeout(t); if(q.length < 3) return $('#lgRes').innerHTML = '';
+    t = setTimeout(function(){
+      fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=es&name=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
+        var rs = (j.results || []).sort(function(a, b){ return (b.country_code === 'AR') - (a.country_code === 'AR'); });
+        $('#lgRes').innerHTML = rs.map(function(x, i){ return '<button class="item" data-lg="' + i + '"><span class="item__b"><b>' + esc(x.name) + '</b><small>' + esc([x.admin1, x.country].filter(Boolean).join(', ')) + '</small></span></button>'; }).join('') || '<p class="muted">No encontramos esa ciudad.</p>';
+        $('#lgRes').onclick = function(e){ var b = e.target.closest('[data-lg]'); if(!b) return; var x = rs[+b.dataset.lg]; guardar(x.latitude, x.longitude, x.name); };
+      }).catch(function(){ $('#lgRes').innerHTML = '<p class="muted">No se pudo buscar. Probá de nuevo.</p>'; });
+    }, 350);
+  };
 }
 function formStock(i){
   var it = i != null ? PILETA.equipo.stock[i] : { nombre: '', cantidad: '', unidad: 'kg' };
@@ -1358,6 +1451,9 @@ document.addEventListener('click', function(e){
   if(e.target.closest('#stNuevo,#stNuevo2')) return formStock();
   if((x = e.target.closest('[data-stk]'))) return formStock(+x.dataset.stk);
   if(e.target.closest('#famInv')) return invitarFamiliar();
+  if((x = e.target.closest('[data-cdia]'))) return verDiaClima(+x.dataset.cdia);
+  if(e.target.closest('[data-lugar]')){ if($('#perfil').classList.contains('on')) cerrarCuenta(); if(!PILETA || !PILETA.id) return formPileta(true); return formLugar(); }
+  if(e.target.closest('#climaSus')) return hojaSuscripcion('El clima con José', 'José mira el pronóstico de tu zona y te avisa qué hacer: no poner cloro antes de la lluvia, filtrar más con calor, tapar con viento.');
   if((x = e.target.closest('[data-fh]'))) return verFotoGrande(+x.dataset.fh);
   if((x = e.target.closest('#v-videoteca [data-vplay]'))){ var pp = x.dataset.vplay.split('|'); return abrirVideo(pp[0], pp[1]); }
   if(e.target.closest('[data-hmia]')){ var m = misHistorias(); return m.length ? abrirHistorias(m, true) : nuevaHistoria(); }

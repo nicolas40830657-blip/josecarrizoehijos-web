@@ -543,3 +543,26 @@ body{position:fixed;inset:0;width:100%}
 .hv__mg.late svg{animation:late .45s ease-out}
 .hv__mg:disabled{opacity:1}
 .hv__pie button:first-child:last-child{margin-left:auto}
+
+/* ---------- Clima de la semana ---------- */
+#avClimaSub .pill{background:#fff;border:1.5px solid var(--line)}
+.clima7{margin:0 -16px;padding:2px 16px 10px}
+.cd{width:74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border-radius:20px;background:#fff;box-shadow:0 14px 30px -24px rgba(7,27,69,.55)}
+.cd small{font-size:12px;font-weight:700;color:var(--muted)}
+.cd svg{width:40px;height:40px;margin:2px 0}
+.cd b{font-family:var(--ff-title);font-size:19px;font-weight:600;line-height:1}
+.cd span{font-size:12.5px;color:var(--muted)}
+.cd em{font-style:normal;font-size:11px;font-weight:700;color:var(--brand-mid);margin-top:2px}
+.cd--hoy{background:var(--ink);color:#fff}
+.cd--hoy small,.cd--hoy span{color:var(--brand-light)}
+.cd--hoy em{color:#fff}
+.jclima{position:relative;display:flex;gap:12px;align-items:flex-start;margin-top:4px;padding:14px;border-radius:22px;background:#fff;box-shadow:0 14px 30px -24px rgba(7,27,69,.55);overflow:hidden}
+.jclima b{display:block;font-family:var(--ff-title);font-size:15.5px}
+.jclima p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4}
+.jclima p b{display:inline;font-size:inherit;color:var(--ink)}
+.jclima--bloq>*:not(.jclima__lock){filter:blur(5px);opacity:.55}
+.jclima__lock{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-weight:700;font-size:13.5px;color:var(--ink);background:rgba(255,255,255,.35)}
+.cdia{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.cdia svg{width:64px;height:64px;flex-shrink:0}
+.cdia h2{font-size:22px}
+.cdia .sub{margin:4px 0 0}

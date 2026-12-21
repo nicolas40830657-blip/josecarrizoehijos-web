@@ -89,6 +89,17 @@ Deno.serve(async (req) => {
       if (avisos?.length) ctx += "RECORDATORIOS PENDIENTES: " + avisos.map((a) => a.titulo).join("; ") + "\n";
     } else ctx += "Todavía no cargó su pileta.\n";
 
+    // Con la suscripción José también mira el pronóstico de los próximos 3 días donde está la pileta
+    if (pago) {
+      try {
+        const lat = p?.lat ?? -38.0, lon = p?.lon ?? -57.55;
+        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=3`)).json();
+        const d = w.daily;
+        if (d) ctx += `CLIMA EN ${p?.ciudad ?? "Mar del Plata"} (usalo para aconsejar: no poner cloro antes de la lluvia, filtrar más con calor, tapar con viento):\n` +
+          d.time.map((f: string, i: number) => `- ${f}: máx ${Math.round(d.temperature_2m_max[i])}°, mín ${Math.round(d.temperature_2m_min[i])}°, lluvia ${d.precipitation_probability_max[i] ?? 0}%, viento ${Math.round(d.wind_speed_10m_max[i])} km/h, código ${d.weather_code[i]}`).join("\n") + "\n";
+      } catch (_) { /* sin clima, sigue igual */ }
+    }
+
     const { data: con } = await admin.from("dp_conocimiento").select("titulo, texto, solo_pago").eq("activo", true).order("orden");
     const saber = (con ?? []).filter((c) => pago || !c.solo_pago).map((c) => `## ${c.titulo}\n${c.texto}`).join("\n\n");
     const reservado = (con ?? []).filter((c) => !pago && c.solo_pago).map((c) => c.titulo).join(", ");
