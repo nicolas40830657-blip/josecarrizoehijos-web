@@ -94,7 +94,8 @@
   <div class="globo" id="globo" role="status"><img class="globo__j" src="img/jose-cabeza-azul-c.png" alt="José Carrizo"><div class="globo__c"><span id="globoT"></span><div class="globo__a" id="globoA"></div></div><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
 
-<div class="perfil" id="perfil" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="perfil__p" id="perfilP"></div></div>
+<div class="perfil" id="perfil" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="perfil__v" id="perfilV"></div><div class="perfil__p" id="perfilP"></div></div>
+<div class="jvelo" id="jvelo"></div><div class="jpanel" id="jpanel" role="dialog" aria-label="Chat con José Carrizo"></div>
 <div class="pl" id="pl" role="dialog" aria-modal="true" aria-label="Video"></div>
 <div class="hv" id="hv" role="dialog" aria-modal="true" aria-label="Historia"></div>
 <input type="file" id="fotoIn" accept="image/*" hidden>
@@ -231,19 +232,36 @@ function elegirMensaje(){
   return L.find(function(x){ return x.p >= 100 || !DICHOS[x.k] || ahora - DICHOS[x.k] > 3 * 6e4; }) || L[L.length - 1];
 }
 function tipDelMomento(){ return elegirMensaje().t; }
+var GLOBOS_POR_DIA = 3;
+function globoPermitido(m){
+  if(m.p >= 100) return true;
+  if($('#jpanel').classList.contains('on') || $('#hv').classList.contains('on') || $('#perfil').classList.contains('on')) return false;
+  var k = 'dp_globos_' + hoy(), n = 0; try { n = +localStorage.getItem(k) || 0; if(n >= GLOBOS_POR_DIA) return false; localStorage.setItem(k, n + 1); } catch(e){}
+  return true;
+}
 function globo(m){
   if(globoOff && !(m && m.p >= 100)) return;
-  if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m };
+  if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m, p: 50 };
+  if(!globoPermitido(m)) return;
   GLOBO = m; if(m.k) DICHOS[m.k] = Date.now();
   $('#globoT').textContent = m.t;
   $('#globoA').innerHTML = (m.acc || []).map(function(a, i){ return '<button data-ga="' + i + '">' + esc(a.l) + '</button>'; }).join('');
   $('#globo').classList.add('on'); $('#jose').classList.add('habla');
-  clearTimeout(globoT); globoT = setTimeout(cerrarGlobo, (m.acc && m.acc.length) ? 16000 : 9000);
+  clearTimeout(globoT); globoT = setTimeout(cerrarGlobo, m.dur || (m.p >= 100 ? 12000 : (m.acc && m.acc.length) ? 6000 : 3500));
 }
 function cerrarGlobo(){ $('#globo').classList.remove('on'); $('#jose').classList.remove('habla'); }
 $('#globoA').onclick = function(e){ var b = e.target.closest('[data-ga]'); if(!b || !GLOBO) return; var a = GLOBO.acc[+b.dataset.ga]; cerrarGlobo(); a.f(); };
 $('#globoX').onclick = function(){ globoOff = true; cerrarGlobo(); };
-function arrancarGlobos(){ traerClima(); setTimeout(function(){ globo(); }, 2600); setInterval(function(){ if(!document.hidden && !$('#hv').classList.contains('on')) globo(); }, 45000); }
+// Cuándo habla José solo: la bienvenida la primera vez; después, una vez al abrir y solo si hay algo importante
+function arrancarGlobos(){
+  traerClima();
+  var primera = true; try { primera = !localStorage.getItem('dp_bienvenida'); localStorage.setItem('dp_bienvenida', '1'); } catch(e){}
+  setTimeout(function(){
+    if(primera) return globo({ k: 'hola', p: 95, dur: 5500, t: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! Soy José 👋 Tocame cuando quieras: te ayudo con tu pileta.',
+      acc: [{ l: 'Mandar una foto', f: function(){ abrirJose({ foto: true }); } }, { l: 'Preguntar algo', f: function(){ abrirJose(); } }] });
+    var m = elegirMensaje(); if(m.p >= 60) globo(m);
+  }, primera ? 1800 : 3000);
+}
 
 // Lo que José hace por vos desde la burbujita
 function sabado(){ var d = new Date().getDay(); return (6 - d + 7) % 7 || 7; }
@@ -276,11 +294,13 @@ function abrirJose(opc){
   opc = opc || {};
   $('#globo').classList.remove('on');
   if(!CHAT.length) CHAT.push({ rol: 'jose', texto: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! 👋 Soy José. Preguntame lo que quieras de tu pileta, o mandame una foto tal como está y te digo qué le pasa y qué hacer 📸💧' });
-  sheet('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José Carrizo</b><small>Piletero de confianza · más de 30 años</small></div></div>' +
+  var pn = $('#jpanel'), yaAbierto = pn.classList.contains('on');
+  pn.innerHTML = ('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José Carrizo</b><small>Piletero de confianza · más de 30 años</small></div></div>' +
     '<div class="jchat" id="jchat"></div>' +
     '<div class="desl jrap" id="jrap"><button data-jfoto>📸 Mandale una foto</button>' + RAPIDAS.map(function(r){ return '<button data-jr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>' +
     '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send"><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>' +
     '<p class="jq" id="jq"></p>');
+  if(!yaAbierto){ pn.classList.add('on'); $('#jvelo').classList.add('on'); document.body.classList.add('jose-on'); animarDesde($('#jose .jcir'), pn, $('#jvelo'), true); }
   pintarChat();
   $('#jF').onsubmit = function(e){ e.preventDefault(); var t = $('#jT').value.trim(); if(t){ $('#jT').value = ''; preguntar(t); } };
   $('#jrap').onclick = function(e){ var b = e.target.closest('[data-jr]'); if(b) preguntar(b.dataset.jr); };
@@ -400,6 +420,7 @@ function formPileta(nueva){
 /* ---------- Registrar lo que hice ---------- */
 var FOTOS_NUEVAS = { antes: null, despues: null };
 function formRegistro(){
+  if($('#jpanel').classList.contains('on')) cerrarJose();
   FOTOS_NUEVAS = { antes: null, despues: null };
   sheet('<h2>¿Qué le hiciste <em>hoy</em>?</h2><p class="sub">Anotalo y José te va siguiendo la pileta.</p><form id="fR">' +
     '<div class="opc">' + Object.keys(ACCIONES).filter(function(k){ return k !== 'diagnostico'; }).map(function(k){ return '<label><input type="checkbox" name="acc" value="' + k + '"><span>' + ACCIONES[k] + '</span></label>'; }).join('') + '</div>' +
@@ -427,7 +448,7 @@ function formRegistro(){
     }).then(function(r){
       if(r.error) throw r.error;
       REGS.unshift(r.data); VISIBLES = 3; cerrarSheet(); pintar(); toast('Anotado');
-      setTimeout(function(){ globo(); }, 700);
+      setTimeout(function(){ var m = elegirMensaje(); globo(m.p >= 60 ? m : { t: '¡Anotado! 👌 Te sigo la pileta.', p: 50, dur: 2800 }); }, 700);
     }).catch(function(e){ $('button.btn--brand', f).disabled = false; $('#rErr').textContent = 'No se pudo guardar: ' + (e.message || e); });
   };
 }
@@ -478,7 +499,7 @@ function verCuenta(yaAbierta){
   var med = [p.largo, p.ancho, p.prof].every(function(x){ return x; }) ? n1(p.largo) + ' × ' + n1(p.ancho) + ' × ' + n1(p.prof) + ' m' : '';
   var faltan = SUGIERE.filter(function(x){ return tengo.indexOf(x[0]) < 0; });
   $('#perfilP').innerHTML =
-    '<div class="pf__cab"><button class="pf__x" data-pfx="1" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+    '<div class="pf__cab">' +
       '<button class="pf__av" id="pfAv" aria-label="Cambiar tu foto"></button><button class="pf__cam" data-pfav="1" aria-label="Cambiar tu foto">' + IC.cam + '</button>' +
       '<h2>' + esc(NOMBRE || 'Tu cuenta') + '</h2><p>' + esc(DEMO ? 'Vista de muestra' : (USR && USR.email) || '') + '</p>' +
       '<span class="pill ' + (pl === 'gratis' ? '' : 'pill--ok') + '">' + (pl === 'gratis' ? 'Plan gratis' : pl === 'invierno' ? 'Suscripción · modo invierno' : 'Suscripción activa') + '</span></div>' +
@@ -495,11 +516,24 @@ function verCuenta(yaAbierta){
     '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
   pintarAvatar($('#pfAv'));
   if(yaAbierta) return;
-  var o = $('#perfil'), pp = $('#perfilP');
-  o.classList.add('on'); document.body.style.overflow = 'hidden'; pp.scrollTop = 0;
-  animarCuenta(true);
+  var o = $('#perfil'), pp = $('#perfilP'), r = $('#cuenta').getBoundingClientRect();
+  pp.style.top = (r.bottom + 10) + 'px';
+  o.classList.add('on'); document.body.classList.add('perfil-on'); document.body.style.overflow = 'hidden'; pp.scrollTop = 0;
+  animarDesde($('#cuenta'), pp, $('#perfilV'), true);
 }
-// Sale de la burbujita del avatar, como cuando abrís una app en el iPhone
+// Tarjetas que salen de su ícono y vuelven a él (como al abrir una app en el iPhone)
+function circulo(ic, pn, r){ var a = ic.getBoundingClientRect(), p = pn.getBoundingClientRect(), x = a.left + a.width / 2 - p.left, y = a.top + a.height / 2 - p.top;
+  if(r == null) r = a.width / 2; if(r === 'max') r = Math.max(Math.hypot(x, y), Math.hypot(p.width - x, y), Math.hypot(x, p.height - y), Math.hypot(p.width - x, p.height - y));
+  return 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'; }
+function animarDesde(ic, pn, velo, abrir, fin){
+  if(!pn.animate){ if(fin) fin(); return; }
+  var chico = circulo(ic, pn), grande = circulo(ic, pn, 'max');
+  var an = pn.animate(abrir ? [{ clipPath: chico, opacity: .4 }, { clipPath: grande, opacity: 1 }] : [{ clipPath: grande, opacity: 1 }, { clipPath: chico, opacity: .2 }],
+    { duration: abrir ? 540 : 380, easing: abrir ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.45,0,.55,1)' });
+  $$(':scope > *', pn).forEach(function(h, i){ if(h.animate) h.animate(abrir ? [{ opacity: 0, transform: 'translateY(6px) scale(.98)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: abrir ? 420 : 180, delay: abrir ? 90 + Math.min(i, 6) * 25 : 0, easing: 'ease-out', fill: 'backwards' }); });
+  if(velo) velo.animate(abrir ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: abrir ? 540 : 380, fill: 'forwards' });
+  an.onfinish = function(){ if(fin) fin(); };
+}
 function recorte(){
   var a = $('#cuenta').getBoundingClientRect(), p = $('#perfilP').getBoundingClientRect();
   return 'inset(' + (a.top - p.top) + 'px ' + (p.right - a.right) + 'px ' + (p.bottom - a.bottom) + 'px ' + (a.left - p.left) + 'px round ' + (a.width / 2) + 'px)';
@@ -513,11 +547,12 @@ function animarCuenta(abrir, fin){
   o.animate(abrir ? [{ background: 'rgba(4,20,55,0)' }, { background: 'rgba(4,20,55,.55)' }] : [{ background: 'rgba(4,20,55,.55)' }, { background: 'rgba(4,20,55,0)' }], { duration: abrir ? 520 : 360, fill: 'forwards' });
   an.onfinish = function(){ if(fin) fin(); };
 }
-function cerrarCuenta(){ animarCuenta(false, function(){ $('#perfil').classList.remove('on'); document.body.style.overflow = ''; $$('#perfil').forEach(function(o){ o.getAnimations && o.getAnimations().forEach(function(x){ x.cancel(); }); }); }); }
+var CERRANDO = false;
+function cerrarCuenta(){ if(CERRANDO) return; CERRANDO = true; animarDesde($('#cuenta'), $('#perfilP'), $('#perfilV'), false, function(){ CERRANDO = false; $('#perfil').classList.remove('on'); document.body.classList.remove('perfil-on'); document.body.style.overflow = ''; }); }
 var eqT;
 $('#perfil').addEventListener('click', function(e){
   var b;
-  if(e.target.id === 'perfil' || e.target.closest('[data-pfx]')) return cerrarCuenta();
+  if(e.target.id === 'perfil' || e.target.id === 'perfilV') return cerrarCuenta();
   if(e.target.closest('[data-pfav]') || e.target.closest('#pfAv')) return pedirFoto(function(blob){
     subirFoto(blob, 'perfil').then(function(ruta){
       return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ avatar: ruta }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.avatar = ruta; pintarAvatar($('#pfAv')); pintarAvatar($('#cuenta')); toast('Foto actualizada'); });
@@ -994,11 +1029,10 @@ function pintarAvisos(){
   var u = REGS.filter(function(r){ return (r.acciones || []).some(function(a){ return a !== 'diagnostico'; }); })[0], m = ultMedicion();
   var dl = u ? dias(u.fecha) : null, nivel = dl == null ? 'nada' : dl <= 3 ? 'ok' : dl <= 6 ? 'warn' : 'mal';
   $('#avHero').className = 'av-hero av-hero--' + nivel;
-  $('#avHero').innerHTML = '<small>' + (inv() ? 'Modo invierno' : 'Lo más importante') + '</small>' +
-    (dl == null ? '<b>Sin registros</b><p>Anotá tu primera limpieza y José empieza a llevar la cuenta.</p>'
-      : '<b>' + (dl === 0 ? 'Hoy' : dl) + (dl === 0 ? '' : '<i>' + (dl === 1 ? ' día' : ' días') + '</i>') + '</b><p>' + (dl === 0 ? 'limpiaste la pileta 🙌' : 'sin limpiar la pileta' + (nivel === 'mal' ? ' · ya toca' : '')) + '</p>') +
+  $('#avHero').innerHTML = (dl == null ? '<b class="av-n av-n--txt">Sin registros</b><p>Anotá tu primera limpieza y José empieza a llevar la cuenta.</p>'
+      : '<b class="av-n">' + (dl === 0 ? 'Hoy' : dl) + (dl === 0 ? '' : '<i>' + (dl === 1 ? 'día' : 'días') + '</i>') + '</b><p>' + (dl === 0 ? 'limpiaste la pileta 🙌' : 'sin limpiar la pileta' + (nivel === 'mal' ? ' · <strong>ya toca</strong>' : '')) + '</p>') +
     '<div class="av-hero__f"><span>' + (m ? 'Medición ' + hace(m.fecha) + (m.ph != null ? ' · pH ' + n1(m.ph) : '') + (m.cloro != null ? ' · cloro ' + n1(m.cloro) : '') : 'Sin mediciones todavía') + '</span>' +
-    '<button class="btn btn--sm" data-avreg style="background:#fff;color:var(--ink)">Registrar</button></div>';
+    '<button class="btn btn--sm" data-avreg>Registrar</button></div>';
   // Avisos rápidos
   $('#avRapidos').innerHTML = AV_RAPIDOS.map(function(a, i){ return '<button class="avr" data-avr="' + i + '"><span>' + a.ic + '</span><b>' + esc(a.t) + '</b><small>' + a.m.map(function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? x / 1440 + ' día' : x / 60 + ' h'; }).join(' · ') + '</small></button>'; }).join('');
   pintarActivos();
@@ -1246,13 +1280,18 @@ document.addEventListener('click', function(e){
   if(e.target.closest('[data-hmia]')){ var m = misHistorias(); return m.length ? abrirHistorias(m, true) : nuevaHistoria(); }
   var hg = e.target.closest('[data-hg]'); if(hg){ var g = grupos()[+hg.dataset.hg]; if(g) abrirHistorias(g.items.filter(function(h){ return !VISTAS[h.id]; }).length ? g.items.filter(function(h){ return !VISTAS[h.id]; }) : g.items); return; }
 });
-$('#jose').onclick = abrirJose;
+$('#jose').onclick = function(){ $('#jpanel').classList.contains('on') ? cerrarJose() : abrirJose(); };
+$('#jvelo').onclick = function(){ cerrarJose(); };
+var JCERRANDO = false;
+function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) return; JCERRANDO = true;
+  animarDesde($('#jose .jcir'), $('#jpanel'), $('#jvelo'), false, function(){ JCERRANDO = false; $('#jpanel').classList.remove('on'); $('#jvelo').classList.remove('on'); document.body.classList.remove('jose-on'); }); }
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
 $('#registrar').onclick = formRegistro;
 $('#nuevoRec').onclick = function(){ formRecordatorio(); };
 $('#avNuevo').onclick = function(){ formRecordatorio(); };
 $('#verReg').onclick = function(){ tab('registros'); };
-$('#cuenta').onclick = function(){ verCuenta(); };
+$('#cuenta').onclick = function(){ $('#perfil').classList.contains('on') ? cerrarCuenta() : verCuenta(); };
 
 /* ---------- Carga ---------- */
 function mostrar(){

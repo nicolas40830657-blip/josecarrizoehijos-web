@@ -476,3 +476,34 @@ body.modo-vt #v-videoteca{padding-top:calc(env(safe-area-inset-top) + 14px)}
 .vt-cab{display:flex;align-items:center;gap:10px;margin:0 2px 14px}
 .vt-cab img{height:30px;width:auto}
 .vt-cab b{font-family:var(--ff-title);font-size:24px;font-weight:500;letter-spacing:-.02em}
+
+/* ---------- Tarjetas que salen de su ícono ---------- */
+.perfil{background:none}
+.perfil__v,.jvelo{position:fixed;inset:0;background:rgba(4,20,55,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.perfil__p{bottom:calc(env(safe-area-inset-bottom) + 12px)}
+body.perfil-on .top__bar{z-index:130}
+body.perfil-on #cuenta{box-shadow:0 0 0 3px var(--brand-light);background:var(--brand-mid)}
+.pf__cab{border-radius:30px 30px 28px 28px;padding-top:22px}
+.jvelo{z-index:44;display:none}
+.jvelo.on{display:block}
+.jpanel{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:48;max-width:520px;margin:0 auto;display:none;flex-direction:column;
+  max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 120px);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg);border-radius:28px;padding:16px 16px 12px;box-shadow:0 30px 60px -20px rgba(4,20,55,.6)}
+.jpanel.on{display:flex}
+.jpanel .jchat{max-height:none;flex:1;min-height:120px}
+.jpanel .jrap{margin:4px -16px 8px;padding:0 16px 4px}
+body.jose-on .nav{z-index:50}
+body.jose-on .jcir{box-shadow:0 0 0 3px var(--brand-light),0 14px 26px -8px rgba(31,99,232,.8)}
+
+/* ---------- Avisos: degradé según el estado que se funde con el fondo ---------- */
+.av-hero{margin:-16px -16px 0;padding:22px 20px 18px;border-radius:0;color:var(--ink);box-shadow:none;background:linear-gradient(180deg,#DCE9FB 0%,var(--bg) 100%)}
+.av-hero--ok{background:linear-gradient(180deg,#D3F1E4 0%,var(--bg) 100%)}
+.av-hero--warn{background:linear-gradient(180deg,#FCE6C8 0%,var(--bg) 100%)}
+.av-hero--mal{background:linear-gradient(180deg,#F9D6CB 0%,var(--bg) 100%)}
+.av-n{display:flex;align-items:baseline;gap:8px;font-family:var(--ff-title);font-size:96px;font-weight:700;letter-spacing:-.05em;line-height:.9;margin:0;color:var(--ink)}
+.av-n i{font-style:normal;font-size:30px;font-weight:300;letter-spacing:-.02em}
+.av-n--txt{font-size:40px;font-weight:600}
+.av-hero--ok .av-n{color:#0B6B4F}.av-hero--warn .av-n{color:#B45309}.av-hero--mal .av-n{color:#B42318}
+.av-hero p{margin:6px 0 14px;font-size:17px;font-weight:500;opacity:1;color:var(--ink)}
+.av-hero p strong{font-weight:700}
+.av-hero__f{border-top:1px solid rgba(7,27,69,.1);color:var(--muted)}
