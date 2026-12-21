@@ -10,7 +10,7 @@
 .modo{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:600;margin-top:14px}
 .modo svg{width:18px;height:18px}
 .modo b{font-weight:700}
-body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,255,.5),transparent 60%),linear-gradient(160deg,#0B1F3F 0%,#3B5C8C 100%)}
+
 
 /* ---------- Foto grande de la pileta ---------- */
 .hero{position:relative;margin-top:14px;z-index:2;border-radius:30px;overflow:hidden;aspect-ratio:4/5;max-height:72vh;width:100%;background:linear-gradient(160deg,#8CC8FF,#1F63E8);box-shadow:0 26px 50px -30px rgba(7,27,69,.7)}
@@ -566,3 +566,48 @@ body{position:fixed;inset:0;width:100%}
 .cdia svg{width:64px;height:64px;flex-shrink:0}
 .cdia h2{font-size:22px}
 .cdia .sub{margin:4px 0 0}
+
+/* ==================== Banner con el clima de ahora ==================== */
+.top{transition:background .8s}
+.top.cl-dia{background:radial-gradient(90% 120% at 100% 0%,rgba(140,200,255,.55),transparent 60%),linear-gradient(160deg,#0B3A8C 0%,#2E86FF 100%)}
+.top.cl-amanecer{background:radial-gradient(80% 110% at 100% 10%,rgba(255,190,140,.55),transparent 60%),linear-gradient(160deg,#16306B 0%,#4E7FD6 70%,#F2A97E 130%)}
+.top.cl-tarde{background:radial-gradient(80% 110% at 100% 10%,rgba(255,150,90,.6),transparent 60%),linear-gradient(160deg,#1A2560 0%,#6B4C9A 60%,#F08A5D 120%)}
+.top.cl-noche{background:radial-gradient(70% 100% at 90% 0%,rgba(120,140,220,.35),transparent 60%),linear-gradient(160deg,#030A1F 0%,#0B1E4A 100%)}
+.top.cielo-nube.cl-dia,.top.cielo-nube.cl-amanecer,.top.cielo-nube.cl-tarde{background:linear-gradient(160deg,#2F4466 0%,#6F87A8 100%)}
+.top.cielo-lluvia.cl-dia,.top.cielo-lluvia.cl-amanecer,.top.cielo-lluvia.cl-tarde{background:linear-gradient(160deg,#1E2E4A 0%,#4C6688 100%)}
+.top.cielo-tormenta{background:linear-gradient(160deg,#0D1424 0%,#2D3B57 100%)}
+.top.cielo-lluvia.cl-noche,.top.cielo-nube.cl-noche{background:linear-gradient(160deg,#050B18 0%,#1C2A45 100%)}
+body.invierno .top{filter:saturate(.65)}
+.clima__foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s;mix-blend-mode:luminosity}
+.clima__foto.ok{opacity:.5}
+.cl-noche .sol{display:none}
+.cl-amanecer .sol,.cl-tarde .sol{top:auto;bottom:-70px;right:-30px;background:radial-gradient(circle,#FFD7A0 0 30%,rgba(255,170,90,.45) 31%,rgba(255,170,90,0) 64%)}
+.luna{position:absolute;top:34px;right:26px;width:58px;height:58px;border-radius:50%;box-shadow:-14px 8px 0 0 #FFE9A8;transform:rotate(-20deg);filter:drop-shadow(0 0 14px rgba(255,233,168,.5));animation:solLate 7s ease-in-out infinite}
+.estrellas i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:titila 3.5s ease-in-out infinite}
+@keyframes titila{0%,100%{opacity:.2}50%{opacity:1}}
+.nube.n4{top:24px;width:170px;animation-duration:80s;animation-delay:-12s}
+.nube.osc{background:rgba(210,220,235,.28)}
+.cielo-tormenta .nube.osc{background:rgba(150,165,190,.35)}
+.rayo{position:absolute;inset:0;background:#fff;opacity:0;animation:relampago 7s infinite}
+.rayo__s{position:absolute;top:10px;right:22%;width:34px;height:auto;opacity:0;animation:relampago 7s infinite;filter:drop-shadow(0 0 10px #FFF3B0)}
+@keyframes relampago{0%,88%,100%{opacity:0}89%{opacity:.55}90%{opacity:.05}91.5%{opacity:.4}93%{opacity:0}}
+.ahora{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:30px;padding:0 12px 0 6px;border-radius:999px;color:#fff;font-size:12.5px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ahora__ic svg{width:22px;height:22px;display:block}
+.ahora b{font-family:var(--ff-title);font-size:15px;font-weight:600}
+.ahora span:last-child{opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+
+/* ==================== Avisos: clima chico, de vidrio, con horarios ==================== */
+.clima-vidrio{border-radius:24px;padding:10px 0 4px;background:linear-gradient(160deg,rgba(46,134,255,.14),rgba(140,200,255,.18));border:1px solid rgba(255,255,255,.7)}
+.climah,.clima7{margin:0;padding:0 10px 8px;gap:6px}
+.ch,.cd{width:52px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;border-radius:16px;
+  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 16px -12px rgba(7,27,69,.4)}
+.ch small,.cd small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.ch svg,.cd svg{width:24px;height:24px;margin:2px 0}
+.ch b,.cd b{font-family:var(--ff-title);font-size:14px;font-weight:600;line-height:1.1}
+.cd b i{font-style:normal;font-weight:400;color:var(--muted);font-size:11.5px;margin-left:2px}
+.ch em,.cd em{font-style:normal;font-size:10px;font-weight:700;color:var(--brand-mid)}
+.cd{width:60px}
+.cd--hoy{background:rgba(7,27,69,.88);border-color:rgba(7,27,69,.9);color:#fff}
+.cd--hoy small,.cd--hoy b i{color:var(--brand-light)}.cd--hoy em{color:#fff}
+.climah{border-bottom:1px solid rgba(255,255,255,.6);margin-bottom:8px}

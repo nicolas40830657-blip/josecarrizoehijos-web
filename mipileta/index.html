@@ -32,6 +32,7 @@
       <div class="top__acc"><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
     </div>
     <h1 id="titulo"></h1>
+    <button class="ahora" id="ahora" aria-label="El clima ahora"></button>
     <div class="hist" id="hist" aria-label="Historias"></div>
   </header>
 
@@ -772,13 +773,41 @@ function pintarPlan(){
 }
 
 /* ---------- Clima del banner ---------- */
-function pintarClima(){
-  var c = $('#clima'), modo = inv() ? 'invierno' : 'verano'; if(c.dataset.modo === modo) return; c.dataset.modo = modo;
-  var nubes = '<span class="nube n1"></span><span class="nube n2"></span>' + (inv() ? '<span class="nube n3"></span>' : '');
-  var gotas = ''; if(inv()) for(var i = 0; i < 26; i++) gotas += '<i style="left:' + Math.round(Math.random() * 110) + '%;animation-delay:-' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (.8 + Math.random() * .6).toFixed(2) + 's;opacity:' + (.4 + Math.random() * .6).toFixed(2) + '"></i>';
-  c.innerHTML = inv() ? nubes + '<span class="lluvia">' + gotas + '</span>' : '<span class="sol"><i></i></span>' + nubes;
+// El banner de arriba simula el clima de ahora donde está la pileta: sol, nubes, lluvia, tormenta o noche,
+// con la luz según la hora (amanecer, día, atardecer, noche). Se actualiza cada vez que abrís la app.
+var AHORA = null, ESCENAS_DEMO = [{ c: 0, dia: 1 }, { c: 2, dia: 1 }, { c: 3, dia: 1 }, { c: 61, dia: 1 }, { c: 95, dia: 1 }, { c: 1, dia: 0 }, { c: 63, dia: 0 }], ESC_I = 0;
+var IMG_CLIMA = SUPABASE_URL + '/storage/v1/object/public/web/clima/';   // fotos opcionales: dia-sol, dia-nublado, tormenta, noche (.jpg)
+function escenaActual(){
+  var a = AHORA || { c: 0, dia: 1, temp: null }, t = tipoClima(a.c)[0], h = new Date().getHours();
+  var luz = !a.dia ? 'noche' : h < 9 ? 'amanecer' : h >= 18 ? 'tarde' : 'dia';
+  var cielo = t === 'sol' ? 'sol' : t === 'parcial' ? 'parcial' : t === 'tormenta' ? 'tormenta' : (t === 'lluvia' || t === 'llovizna' || t === 'nieve') ? 'lluvia' : 'nube';
+  var foto = !a.dia ? 'noche' : cielo === 'tormenta' ? 'tormenta' : (cielo === 'sol' || cielo === 'parcial') ? 'dia-sol' : 'dia-nublado';
+  return { cielo: cielo, luz: luz, foto: foto, t: t };
 }
-
+function pintarClima(){
+  var c = $('#clima'), e = escenaActual(), clave = e.cielo + e.luz; 
+  var top = $('.top'); top.className = 'top cl-' + e.luz + ' cielo-' + e.cielo;
+  pintarAhora();
+  if(c.dataset.esc === clave) return; c.dataset.esc = clave;
+  var nubes = function(n, osc){ var h = ''; for(var i = 1; i <= n; i++) h += '<span class="nube n' + i + (osc ? ' osc' : '') + '"></span>'; return h; };
+  var gotas = function(n){ var h = ''; for(var i = 0; i < n; i++) h += '<i style="left:' + Math.round(Math.random() * 115) + '%;animation-delay:-' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (.7 + Math.random() * .5).toFixed(2) + 's;opacity:' + (.4 + Math.random() * .6).toFixed(2) + '"></i>'; return '<span class="lluvia">' + h + '</span>'; };
+  var estrellas = function(){ var h = ''; for(var i = 0; i < 26; i++) h += '<i style="left:' + Math.round(Math.random() * 100) + '%;top:' + Math.round(Math.random() * 70) + '%;animation-delay:-' + (Math.random() * 4).toFixed(1) + 's;transform:scale(' + (.5 + Math.random()).toFixed(2) + ')"></i>'; return '<span class="estrellas">' + h + '</span>'; };
+  var astro = e.luz === 'noche' ? '<span class="luna"></span>' : '<span class="sol"><i></i></span>';
+  var html = '<img class="clima__foto" alt="" src="' + IMG_CLIMA + e.foto + '.jpg" onload="this.classList.add(\'ok\')" onerror="this.remove()">';
+  if(e.luz === 'noche' && (e.cielo === 'sol' || e.cielo === 'parcial')) html += estrellas();
+  if(e.cielo === 'sol') html += astro + nubes(1);
+  else if(e.cielo === 'parcial') html += astro + nubes(3);
+  else if(e.cielo === 'nube') html += nubes(4, true);
+  else if(e.cielo === 'lluvia') html += nubes(4, true) + gotas(30);
+  else html += nubes(4, true) + gotas(40) + '<span class="rayo"></span><svg class="rayo__s" viewBox="0 0 40 90"><path d="M24 0 6 50h13l-7 40 26-55H24l8-35z" fill="#FFF3B0"/></svg>';
+  c.innerHTML = html;
+}
+function pintarAhora(){
+  var b = $('#ahora'); if(!b) return;
+  if(!AHORA){ b.innerHTML = ''; b.hidden = true; return; }
+  var tp = tipoClima(AHORA.c); b.hidden = false;
+  b.innerHTML = '<span class="ahora__ic">' + ICL[!AHORA.dia && (tp[0] === 'sol' || tp[0] === 'parcial') ? 'luna' : tp[0]] + '</span><b>' + (AHORA.temp != null ? AHORA.temp + '°' : '') + '</b><span>' + tp[1] + ' · ' + esc(lugarPileta().ciudad) + '</span>';
+}
 /* ---------- Historias ---------- */
 var HIST = [], VISTAS = {}, LIKES = {};
 var CORAZON = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
@@ -1182,7 +1211,7 @@ function alertasJose(){
    CLIMA de la semana donde está la pileta (Open-Meteo: gratis, sin clave, combina los mejores modelos)
    Para todos: el pronóstico. Con la suscripción: lo que José te aconseja para cada día y los avisos.
    ========================================================================== */
-var DIAS_CLIMA = null, LUGAR = { lat: -38.0, lon: -57.55, ciudad: 'Mar del Plata' };
+var HORAS_CLIMA = null, DIAS_CLIMA = null, LUGAR = { lat: -38.0, lon: -57.55, ciudad: 'Mar del Plata' };
 function lugarPileta(){ return PILETA && PILETA.lat != null ? { lat: +PILETA.lat, lon: +PILETA.lon, ciudad: PILETA.ciudad || 'Tu ubicación' } : LUGAR; }
 // Código del tiempo (WMO) → tipo de ícono y nombre
 function tipoClima(c){ return c === 0 ? ['sol', 'Despejado'] : c <= 2 ? ['parcial', 'Algo nublado'] : c === 3 ? ['nube', 'Nublado'] : c <= 48 ? ['niebla', 'Niebla']
@@ -1195,20 +1224,26 @@ var ICL = {
   llovizna: '<svg viewBox="0 0 48 48"><path d="M13 29h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 29z" fill="#E3EAF4" stroke="#9FB1CB" stroke-width="1.5"/><g stroke="#4AA3FF" stroke-width="2.6" stroke-linecap="round"><path d="M17 34l-1 3M25 34l-1 3M33 34l-1 3"/></g></svg>',
   lluvia: '<svg viewBox="0 0 48 48"><path d="M13 27h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 27z" fill="#C9D6E8" stroke="#8597B3" stroke-width="1.5"/><g stroke="#1F63E8" stroke-width="3" stroke-linecap="round"><path d="M16 32l-2 6M24 32l-2 6M32 32l-2 6"/></g></svg>',
   tormenta: '<svg viewBox="0 0 48 48"><path d="M13 26h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 26z" fill="#9FB0C8" stroke="#6F819E" stroke-width="1.5"/><path d="M25 28l-6 9h5l-3 8 9-11h-5l3-6z" fill="#FFC53D"/></svg>',
+  luna: '<svg viewBox="0 0 48 48"><path d="M30 8a16 16 0 1 0 10 27A14 14 0 0 1 30 8z" fill="#FFE9A8"/><circle cx="38" cy="12" r="1.6" fill="#FFE9A8"/><circle cx="42" cy="20" r="1.1" fill="#FFE9A8"/></svg>',
   nieve: '<svg viewBox="0 0 48 48"><path d="M13 27h23a8 8 0 0 0 .7-16 11 11 0 0 0-21 3.3A6.5 6.5 0 0 0 13 27z" fill="#E3EAF4" stroke="#9FB1CB" stroke-width="1.5"/><g fill="#8CC8FF"><circle cx="17" cy="35" r="2.2"/><circle cx="25" cy="38" r="2.2"/><circle cx="33" cy="35" r="2.2"/></g></svg>'
 };
 function nombreDia(f, i){ return i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DN[new Date(f + 'T12:00').getDay()].slice(0, 3); }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && PILETA) traerClima(); });
 function traerClima(){
   var L = lugarPileta(), k = 'dp_clima_' + L.lat + '_' + L.lon;
-  try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if(c && Date.now() - c.t < 3 * 36e5 && c.d[0] && c.d[0].f >= hoy()){ DIAS_CLIMA = c.d; armarAlertasClima(); return; } } catch(e){}
+  try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if(c && Date.now() - c.t < 30 * 6e4 && c.d[0] && c.d[0].f >= hoy() && c.a){ DIAS_CLIMA = c.d; HORAS_CLIMA = c.h; AHORA = c.a; armarAlertasClima(); pintarClima(); return; } } catch(e){}
   if(DEMO){ DIAS_CLIMA = [[0, 31, 18, 5, 0, 20, 9], [2, 29, 19, 10, 0, 35, 8], [61, 22, 16, 80, 12, 30, 3], [80, 21, 14, 65, 6, 45, 4], [3, 23, 15, 20, 0, 50, 5], [1, 27, 16, 5, 0, 15, 8], [0, 30, 18, 0, 0, 12, 9]]
-      .map(function(x, i){ var d = new Date(); d.setDate(d.getDate() + i); return { f: ymd(d), c: x[0], max: x[1], min: x[2], prob: x[3], mm: x[4], viento: x[5], uv: x[6] }; }); armarAlertasClima(); return; }
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + L.lat + '&longitude=' + L.lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=7')
+      .map(function(x, i){ var d = new Date(); d.setDate(d.getDate() + i); return { f: ymd(d), c: x[0], max: x[1], min: x[2], prob: x[3], mm: x[4], viento: x[5], uv: x[6] }; });
+    var h0 = new Date().getHours(); HORAS_CLIMA = [0, 0, 1, 1, 2, 2, 3, 3, 61, 61, 3, 2].map(function(c, i){ var h = (h0 + i) % 24; return { h: h, c: c, t: 30 - Math.abs(15 - h) / 2 | 0, prob: c > 50 ? 70 : 5, dia: h >= 7 && h < 20 }; });
+    AHORA = { c: ESCENAS_DEMO[0].c, dia: ESCENAS_DEMO[0].dia, temp: 27 }; armarAlertasClima(); pintarClima(); return; }
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + L.lat + '&longitude=' + L.lon + '&current=weather_code,is_day,temperature_2m&hourly=weather_code,temperature_2m,precipitation_probability,is_day&forecast_hours=13&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=7')
     .then(function(r){ return r.json(); }).then(function(j){
       var d = j.daily; if(!d) return;
       DIAS_CLIMA = d.time.map(function(f, i){ return { f: f, c: d.weather_code[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), prob: d.precipitation_probability_max[i] || 0, mm: d.precipitation_sum[i] || 0, viento: Math.round(d.wind_speed_10m_max[i] || 0), uv: Math.round(d.uv_index_max[i] || 0) }; });
-      try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: DIAS_CLIMA })); } catch(e){}
-      armarAlertasClima(); if(TAB === 'avisos') pintarAvisos();
+      if(j.current) AHORA = { c: j.current.weather_code, dia: j.current.is_day, temp: Math.round(j.current.temperature_2m) };
+      var hh = j.hourly; if(hh) HORAS_CLIMA = hh.time.map(function(f, i){ return { h: +f.slice(11, 13), c: hh.weather_code[i], t: Math.round(hh.temperature_2m[i]), prob: hh.precipitation_probability[i] || 0, dia: hh.is_day[i] }; });
+      try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: DIAS_CLIMA, h: HORAS_CLIMA, a: AHORA })); } catch(e){}
+      armarAlertasClima(); pintarClima(); if(TAB === 'avisos') pintarAvisos();
     }).catch(function(){});
 }
 // Lo que José aconseja para un día según el pronóstico y tu pileta
@@ -1238,8 +1273,11 @@ function pintarClimaSemana(){
   var L = lugarPileta(), pago = esPago();
   $('#avClimaSub').innerHTML = '<button class="pill" data-lugar>' + esc(L.ciudad) + '</button>';
   if(!DIAS_CLIMA){ c.innerHTML = '<p class="muted" style="margin:0;padding:8px">Cargando el pronóstico…</p>'; return; }
-  c.innerHTML = '<div class="desl clima7">' + DIAS_CLIMA.map(function(d, i){ var tp = tipoClima(d.c);
-      return '<button class="cd' + (i === 0 ? ' cd--hoy' : '') + '" data-cdia="' + i + '" aria-label="' + nombreDia(d.f, i) + ': ' + tp[1] + '"><small>' + nombreDia(d.f, i) + '</small>' + ICL[tp[0]] + '<b>' + d.max + '°</b><span>' + d.min + '°</span>' + (d.prob >= 20 ? '<em>💧 ' + d.prob + '%</em>' : '<em>&nbsp;</em>') + '</button>'; }).join('') + '</div>' +
+  var icono = function(c, dia){ var t = tipoClima(c)[0]; return ICL[!dia && (t === 'sol' || t === 'parcial') ? 'luna' : t]; };
+  c.innerHTML = '<div class="clima-vidrio">' +
+    (HORAS_CLIMA ? '<div class="desl climah">' + HORAS_CLIMA.map(function(x, i){ return '<span class="ch"><small>' + (i === 0 ? 'Ahora' : String(x.h).padStart(2, '0') + ' h') + '</small>' + icono(x.c, x.dia) + '<b>' + x.t + '°</b>' + (x.prob >= 30 ? '<em>' + x.prob + '%</em>' : '') + '</span>'; }).join('') + '</div>' : '') +
+    '<div class="desl clima7">' + DIAS_CLIMA.map(function(d, i){ var tp = tipoClima(d.c);
+      return '<button class="cd' + (i === 0 ? ' cd--hoy' : '') + '" data-cdia="' + i + '" aria-label="' + nombreDia(d.f, i) + ': ' + tp[1] + '"><small>' + nombreDia(d.f, i) + '</small>' + ICL[tp[0]] + '<b>' + d.max + '°<i>' + d.min + '°</i></b>' + (d.prob >= 20 ? '<em>' + d.prob + '%</em>' : '') + '</button>'; }).join('') + '</div></div>' +
     '<div class="jclima' + (pago ? '' : ' jclima--bloq') + '"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José para tu semana</b><p>' +
       (CLIMA && CLIMA.length ? esc(CLIMA[0].t) + ': ' + esc(CLIMA[0].d) : 'Semana tranquila para la pileta. ') + (mejorDiaLimpiar() ? ' El mejor día para limpiarla es <b>' + mejorDiaLimpiar() + '</b>.' : '') + '</p></div>' +
       (pago ? '' : '<button class="jclima__lock" id="climaSus">🔒 Con la suscripción José te avisa según el clima</button>') + '</div>';
@@ -1467,6 +1505,7 @@ function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) r
     if(GLOBO_PENDIENTE){ var g = GLOBO_PENDIENTE; GLOBO_PENDIENTE = null; setTimeout(function(){ globo(g); }, 600); } }); }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
+$('#ahora').onclick = function(){ if(DEMO){ ESC_I = (ESC_I + 1) % ESCENAS_DEMO.length; AHORA = Object.assign({}, AHORA, ESCENAS_DEMO[ESC_I]); return pintarClima(); } tab('avisos'); };
 $('#registrar').onclick = formRegistro;
 $('#nuevoRec').onclick = function(){ formRecordatorio(); };
 $('#avNuevo').onclick = function(){ formRecordatorio(); };
