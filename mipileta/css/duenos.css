@@ -13,7 +13,7 @@
 body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,255,.5),transparent 60%),linear-gradient(160deg,#0B1F3F 0%,#3B5C8C 100%)}
 
 /* ---------- Foto grande de la pileta ---------- */
-.hero{position:relative;margin-top:-18px;z-index:2;border-radius:28px;overflow:hidden;aspect-ratio:16/11;background:linear-gradient(160deg,#8CC8FF,#1F63E8);box-shadow:0 26px 50px -30px rgba(7,27,69,.7)}
+.hero{position:relative;margin-top:-18px;z-index:2;border-radius:30px;overflow:hidden;aspect-ratio:4/5;max-height:72vh;width:100%;background:linear-gradient(160deg,#8CC8FF,#1F63E8);box-shadow:0 26px 50px -30px rgba(7,27,69,.7)}
 .hero img{width:100%;height:100%;object-fit:cover}
 .hero__vacia{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px}
 .hero__vacia svg{width:44px;height:44px;margin:0 auto 8px;opacity:.9}
@@ -56,24 +56,20 @@ body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,2
 .fam__av span:first-child{margin-left:0}
 .fam__av .mas{background:var(--sky);color:var(--brand-mid)}
 
-/* ---------- Barra inferior con José en el medio ---------- */
-.nav{overflow:visible}
-.nav .jbtn{flex:0 0 70px;height:52px;background:none!important;overflow:visible}
-.gota{position:absolute;left:50%;bottom:6px;width:68px;height:82px;transform:translateX(-50%);animation:flota 4s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(4,20,55,.55))}
-.gota svg{position:absolute;inset:0;width:100%;height:100%}
-.gota img{position:absolute;left:50%;top:44%;width:46px;height:46px;transform:translateX(-50%);animation:asiente 6s ease-in-out infinite}
-.gota .brillo{position:absolute;inset:0;overflow:hidden;clip-path:path('M34 2C34 2 4 38 4 54a30 28 0 0 0 60 0C64 38 34 2 34 2Z')}
-.gota .brillo:after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:rotate(20deg);animation:barre 5s ease-in-out infinite}
-.jbtn .bur{position:absolute;bottom:70px;width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(140,200,255,.9);opacity:0;animation:sube 3.6s ease-in infinite}
-.jbtn .bur:nth-of-type(1){left:18px;animation-delay:.2s}
-.jbtn .bur:nth-of-type(2){left:44px;width:5px;height:5px;animation-delay:1.4s}
-.jbtn .bur:nth-of-type(3){left:30px;width:9px;height:9px;animation-delay:2.5s}
-.jbtn.habla .gota{animation:flota 4s ease-in-out infinite,pulso 1.2s ease-in-out 2}
-@keyframes flota{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
-@keyframes asiente{0%,86%,100%{transform:translateX(-50%) rotate(0)}90%{transform:translateX(-50%) rotate(-7deg)}95%{transform:translateX(-50%) rotate(5deg)}}
-@keyframes barre{0%,60%{left:-60%}85%,100%{left:130%}}
-@keyframes sube{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.1)}}
-@keyframes pulso{0%,100%{scale:1}50%{scale:1.08}}
+/* ---------- Barra inferior: solo íconos, José en el medio ---------- */
+.nav{overflow:visible;align-items:center}
+.nav button{height:54px}
+.nav button svg{width:25px;height:25px}
+.nav .jbtn{flex:0 0 76px;height:54px;background:none!important}
+.jcir{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-38px 0 0 -32px;border-radius:50%;background:var(--brand-light);display:grid;place-items:center;
+  border:3px solid var(--ink);box-shadow:0 0 0 2px rgba(140,200,255,.35),0 14px 26px -8px rgba(31,99,232,.8);transition:transform .2s var(--ease)}
+.jcir img{width:40px;height:40px;position:relative;z-index:1}
+.jcir:before,.jcir:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--brand-light);animation:pulso 2.4s ease-out infinite;pointer-events:none}
+.jcir:after{animation-delay:1.2s}
+.jbtn:active .jcir{transform:scale(.94)}
+.jbtn.habla .jcir{animation:late .9s ease-in-out 2}
+@keyframes pulso{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.55);opacity:0}}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
 /* ---------- Burbujita de José ---------- */
 .globo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:60;width:min(330px,calc(100% - 40px));transform:translate(-50%,12px) scale(.96);opacity:0;pointer-events:none;
@@ -87,8 +83,8 @@ body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,2
 
 /* ---------- Hoja de José ---------- */
 .jose-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.jose-h .av{width:54px;height:54px;border-radius:18px;background:linear-gradient(160deg,#245CD2,#071B45);display:grid;place-items:center;flex-shrink:0}
-.jose-h .av img{width:40px;height:40px}
+.jose-h .av{width:54px;height:54px;border-radius:50%;background:var(--brand-light);display:grid;place-items:center;flex-shrink:0}
+.jose-h .av img{width:34px;height:34px}
 .jose-h b{display:block;font-family:var(--ff-title);font-size:22px;font-weight:500}
 .jose-h small{color:var(--muted)}
 
@@ -107,7 +103,5 @@ body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,2
 .m3 b{color:var(--ink);font-weight:600}
 
 .prox{padding:40px 24px;text-align:center}
-.prox .gota-g{width:80px;height:96px;margin:0 auto 12px;position:relative}
-.nav .gota svg{width:100%;height:100%}
-.hero__vacia{padding-bottom:84px}
+.hero__vacia{padding-bottom:90px}
 .toast{top:calc(env(safe-area-inset-top) + 14px);bottom:auto;transform:translate(-50%,-20px)}

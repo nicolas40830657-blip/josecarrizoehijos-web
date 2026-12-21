@@ -63,14 +63,11 @@
   </main>
 
   <nav class="nav" aria-label="Secciones">
-    <button class="on" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
-    <button data-tab="registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8M9 2h6v4H9zM6 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1M8 11h8M8 15h5"/></svg>Registros</button>
-    <button class="jbtn" id="jose" aria-label="Hablar con José Carrizo">
-      <span class="bur"></span><span class="bur"></span><span class="bur"></span>
-      <span class="gota"><svg viewBox="0 0 68 82" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E6FE6"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><path d="M34 2C34 2 4 38 4 54a30 28 0 0 0 60 0C64 38 34 2 34 2Z" fill="url(#gg)" stroke="#8CC8FF" stroke-width="2"/><ellipse cx="21" cy="44" rx="5" ry="9" fill="#fff" opacity=".22" transform="rotate(20 21 44)"/></svg><span class="brillo"></span><img src="img/jose-cabeza.png" alt=""></span>
-    </button>
-    <button data-tab="avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Avisos</button>
-    <button data-tab="videoteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Videoteca</button>
+    <button class="on" data-tab="inicio" aria-label="Mi pileta" title="Mi pileta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7c1.7 0 1.7-1.5 3.3-1.5S7 7 8.7 7s1.6-1.5 3.3-1.5S13.7 7 15.3 7 17 5.5 18.7 5.5 20.3 7 22 7M2 12.5c1.7 0 1.7-1.5 3.3-1.5S7 12.5 8.7 12.5 10.3 11 12 11s1.7 1.5 3.3 1.5S17 11 18.7 11s1.6 1.5 3.3 1.5M2 18c1.7 0 1.7-1.5 3.3-1.5S7 18 8.7 18s1.6-1.5 3.3-1.5S13.7 18 15.3 18 17 16.5 18.7 16.5 20.3 18 22 18"/></svg></button>
+    <button data-tab="registros" aria-label="Registros" title="Registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.6 18.4A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3.1L14 9.2V3M6.8 15h10.4"/><circle cx="11" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17.5" r=".6" fill="currentColor"/></svg></button>
+    <button class="jbtn" id="jose" aria-label="Hablar con José Carrizo" title="José Carrizo"><span class="jcir"><img src="img/jose-cabeza-azul.png" alt=""></span></button>
+    <button data-tab="avisos" aria-label="Avisos" title="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></button>
+    <button data-tab="videoteca" aria-label="Videoteca" title="Videoteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></button>
   </nav>
 
   <div class="globo" id="globo" role="status"><b>José Carrizo</b><span id="globoT"></span><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -213,7 +210,7 @@ function arrancarGlobos(){ setTimeout(globo, 2600); setInterval(function(){ if(!
 
 function abrirJose(){
   $('#globo').classList.remove('on');
-  sheet('<div class="jose-h"><span class="av"><img src="img/jose-cabeza.png" alt=""></span><div><b>José Carrizo</b><small>Piletero de confianza · más de 30 años</small></div></div>' +
+  sheet('<div class="jose-h"><span class="av"><img src="img/jose-cabeza-azul.png" alt=""></span><div><b>José Carrizo</b><small>Piletero de confianza · más de 30 años</small></div></div>' +
     '<div class="card" style="margin-bottom:12px"><div class="chat" style="max-height:none"><div class="msg">' + esc(tipDelMomento()) + '</div><div class="msg">Muy pronto vas a poder preguntarme lo que quieras, dictarme o mandarme una foto del agua.</div></div></div>' +
     (PLAN.plan === 'gratis' ? '<p class="sub" style="text-align:center">En el plan gratis tenés 5 consultas y 1 diagnóstico por foto por mes.</p>' : '') +
     '<button class="btn btn--ghost" onclick="cerrarSheet()">Listo</button>');
@@ -402,9 +399,9 @@ function entrar(user){
 if(DEMO){
   var d = function(n){ var x = new Date(); x.setDate(x.getDate() + n); return ymd(x); };
   NOMBRE = 'Nico';
-  PILETA = { id: 'demo', nombre: 'La pileta de casa', titular: 'Nico', forma: 'rectangular', tipo: 'hormigón', largo: 8, ancho: 4, prof: 1.5, m3: 48, modo: 'verano', modo_desde: d(-60), foto: null };
+  PILETA = { id: 'demo', nombre: 'La pileta de casa', titular: 'Nico', forma: 'rectangular', tipo: 'hormigón', largo: 8, ancho: 4, prof: 1.5, m3: 48, modo: 'verano', modo_desde: d(-60), foto: 'img/demo-pileta.svg' };
   REGS = [
-    { id: 'r1', fecha: d(-2), acciones: ['limpio', 'aspiro', 'skimmer'], ph: 7.4, cloro: 1.5, productos: [{ nombre: 'cloro granulado', cantidad: 200, unidad: 'g' }], nota: 'Mucha hoja por el viento.', fotos_antes: ['https://jxdvrwjkcluskdaeockt.supabase.co/storage/v1/object/public/web/piscina-verde.jpg'], fotos_despues: [] },
+    { id: 'r1', fecha: d(-2), acciones: ['limpio', 'aspiro', 'skimmer'], ph: 7.4, cloro: 1.5, productos: [{ nombre: 'cloro granulado', cantidad: 200, unidad: 'g' }], nota: 'Mucha hoja por el viento.', fotos_antes: ['img/demo-verde.svg'], fotos_despues: ['img/demo-pileta.svg'] },
     { id: 'r2', fecha: d(-6), acciones: ['cepillo', 'retrolavo'], ph: 7.8, cloro: .8, productos: [], fotos_antes: [], fotos_despues: [] }
   ];
   AVISOS = [{ id: 'a1', titulo: 'Cerrar la canilla', cuando: new Date(Date.now() + 2 * 3600e3).toISOString() }];
