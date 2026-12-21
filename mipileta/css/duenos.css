@@ -507,3 +507,19 @@ body.jose-on .jcir{box-shadow:0 0 0 3px var(--brand-light),0 14px 26px -8px rgba
 .av-hero p{margin:6px 0 14px;font-size:17px;font-weight:500;opacity:1;color:var(--ink)}
 .av-hero p strong{font-weight:700}
 .av-hero__f{border-top:1px solid rgba(7,27,69,.1);color:var(--muted)}
+
+/* ---------- App fija: no se hace zoom ni rebota, y la barra no se mueve ---------- */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;width:100%}
+.scr{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.wrap,.top{max-width:100%}
+.gate{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.nav{bottom:calc(max(env(safe-area-inset-bottom),8px) + 6px)}
+.globo{bottom:calc(max(env(safe-area-inset-bottom),8px) + 92px)}
+.jpanel{bottom:calc(max(env(safe-area-inset-bottom),8px) + 86px)}
+.desl,.carr,.hist,.ed__op,.jrap{touch-action:pan-x pan-y}
+.sheet__p,.perfil__p,.jpanel,.pl,.jchat{overscroll-behavior:contain}
+
+/* ---------- Tu cuenta: la foto actual de la pileta detrás del nombre ---------- */
+.pf__cab.con-foto{background:linear-gradient(180deg,rgba(4,20,55,.35),rgba(4,20,55,.82)),var(--foto) center/cover no-repeat}
+.pf__toggle{position:fixed;z-index:3;color:#fff;background:var(--brand-mid);border:1px solid rgba(255,255,255,.3);box-shadow:0 0 0 3px var(--brand-light)}

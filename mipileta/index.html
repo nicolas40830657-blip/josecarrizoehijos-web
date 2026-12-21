@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mi pileta · José Carrizo</title>
 <meta name="description" content="Gestioná tu pileta desde tu casa con José Carrizo, un asistente entrenado por pileteros con más de 30 años en Mar del Plata.">
 <meta name="theme-color" content="#041437">
@@ -23,6 +23,7 @@
 <div class="gate" id="gate" hidden></div>
 
 <div id="app" hidden>
+<div class="scr" id="scr">
   <p class="demo" id="demoNote" hidden>Vista de muestra con datos de ejemplo.</p>
   <header class="top">
     <div class="clima" id="clima" aria-hidden="true"></div>
@@ -83,6 +84,7 @@
     <section class="view" id="v-videoteca"><div class="vt" id="vt"></div></section>
   </main>
 
+</div>
   <nav class="nav" aria-label="Secciones">
     <button class="on" data-tab="inicio" aria-label="Mi pileta" title="Mi pileta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7c1.7 0 1.7-1.5 3.3-1.5S7 7 8.7 7s1.6-1.5 3.3-1.5S13.7 7 15.3 7 17 5.5 18.7 5.5 20.3 7 22 7M2 12.5c1.7 0 1.7-1.5 3.3-1.5S7 12.5 8.7 12.5 10.3 11 12 11s1.7 1.5 3.3 1.5S17 11 18.7 11s1.6 1.5 3.3 1.5M2 18c1.7 0 1.7-1.5 3.3-1.5S7 18 8.7 18s1.6-1.5 3.3-1.5S13.7 18 15.3 18 17 16.5 18.7 16.5 20.3 18 22 18"/></svg></button>
     <button data-tab="registros" aria-label="Registros" title="Registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.6 18.4A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3.1L14 9.2V3M6.8 15h10.4"/><circle cx="11" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17.5" r=".6" fill="currentColor"/></svg></button>
@@ -108,6 +110,10 @@
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
    ========================================================================== */
+// La app queda fija como una app instalada: sin zoom con dos dedos ni con doble toque
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('touchmove', function(e){ if(e.touches.length > 1 && !e.target.closest('.ed__lz')) e.preventDefault(); }, { passive: false });
+
 var USR = null, PILETA = null, REGS = [], AVISOS = [], PLAN = { plan: 'gratis' }, NOMBRE = '';
 var PRECIO = { verano: 20000, invierno: 10000 };
 var ACCIONES = { limpio: 'Limpié', aspiro: 'Aspiré', cepillo: 'Cepillé', skimmer: 'Skimmer', retrolavo: 'Retrolavé', hojas: 'Saqué hojas', agua: 'Repuse agua', diagnostico: 'Diagnóstico de José' };
@@ -362,6 +368,7 @@ function respuestaDemo(t, foto){
 
 /* ---------- Modo invierno ---------- */
 function cambiarModo(){
+  if(!PILETA || !PILETA.id) return formPileta(true);
   var a = inv() ? 'verano' : 'invierno';
   sheet('<h2>' + (a === 'invierno' ? 'Poner mi pileta en <em>modo invierno</em>' : 'Volver al <em>modo verano</em>') + '</h2>' +
     '<p class="sub">' + (a === 'invierno'
@@ -410,7 +417,7 @@ function formPileta(nueva){
     var d = { titular: f.titular.value.trim() || null, nombre: f.nombre.value.trim() || 'Mi pileta', forma: f.forma.value || null, tipo: f.tipo.value || null,
       largo: num(f.largo.value), ancho: num(f.ancho.value), prof: num(f.prof.value), m3: calc() };
     var pr = DEMO ? Promise.resolve({ data: Object.assign({}, PILETA || { id: 'demo', modo: 'verano', modo_desde: hoy() }, d) })
-      : PILETA ? sb.from('dp_piletas').update(d).eq('id', PILETA.id).select().single()
+      : PILETA && PILETA.id ? sb.from('dp_piletas').update(d).eq('id', PILETA.id).select().single()
       : sb.from('dp_piletas').insert(d).select().single();
     pr.then(function(r){
       if(r.error) throw r.error;
@@ -423,6 +430,7 @@ function formPileta(nueva){
 /* ---------- Registrar lo que hice ---------- */
 var FOTOS_NUEVAS = { antes: null, despues: null };
 function formRegistro(){
+  if(!PILETA || !PILETA.id) return formPileta(true);
   if($('#jpanel').classList.contains('on')) cerrarJose();
   FOTOS_NUEVAS = { antes: null, despues: null };
   sheet('<h2>¿Qué le hiciste <em>hoy</em>?</h2><p class="sub">Anotalo y José te va siguiendo la pileta.</p><form id="fR">' +
@@ -470,6 +478,7 @@ function subirFoto(blob, nombre){
   return sb.storage.from(BUCKET).upload(ruta, blob, { contentType: 'image/jpeg' }).then(function(r){ if(r.error) throw r.error; return ruta; });
 }
 function cambiarPortada(){
+  if(!PILETA || !PILETA.id) return formPileta(true);
   pedirFoto(function(blob){
     toast('Subiendo la foto…');
     subirFoto(blob, 'portada').then(function(ruta){
@@ -518,9 +527,12 @@ function verCuenta(yaAbierta){
       '<a class="btn btn--wa btn--sm" style="width:100%;margin-top:4px" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Quería consultar por productos para mi pileta.') + '">Consultar a José Carrizo e Hijos por WhatsApp</a>' +
     '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
   pintarAvatar($('#pfAv'));
+  if(p.foto) urlsFotos([p.foto]).then(function(l){ var c = $('.pf__cab'); if(c && l[0]){ c.style.setProperty('--foto', 'url("' + new URL(l[0], location.href).href + '")'); c.classList.add('con-foto'); } });
   if(yaAbierta) return;
   var o = $('#perfil'), pp = $('#perfilP'), r = $('#cuenta').getBoundingClientRect();
   pp.style.top = (r.bottom + 10) + 'px';
+  var t = $('#pfToggle'); if(!t){ t = document.createElement('button'); t.id = 'pfToggle'; t.className = 'avatar pf__toggle'; t.setAttribute('aria-label', 'Cerrar tu cuenta'); o.appendChild(t); t.onclick = cerrarCuenta; }
+  t.style.top = r.top + 'px'; t.style.left = r.left + 'px'; t.innerHTML = $('#cuenta').innerHTML;
   o.classList.add('on'); document.body.classList.add('perfil-on'); document.body.style.overflow = 'hidden'; pp.scrollTop = 0;
   animarDesde($('#cuenta'), pp, $('#perfilV'), true);
 }
@@ -591,7 +603,7 @@ function tab(t){
   if(t === 'avisos') pintarAvisos();
   if(t === 'videoteca') pintarVideoteca();
   if(!propia) $('#proxBody').innerHTML = '<img src="img/icono-192.png" alt="" style="width:84px;height:84px;margin:0 auto 14px;border-radius:22px"><h2 style="font-size:26px;font-weight:500;margin-bottom:8px">' + PROX[t][0] + '</h2><p class="muted" style="margin:0 0 14px">' + PROX[t][1] + '</p><span class="pill">Muy pronto</span>';
-  window.scrollTo(0, 0);
+  $('#scr').scrollTo(0, 0);
 }
 
 
@@ -678,6 +690,7 @@ setInterval(function(){ if(PILETA && PILETA.id) revisarAvisos(); }, 15000);
 
 
 function formRecordatorio(ini){
+  if(!PILETA || !PILETA.id) return formPileta(true);
   var PRESETS = AV_RAPIDOS, i0 = ini || 0;
   var sel = { t: PRESETS[i0].t, m: PRESETS[i0].m[0] };
   var min = function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? (x / 1440) + (x === 1440 ? ' día' : ' días') : (x / 60) + ' h'; };
