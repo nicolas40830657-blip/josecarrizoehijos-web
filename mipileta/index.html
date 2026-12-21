@@ -59,6 +59,28 @@
 
     <!-- ============ PRÓXIMAMENTE ============ -->
     <section class="view" id="v-prox"><div class="card prox" id="proxBody"></div></section>
+
+    <!-- ============ AVISOS ============ -->
+    <section class="view" id="v-avisos">
+      <div class="av-hero" id="avHero"></div>
+      <div class="sec-h"><h2>Avisame en un rato</h2><small>Tocá uno</small></div>
+      <div class="desl" id="avRapidos"></div>
+      <div class="sec-h"><h2>Activos</h2><button class="pill" id="avNuevo">+ Otro</button></div>
+      <div class="list" id="avActivos"></div>
+      <div class="sec-h"><h2>José está atento</h2><small id="avJoseSub"></small></div>
+      <div class="desl" id="avJose"></div>
+      <div class="sec-h"><h2>Productos en casa</h2><button class="pill" id="stNuevo">+ Agregar</button></div>
+      <div class="desl" id="avStock"></div>
+      <div class="sec-h"><h2>Fotos de tu pileta</h2></div>
+      <div class="desl" id="avFotos"></div>
+      <div class="sec-h"><h2>Últimas limpiezas</h2></div>
+      <div class="list" id="avLimp"></div>
+      <div class="sec-h"><h2>Familia y avisos</h2></div>
+      <div class="card" id="avFam"></div>
+    </section>
+
+    <!-- ============ VIDEOTECA ============ -->
+    <section class="view" id="v-videoteca"><div class="vt" id="vt"></div></section>
   </main>
 
   <nav class="nav" aria-label="Secciones">
@@ -73,6 +95,7 @@
 </div>
 
 <div class="perfil" id="perfil" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="perfil__p" id="perfilP"></div></div>
+<div class="pl" id="pl" role="dialog" aria-modal="true" aria-label="Video"></div>
 <div class="hv" id="hv" role="dialog" aria-modal="true" aria-label="Historia"></div>
 <input type="file" id="fotoIn" accept="image/*" hidden>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet__p" id="sheetBody"></div></div>
@@ -86,7 +109,7 @@
    ========================================================================== */
 var USR = null, PILETA = null, REGS = [], AVISOS = [], PLAN = { plan: 'gratis' }, NOMBRE = '';
 var PRECIO = { verano: 20000, invierno: 10000 };
-var ACCIONES = { limpio: 'Limpié', aspiro: 'Aspiré', cepillo: 'Cepillé', skimmer: 'Skimmer', retrolavo: 'Retrolavé', hojas: 'Saqué hojas', agua: 'Repuse agua' };
+var ACCIONES = { limpio: 'Limpié', aspiro: 'Aspiré', cepillo: 'Cepillé', skimmer: 'Skimmer', retrolavo: 'Retrolavé', hojas: 'Saqué hojas', agua: 'Repuse agua', diagnostico: 'Diagnóstico de José' };
 var IC = {
   sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   copo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M4 7l16 10M20 7 4 17M9 3l3 3 3-3M9 21l3-3 3 3"/></svg>',
@@ -149,6 +172,7 @@ function pintar(){
 
   pintarTareas();
   pintarPlan();
+  if(TAB === 'avisos') pintarAvisos();
   pintarClima();
   pintarHistorias();
 
@@ -219,7 +243,7 @@ function globo(m){
 function cerrarGlobo(){ $('#globo').classList.remove('on'); $('#jose').classList.remove('habla'); }
 $('#globoA').onclick = function(e){ var b = e.target.closest('[data-ga]'); if(!b || !GLOBO) return; var a = GLOBO.acc[+b.dataset.ga]; cerrarGlobo(); a.f(); };
 $('#globoX').onclick = function(){ globoOff = true; cerrarGlobo(); };
-function arrancarGlobos(){ setTimeout(function(){ globo(); }, 2600); setInterval(function(){ if(!document.hidden && !$('#hv').classList.contains('on')) globo(); }, 45000); }
+function arrancarGlobos(){ traerClima(); setTimeout(function(){ globo(); }, 2600); setInterval(function(){ if(!document.hidden && !$('#hv').classList.contains('on')) globo(); }, 45000); }
 
 // Lo que José hace por vos desde la burbujita
 function sabado(){ var d = new Date().getDay(); return (6 - d + 7) % 7 || 7; }
@@ -293,6 +317,7 @@ function preguntar(texto, foto){
     if(d.quedan) QUEDAN = d.quedan;
     if(d.limite){ CHAT.push({ rol: 'sus', texto: d.que === 'fotos' ? 'Ya usaste tu diagnóstico por foto gratis de este mes 📸' : 'Ya usaste tus 5 consultas gratis de este mes 😉' }); return pintarChat(); }
     CHAT.push({ rol: 'jose', texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' }); pintarChat();
+    if(foto && d.texto) guardarDiagnostico(foto.blob, d.texto);
   }).catch(function(e){
     JOSE_OCUPADO = false;
     CHAT.push({ rol: 'jose', texto: e.message === 'clave' ? 'Estoy terminando de instalarme en la app 🛠️ En un ratito te contesto.' : 'Se me cortó la conexión 📶 Probá de nuevo en un momento.' });
@@ -377,9 +402,9 @@ var FOTOS_NUEVAS = { antes: null, despues: null };
 function formRegistro(){
   FOTOS_NUEVAS = { antes: null, despues: null };
   sheet('<h2>¿Qué le hiciste <em>hoy</em>?</h2><p class="sub">Anotalo y José te va siguiendo la pileta.</p><form id="fR">' +
-    '<div class="opc">' + Object.keys(ACCIONES).map(function(k){ return '<label><input type="checkbox" name="acc" value="' + k + '"><span>' + ACCIONES[k] + '</span></label>'; }).join('') + '</div>' +
+    '<div class="opc">' + Object.keys(ACCIONES).filter(function(k){ return k !== 'diagnostico'; }).map(function(k){ return '<label><input type="checkbox" name="acc" value="' + k + '"><span>' + ACCIONES[k] + '</span></label>'; }).join('') + '</div>' +
     '<div class="row2"><label class="f"><span>pH</span><input name="ph" inputmode="decimal" placeholder="7,4"></label><label class="f"><span>Cloro (ppm)</span><input name="cloro" inputmode="decimal" placeholder="1,5"></label></div>' +
-    '<label class="f"><span>Productos que pusiste</span><input name="prod" placeholder="Ej.: 200 g de cloro granulado"></label>' +
+    '<label class="f"><span>Productos que pusiste</span><input name="prod" placeholder="Ej.: 200 g de cloro granulado, 2 pastillas"></label>' +
     '<label class="f"><span>Nota</span><textarea name="nota" placeholder="¿Algo para recordar?"></textarea></label>' +
     '<div class="row2"><button type="button" class="btn btn--ghost btn--sm" data-foto="antes" style="width:100%">' + IC.cam + 'Foto antes</button><button type="button" class="btn btn--ghost btn--sm" data-foto="despues" style="width:100%">' + IC.cam + 'Foto después</button></div>' +
     '<p class="err" id="rErr"></p><div class="btns"><button class="btn btn--brand">Guardar</button></div></form>');
@@ -390,7 +415,7 @@ function formRegistro(){
     var n = function(x){ var v = parseFloat(String(x).replace(',', '.')); return isFinite(v) ? v : null; };
     var d = { pileta: PILETA.id, fecha: hoy(), acciones: $$('input[name=acc]:checked', f).map(function(x){ return x.value; }),
       ph: n(f.ph.value), cloro: n(f.cloro.value), nota: f.nota.value.trim() || null,
-      productos: f.prod.value.trim() ? [{ nombre: f.prod.value.trim() }] : [] };
+      productos: leerProductos(f.prod.value) };
     if(d.ph != null && (d.ph < 0 || d.ph > 14)){ $('#rErr').textContent = 'El pH va de 0 a 14.'; return; }
     if(d.cloro != null && (d.cloro < 0 || d.cloro > 20)){ $('#rErr').textContent = 'Revisá el cloro (en ppm, de 0 a 20).'; return; }
     if(!d.acciones.length && d.ph == null && d.cloro == null && !d.nota && !d.productos.length){ $('#rErr').textContent = 'Marcá algo de lo que hiciste.'; return; }
@@ -518,10 +543,16 @@ var PROX = {
   avisos: ['Avisos', '“Dejé la canilla abierta, avisame en 2 horas”, apagar la bomba, productos que se te están terminando.'],
   videoteca: ['Videoteca', 'Los 12 pasos del piletero y los cursos de José Carrizo, con la misma cuenta de la web.']
 };
+var TAB = 'inicio';
 function tab(t){
+  TAB = t;
   $$('.nav [data-tab]').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === t); });
-  $('#v-inicio').classList.toggle('on', t === 'inicio'); $('#v-prox').classList.toggle('on', t !== 'inicio');
-  if(t !== 'inicio') $('#proxBody').innerHTML = '<img src="img/icono-192.png" alt="" style="width:84px;height:84px;margin:0 auto 14px;border-radius:22px"><h2 style="font-size:26px;font-weight:500;margin-bottom:8px">' + PROX[t][0] + '</h2><p class="muted" style="margin:0 0 14px">' + PROX[t][1] + '</p><span class="pill">Muy pronto</span>';
+  var propia = ['inicio', 'avisos', 'videoteca'].indexOf(t) >= 0;
+  $$('main .view').forEach(function(v){ v.classList.toggle('on', v.id === (propia ? 'v-' + t : 'v-prox')); });
+  document.body.classList.toggle('modo-vt', t === 'videoteca');
+  if(t === 'avisos') pintarAvisos();
+  if(t === 'videoteca') pintarVideoteca();
+  if(!propia) $('#proxBody').innerHTML = '<img src="img/icono-192.png" alt="" style="width:84px;height:84px;margin:0 auto 14px;border-radius:22px"><h2 style="font-size:26px;font-weight:500;margin-bottom:8px">' + PROX[t][0] + '</h2><p class="muted" style="margin:0 0 14px">' + PROX[t][1] + '</p><span class="pill">Muy pronto</span>';
   window.scrollTo(0, 0);
 }
 
@@ -592,6 +623,7 @@ function pintarTareas(){
   if(u && !inv() && dias(u.fecha) >= 6) t.push(ix(IC.escoba, 'Toca limpiarla', 'La última vez fue ' + hace(u.fecha)));
   if(inv() && (!u || dias(u.fecha) >= 7)) t.push(ix(IC.escoba, 'Pasada semanal de invierno', 'Sacá hojas, mirá el nivel del agua y la tapa'));
   if(!m || dias(m.fecha) >= 4) t.push(ix(IC.gota, 'Medir pH y cloro', m ? 'La última medición fue ' + hace(m.fecha) : 'Cargá tu primera medición'));
+  if(TAB === 'avisos') pintarActivos();
   $('#tareas').innerHTML = t.join('') || '<div class="item item--sug"><span class="item__ic">' + IC.sol + '</span><span class="item__b"><b>Todo al día</b><small>Disfrutá la pileta</small></span></div>';
 }
 function revisarAvisos(){
@@ -606,23 +638,19 @@ function revisarAvisos(){
 }
 setInterval(function(){ if(PILETA && PILETA.id) revisarAvisos(); }, 15000);
 
-var PRESETS = [
-  { t: 'Cerrar la canilla', m: [30, 60, 120] },
-  { t: 'Apagar la bomba', m: [60, 120, 240] },
-  { t: 'Sacar el limpiafondos', m: [60, 120] },
-  { t: 'Medir pH y cloro', m: [240, 1440] }
-];
-function formRecordatorio(){
-  var sel = { t: PRESETS[0].t, m: 60 };
+
+function formRecordatorio(ini){
+  var PRESETS = AV_RAPIDOS, i0 = ini || 0;
+  var sel = { t: PRESETS[i0].t, m: PRESETS[i0].m[0] };
   var min = function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? (x / 1440) + (x === 1440 ? ' día' : ' días') : (x / 60) + ' h'; };
   sheet('<h2>Avisame <em>en un rato</em></h2><p class="sub">José te avisa cuando se termina el tiempo.</p>' +
-    '<span class="f"><span>¿De qué te aviso?</span></span><div class="pres" id="preT">' + PRESETS.map(function(p, i){ return '<button type="button" data-i="' + i + '"' + (i ? '' : ' class="on"') + '>' + p.t + '</button>'; }).join('') + '</div>' +
+    '<span class="f"><span>¿De qué te aviso?</span></span><div class="pres" id="preT">' + PRESETS.map(function(p, i){ return '<button type="button" data-i="' + i + '"' + (i === i0 ? ' class="on"' : '') + '>' + p.ic + ' ' + p.t + '</button>'; }).join('') + '</div>' +
     '<label class="f"><span>O escribilo</span><input id="recT" placeholder="Ej.: dar vuelta el robot"></label>' +
     '<span class="f"><span>¿En cuánto?</span></span><div class="pres" id="preM"></div>' +
     '<div class="btns"><button class="btn btn--brand" id="recOk">Avisame</button></div>');
   var pintarM = function(lista){ $('#preM').innerHTML = lista.concat([15]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; })
     .map(function(x){ return '<button type="button" data-m="' + x + '"' + (x === sel.m ? ' class="on"' : '') + '>' + min(x) + '</button>'; }).join(''); };
-  pintarM(PRESETS[0].m); sel.m = PRESETS[0].m[1]; pintarM(PRESETS[0].m);
+  pintarM(PRESETS[i0].m);
   $('#preT').onclick = function(e){ var b = e.target.closest('[data-i]'); if(!b) return; $$('#preT button').forEach(function(x){ x.classList.toggle('on', x === b); });
     var p = PRESETS[+b.dataset.i]; sel.t = p.t; $('#recT').value = ''; if(p.m.indexOf(sel.m) < 0) sel.m = p.m[0]; pintarM(p.m); };
   $('#preM').onclick = function(e){ var b = e.target.closest('[data-m]'); if(!b) return; sel.m = +b.dataset.m; $$('#preM button').forEach(function(x){ x.classList.toggle('on', x === b); }); };
@@ -923,6 +951,282 @@ $('#hv').addEventListener('click', function(e){
 });
 document.addEventListener('visibilitychange', function(){ if(document.hidden) pararCamara(); else if($('#camV')) iniciarCamara(); });
 
+
+/* ==========================================================================
+   AVISOS: lo más importante arriba, avisos rápidos, José atento, stock, fotos y familia
+   ========================================================================== */
+var AV_RAPIDOS = [
+  { t: 'Dejé la canilla abierta', m: [30, 60, 120], ic: '🚰' },
+  { t: 'Apagar la bomba', m: [60, 120, 240], ic: '⚙️' },
+  { t: 'Sacar el limpiafondos', m: [60, 120], ic: '🤖' },
+  { t: 'Medir pH y cloro', m: [240, 1440], ic: '🧪' },
+  { t: 'Poner cloro al atardecer', m: [120, 240], ic: '🌅' },
+  { t: 'Tapar la pileta', m: [60, 180], ic: '🛡️' }
+];
+// "200 g de cloro granulado, 2 pastillas" → [{cantidad:200, unidad:'g', nombre:'cloro granulado'}, …]
+function leerProductos(txt){
+  return String(txt || '').split(/[,;]| y /).map(function(x){ return x.trim(); }).filter(Boolean).map(function(x){
+    var m = x.match(/^(\d+(?:[.,]\d+)?)\s*(kg|kilos?|g|gr|gramos?|l|lt|litros?|ml|cc|pastillas?|u)?\.?\s*(?:de\s+)?(.*)$/i);
+    if(!m) return { nombre: x };
+    var u = (m[2] || '').toLowerCase(), uni = /^k/.test(u) ? 'kg' : /^(g|gr|gram)/.test(u) ? 'g' : /^(l|lt|litro)/.test(u) ? 'l' : /^(ml|cc)/.test(u) ? 'ml' : /^pastilla/.test(u) ? 'pastillas' : '';
+    var nom = (m[3] || '').trim() || (uni === 'pastillas' ? 'pastillas' : x);
+    return { cantidad: parseFloat(m[1].replace(',', '.')), unidad: uni || null, nombre: nom };
+  });
+}
+function base(c, u){ return u === 'kg' ? [c * 1000, 'g'] : u === 'l' ? [c * 1000, 'ml'] : [c, u || 'u']; }
+function lindo(v, u){ return u === 'g' ? (v >= 1000 ? n1(Math.round(v / 100) / 10) + ' kg' : Math.round(v) + ' g') : u === 'ml' ? (v >= 1000 ? n1(Math.round(v / 100) / 10) + ' L' : Math.round(v) + ' ml') : Math.round(v) + (u === 'pastillas' ? ' pastillas' : ''); }
+function clave(n){ return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').filter(function(w){ return w.length > 3; })[0] || ''; }
+// Cuánto queda de cada producto: lo que cargaste menos lo que registraste que usaste desde ese día
+function calcStock(){
+  var st = (PILETA.equipo && PILETA.equipo.stock) || [];
+  return st.map(function(it){
+    var b = base(it.cantidad, it.unidad), k = clave(it.nombre), usado = 0, usado30 = 0, hace30 = new Date(); hace30.setDate(hace30.getDate() - 30);
+    REGS.forEach(function(r){ (r.productos || []).forEach(function(p){
+      if(!p.cantidad || clave(p.nombre) !== k) return; var pb = base(p.cantidad, p.unidad); if(pb[1] !== b[1]) return;
+      if(r.fecha >= it.desde) usado += pb[0]; if(new Date(r.fecha + 'T12:00') >= hace30) usado30 += pb[0];
+    }); });
+    var queda = Math.max(0, b[0] - usado), porDia = usado30 / 30, dias = porDia > 0 ? Math.floor(queda / porDia) : null;
+    return { it: it, queda: queda, uni: b[1], total: b[0], dias: dias, pct: b[0] ? queda / b[0] : 0 };
+  });
+}
+function pintarAvisos(){
+  if(!PILETA || !PILETA.id) return;
+  var u = REGS.filter(function(r){ return (r.acciones || []).some(function(a){ return a !== 'diagnostico'; }); })[0], m = ultMedicion();
+  var dl = u ? dias(u.fecha) : null, nivel = dl == null ? 'nada' : dl <= 3 ? 'ok' : dl <= 6 ? 'warn' : 'mal';
+  $('#avHero').className = 'av-hero av-hero--' + nivel;
+  $('#avHero').innerHTML = '<small>' + (inv() ? 'Modo invierno' : 'Lo más importante') + '</small>' +
+    (dl == null ? '<b>Sin registros</b><p>Anotá tu primera limpieza y José empieza a llevar la cuenta.</p>'
+      : '<b>' + (dl === 0 ? 'Hoy' : dl) + (dl === 0 ? '' : '<i>' + (dl === 1 ? ' día' : ' días') + '</i>') + '</b><p>' + (dl === 0 ? 'limpiaste la pileta 🙌' : 'sin limpiar la pileta' + (nivel === 'mal' ? ' · ya toca' : '')) + '</p>') +
+    '<div class="av-hero__f"><span>' + (m ? 'Medición ' + hace(m.fecha) + (m.ph != null ? ' · pH ' + n1(m.ph) : '') + (m.cloro != null ? ' · cloro ' + n1(m.cloro) : '') : 'Sin mediciones todavía') + '</span>' +
+    '<button class="btn btn--sm" data-avreg style="background:#fff;color:var(--ink)">Registrar</button></div>';
+  // Avisos rápidos
+  $('#avRapidos').innerHTML = AV_RAPIDOS.map(function(a, i){ return '<button class="avr" data-avr="' + i + '"><span>' + a.ic + '</span><b>' + esc(a.t) + '</b><small>' + a.m.map(function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? x / 1440 + ' día' : x / 60 + ' h'; }).join(' · ') + '</small></button>'; }).join('');
+  pintarActivos();
+  pintarAvisos2();
+}
+function pintarActivos(){
+  if(!$('#avActivos')) return;
+  var act = AVISOS.filter(function(a){ return !a.hecho; }).sort(function(a, b){ return a.cuando.localeCompare(b.cuando); });
+  $('#avActivos').innerHTML = act.map(function(a){
+    var ms = new Date(a.cuando) - Date.now(), ya = ms <= 0;
+    return '<div class="item' + (ya ? ' item--ya' : '') + '"><span class="item__ic">' + IC.reloj + '</span><span class="item__b"><b>' + esc(a.titulo) + '</b><small>' + new Date(a.cuando).toLocaleString('es-AR', { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' hs' + (a.origen === 'auto' ? ' · lo puso José' : '') + '</small></span><span class="item__r">' +
+      (ya ? '<button class="btn btn--sm btn--brand" data-listo="' + esc(a.id) + '">Listo</button>' : '<span class="cuenta">' + falta(ms) + '</span><button class="avx" data-avx="' + esc(a.id) + '" aria-label="Quitar">×</button>') + '</span></div>';
+  }).join('') || '<div class="item item--sug"><span class="item__ic">' + IC.reloj + '</span><span class="item__b"><b>Nada pendiente</b><small>Tocá un aviso rápido de arriba</small></span></div>';
+}
+function pintarAvisos2(){
+  // José está atento (lo completo es con la suscripción)
+  var al = alertasJose(), pago = PLAN.plan !== 'gratis';
+  $('#avJoseSub').textContent = pago ? 'Se actualiza solo' : 'Con la suscripción';
+  $('#avJose').innerHTML = al.map(function(a, i){ var bloq = !pago && i > 0; return '<div class="ja ja--' + a.tono + (bloq ? ' ja--bloq' : '') + '"><span class="ja__ic">' + a.ic + '</span><b>' + esc(a.t) + '</b><p>' + esc(a.d) + '</p>' + (bloq ? '<span class="ja__lock">🔒 Suscribite para verlo</span>' : '') + '</div>'; }).join('') +
+    (pago ? '' : '<div class="ja ja--sus"><b>José te avisa solo 💙</b><p>Productos que se terminan, clima, tu última foto y tu agua, todo el tiempo actualizado.</p><button class="btn btn--sm" id="suscribir" style="background:#fff;color:var(--ink)">Suscribirme</button></div>');
+  // Stock
+  var st = calcStock();
+  $('#avStock').innerHTML = st.map(function(x, i){
+    var tono = x.dias != null && x.dias <= 7 || x.pct < .2 ? 'mal' : x.dias != null && x.dias <= 15 || x.pct < .4 ? 'warn' : 'ok';
+    return '<div class="stk stk--' + tono + '" data-stk="' + i + '"><b>' + esc(cap(x.it.nombre)) + '</b><span class="stk__q">' + lindo(x.queda, x.uni) + '</span><i class="stk__b"><i style="width:' + Math.round(x.pct * 100) + '%"></i></i><small>' +
+      (x.queda <= 0 ? 'Se terminó' : x.dias == null ? 'Anotá lo que usás y calculo cuánto dura' : 'Te alcanza para unos ' + x.dias + (x.dias === 1 ? ' día' : ' días')) + '</small></div>';
+  }).join('') + '<button class="stk stk--mas" id="stNuevo2"><span>+</span><b>Agregar producto</b><small>Cloro, pH, pastillas…</small></button>';
+  // Fotos
+  var fotos = []; REGS.forEach(function(r){ (r.fotos_antes || []).forEach(function(f){ fotos.push({ f: f, d: r.fecha, t: (r.acciones || []).indexOf('diagnostico') >= 0 ? 'Diagnóstico' : 'Antes' }); }); (r.fotos_despues || []).forEach(function(f){ fotos.push({ f: f, d: r.fecha, t: 'Después' }); }); });
+  if(PILETA.foto) fotos.push({ f: PILETA.foto, d: null, t: 'Portada' });
+  $('#avFotos').innerHTML = fotos.length ? fotos.map(function(x, i){ return '<button class="fh" data-fh="' + i + '"><img data-fp="' + esc(x.f) + '" alt=""><span>' + x.t + (x.d ? ' · ' + fechaTxt(x.d) : '') + '</span></button>'; }).join('')
+    : '<div class="item item--sug" style="width:100%"><span class="item__ic">' + IC.cam + '</span><span class="item__b"><b>Sin fotos todavía</b><small>Sacá el antes y el después cuando limpies</small></span></div>';
+  $$('#avFotos [data-fp]').forEach(function(im){ urlsFotos([im.dataset.fp]).then(function(l){ if(l[0]) im.src = l[0]; }); });
+  pintarAvisos.fotos = fotos;
+  // Últimas limpiezas
+  $('#avLimp').innerHTML = REGS.slice(0, 5).map(function(r){
+    return '<div class="item"><span class="item__ic">' + ((r.acciones || []).indexOf('diagnostico') >= 0 ? '<img src="' + JOSE_IMG + '" alt="" style="width:26px;height:26px">' : IC.escoba) + '</span><span class="item__b"><b>' + cap(fechaTxt(r.fecha, true)) + '</b><small>' +
+      esc((r.acciones || []).map(function(a){ return ACCIONES[a] || a; }).join(' · ') || r.nota || 'Registro') + '</small></span><span class="item__r">' + (r.ph != null ? '<span class="pill">pH ' + n1(r.ph) + '</span>' : '') + '</span></div>';
+  }).join('') || '<div class="empty">Todavía no hay limpiezas.</div>';
+  pintarFamilia();
+}
+// Lo que José mira por su cuenta
+var CLIMA = null;
+function alertasJose(){
+  var L = [], u = REGS[0], m = ultMedicion(), diag = REGS.filter(function(r){ return (r.acciones || []).indexOf('diagnostico') >= 0; })[0];
+  calcStock().forEach(function(x){ if(x.queda <= 0 || (x.dias != null && x.dias <= 10)) L.push({ tono: 'mal', ic: '🧴', t: x.queda <= 0 ? 'Se terminó: ' + x.it.nombre : 'Se está terminando: ' + x.it.nombre, d: x.queda <= 0 ? 'Reponelo antes de la próxima limpieza.' : 'Te quedan ' + lindo(x.queda, x.uni) + ', unos ' + x.dias + ' días.' }); });
+  if(m){ var e = estadoPh(m.ph), c = estadoCl(m.cloro);
+    if(e && e[1] === 'warn') L.push({ tono: 'warn', ic: '🧪', t: 'pH ' + e[0].toLowerCase() + ' (' + n1(m.ph) + ')', d: 'Corregilo antes de poner cloro. Nunca mezcles los productos.' });
+    if(c && c[1] === 'warn') L.push({ tono: 'warn', ic: '💧', t: 'Cloro ' + c[0].toLowerCase() + ' (' + n1(m.cloro) + ' ppm)', d: m.cloro < 1 ? 'Poné cloro al atardecer, sin sol.' : 'Esperá a que baje antes de meterte.' });
+    var prev = REGS.filter(function(r){ return r.ph != null; })[1]; if(prev && m.ph - prev.ph >= .3) L.push({ tono: 'warn', ic: '📈', t: 'El pH viene subiendo', d: 'Pasó de ' + n1(prev.ph) + ' a ' + n1(m.ph) + '. Medilo de nuevo en 2 días.' });
+  }
+  if(diag) L.push({ tono: 'info', ic: '📸', t: 'Tu última foto (' + hace(diag.fecha) + ')', d: String(diag.nota || '').replace(/\*\*/g, '').slice(0, 140) + '…' });
+  if(CLIMA) CLIMA.forEach(function(a){ L.push(a); });
+  if(u && !inv()){ var dl = dias(u.fecha); var prox = Math.max(0, 7 - dl); L.push({ tono: dl >= 7 ? 'mal' : 'info', ic: '🗓️', t: dl >= 7 ? 'Toca limpiarla' : 'Próxima limpieza en ' + prox + (prox === 1 ? ' día' : ' días'), d: 'La última fue ' + hace(u.fecha) + '. Con calor, una vez por semana como mínimo.' }); }
+  if(inv()) L.push({ tono: 'info', ic: '❄️', t: 'Modo invierno', d: 'Una pasada por semana y una medición de pH por mes alcanzan.' });
+  if(!L.length) L.push({ tono: 'ok', ic: '✅', t: 'Todo en orden', d: 'José te avisa si algo cambia.' });
+  return L;
+}
+// Clima de Mar del Plata (Open-Meteo, gratis, sin clave)
+function traerClima(){
+  if(DEMO){ CLIMA = [{ tono: 'info', ic: '☀️', t: 'Mañana 31°', d: 'Con calor el cloro se gasta rápido: filtrá 8 horas y medí el cloro a la tarde.' }]; return; }
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=-38.0&longitude=-57.55&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3')
+    .then(function(r){ return r.json(); }).then(function(j){
+      var d = j.daily, A = []; if(!d) return;
+      for(var i = 0; i < 3; i++){
+        var cuando = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DN[new Date(d.time[i] + 'T12:00').getDay()];
+        if(d.precipitation_sum[i] >= 8){ A.push({ tono: 'warn', ic: '🌧️', t: cuando + ' llueve (' + Math.round(d.precipitation_sum[i]) + ' mm)', d: 'La lluvia baja el cloro y sube el nivel: medí el agua después.' }); break; }
+        if(d.temperature_2m_max[i] >= 30){ A.push({ tono: 'info', ic: '☀️', t: cuando + ' ' + Math.round(d.temperature_2m_max[i]) + '°', d: 'Con calor el cloro se gasta rápido: filtrá 8 horas y medí a la tarde.' }); break; }
+        if(d.wind_speed_10m_max[i] >= 45){ A.push({ tono: 'info', ic: '🍃', t: cuando + ' viento fuerte', d: 'Van a caer hojas: vaciá el skimmer y pasá el sacahojas.' }); break; }
+      }
+      CLIMA = A; if(TAB === 'avisos') pintarAvisos();
+    }).catch(function(){});
+}
+function formStock(i){
+  var it = i != null ? PILETA.equipo.stock[i] : { nombre: '', cantidad: '', unidad: 'kg' };
+  sheet('<h2>' + (i != null ? 'Actualizar' : 'Agregar') + ' <em>producto</em></h2><p class="sub">Cargá cuánto tenés hoy. Con lo que vas registrando, José calcula cuánto te dura.</p>' +
+    '<div class="pres" id="stSug">' + BASICOS.map(function(b){ return '<button type="button">' + b + '</button>'; }).join('') + '</div>' +
+    '<label class="f"><span>Producto</span><input id="stN" value="' + esc(it.nombre) + '" placeholder="Ej.: Cloro granulado"></label>' +
+    '<div class="row2"><label class="f"><span>Cantidad</span><input id="stC" inputmode="decimal" value="' + esc(it.cantidad) + '"></label><label class="f"><span>Unidad</span><select id="stU">' + ['kg', 'g', 'l', 'ml', 'pastillas'].map(function(x){ return '<option' + (x === it.unidad ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label></div>' +
+    '<div class="btns"><button class="btn btn--brand" id="stOk">Guardar</button>' + (i != null ? '<button class="btn btn--danger" id="stDel">Quitar</button>' : '') + '</div>');
+  $('#stSug').onclick = function(e){ var b = e.target.closest('button'); if(b) $('#stN').value = b.textContent; };
+  var guardar = function(lista){ PILETA.equipo = Object.assign({}, PILETA.equipo, { stock: lista });
+    (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ equipo: PILETA.equipo }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; cerrarSheet(); pintarAvisos(); toast('Guardado'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); };
+  $('#stOk').onclick = function(){
+    var c = parseFloat(String($('#stC').value).replace(',', '.')), n = $('#stN').value.trim();
+    if(!n || !(c > 0)) return toast('Completá el producto y la cantidad');
+    var l = ((PILETA.equipo && PILETA.equipo.stock) || []).slice(), nuevo = { nombre: n, cantidad: c, unidad: $('#stU').value, desde: hoy() };
+    if(i != null) l[i] = nuevo; else l.push(nuevo); guardar(l);
+  };
+  if($('#stDel')) $('#stDel').onclick = function(){ var l = PILETA.equipo.stock.slice(); l.splice(i, 1); guardar(l); };
+}
+function guardarDiagnostico(blob, texto){
+  if(!PILETA || !PILETA.id) return;
+  subirFoto(blob, 'diagnostico').then(function(ruta){
+    var d = { pileta: PILETA.id, fecha: hoy(), acciones: ['diagnostico'], nota: texto.slice(0, 600), productos: [], fotos_antes: [ruta], fotos_despues: [] };
+    return DEMO ? { data: Object.assign({ id: uid() }, d) } : sb.from('dp_registros').insert(d).select().single();
+  }).then(function(r){ if(r && r.data){ REGS.unshift(r.data); } }).catch(function(){});
+}
+// Familia: quién recibe los avisos e invitaciones (con la suscripción)
+var FAMILIA = null;
+function pintarFamilia(){
+  var c = $('#avFam'), pago = PLAN.plan !== 'gratis', duenio = DEMO || (USR && PILETA.dueno === USR.id);
+  var lista = function(){
+    var f = FAMILIA || [];
+    c.innerHTML = (f.length ? f.map(function(x){
+      return '<div class="fam"><span class="fam__a">' + esc((x.nombre || '?').charAt(0).toUpperCase()) + '</span><span class="fam__b"><b>' + esc(x.nombre || x.id) + '</b><small>' + (x.pendiente ? 'Invitación enviada · ' + esc(x.id) : x.rol === 'vecino' ? 'Vecino' : 'Familiar') + '</small></span>' +
+        '<label class="sw"><input type="checkbox" data-famav="' + esc(x.id) + '"' + (x.recibe_avisos ? ' checked' : '') + (duenio || x.id === (USR && USR.id) ? '' : ' disabled') + '><i></i><span>Avisos</span></label></div>';
+    }).join('') : '<p class="muted" style="margin:0 0 4px;font-size:14px">Conectá a tu familia o a un vecino: ven la pileta, cargan lo que hacen y reciben los avisos y alertas cuando vos no estás.</p>') +
+    (duenio ? (pago ? '<div class="btns"><button class="btn btn--brand" id="famInv">Conectar un familiar o vecino</button></div>'
+      : '<div class="btns"><button class="btn" id="suscribir">Con la suscripción · Suscribirme</button></div>') : '<p class="muted" style="margin:10px 0 0;font-size:13px">Estás conectado a esta pileta como familiar.</p>');
+  };
+  if(FAMILIA) return lista();
+  c.innerHTML = '<p class="muted" style="margin:0">Cargando…</p>';
+  (DEMO ? Promise.resolve({ data: [{ id: 'u9', nombre: 'Caro', rol: 'familiar', recibe_avisos: true, pendiente: false }, { id: 'vecino@mail.com', nombre: 'vecino', rol: 'vecino', recibe_avisos: false, pendiente: true }] }) : sb.rpc('dp_familia', { p_pileta: PILETA.id }))
+    .then(function(r){ FAMILIA = r.data || []; lista(); });
+}
+function invitarFamiliar(){
+  sheet('<h2>Conectar a tu <em>familia</em></h2><p class="sub">Poné su mail. Cuando se registre en Mi pileta con ese mail, queda conectado a tu pileta.</p>' +
+    '<label class="f"><span>Mail</span><input id="fiE" type="email" autocomplete="email" placeholder="nombre@mail.com"></label>' +
+    '<div class="opc"><label><input type="radio" name="fiR" value="familiar" checked><span>Familiar</span></label><label><input type="radio" name="fiR" value="vecino"><span>Vecino</span></label></div>' +
+    '<label class="he__ok" style="color:var(--ink);margin:0 4px 14px"><input type="checkbox" id="fiA" checked><span>Que reciba los avisos y las alertas de José</span></label>' +
+    '<div class="btns"><button class="btn btn--brand" id="fiOk">Invitar</button></div>');
+  $('#fiOk').onclick = function(){
+    var em = $('#fiE').value.trim(); if(!/^\S+@\S+\.\S+$/.test(em)) return toast('Revisá el mail');
+    var rol = $('input[name=fiR]:checked').value, av = $('#fiA').checked;
+    (DEMO ? Promise.resolve({ data: { ok: true } }) : sb.rpc('dp_invitar', { p_pileta: PILETA.id, p_email: em, p_rol: rol, p_avisos: av })).then(function(r){
+      if(r.error) throw r.error;
+      FAMILIA = (FAMILIA || []).concat([{ id: em, nombre: em.split('@')[0], rol: rol, recibe_avisos: av, pendiente: true }]);
+      sheet('<h2>¡Listo! 🎉</h2><p class="sub">Mandale el link para que se registre con <b>' + esc(em) + '</b>.</p><div class="btns"><a class="btn btn--wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Te sumé para cuidar la pileta en Mi pileta 💧 Entrá a ' + APP + ' y registrate con este mail: ' + em) + '">Mandar por WhatsApp</a><button class="btn btn--ghost" onclick="cerrarSheet()">Listo</button></div>');
+      pintarFamilia();
+    }).catch(function(e){ toast((e.message || 'No se pudo invitar').replace(/^.*: /, '')); });
+  };
+}
+document.addEventListener('change', function(e){
+  var t = e.target.closest('[data-famav]'); if(!t) return;
+  var x = (FAMILIA || []).find(function(f){ return f.id === t.dataset.famav; }); if(x) x.recibe_avisos = t.checked;
+  if(!DEMO) sb.rpc('dp_familia_avisos', { p_pileta: PILETA.id, p_id: t.dataset.famav, p_avisos: t.checked }).then(function(r){ if(r.error){ t.checked = !t.checked; toast('No se pudo cambiar'); } });
+  toast(t.checked ? 'Va a recibir los avisos' : 'No va a recibir los avisos');
+});
+function verFotoGrande(i){
+  var x = (pintarAvisos.fotos || [])[i]; if(!x) return;
+  urlsFotos([x.f]).then(function(l){ sheet('<h2>' + x.t + '</h2><p class="sub">' + (x.d ? cap(fechaTxt(x.d, true)) : 'Foto de portada') + '</p><img src="' + l[0] + '" alt="" style="width:100%;border-radius:20px">'); });
+}
+
+/* ==========================================================================
+   VIDEOTECA estilo Netflix y reproductor que se adapta al girar el celular
+   ========================================================================== */
+var CATALOGO = null;
+var CAT_DEMO = [
+  { id: 'pasos', titulo: 'Los 12 pasos del piletero', tipo: 'suscripcion', acceso: false, descripcion: 'El método de José Carrizo para mantener la pileta, paso a paso, desde que llegás hasta que te vas.', colores: ['#2E86FF', '#041437'],
+    clases: ['Introducción', 'Paso 1', 'Paso 2', 'Paso 3', 'Paso 4', 'Paso 5', 'Paso 6', 'Paso 7', 'Paso 8', 'Paso 9', 'Paso 10', 'Paso 11', 'Paso 12'].map(function(t, i){ return { id: 'd' + i, titulo: t, gratis: i === 0, tiene_video: false, duracion: 300 + i * 40 }; }) },
+  { id: 'shock', titulo: 'Recuperá tu piscina verde', tipo: 'paquete', precio: 50000, acceso: false, descripcion: 'De verde a cristalina sin vaciarla: diagnóstico, shock y aspirado.', colores: ['#5AA2FF', '#0B2F86'],
+    clases: ['¿Vale la pena recuperar tu piscina?', 'Video 1 · Diagnóstico', 'Video 2 · Tratamiento de shock', 'Video 3 · Decantación y aspirado'].map(function(t, i){ return { id: 's' + i, titulo: t, gratis: i === 0, tiene_video: false, duracion: 540 }; }) }
+];
+var MOD_DUENOS = ['pasos', 'shock'];   // lo que se ofrece a los dueños (el resto es de Pileteros de confianza)
+function cargarCatalogo(){
+  if(CATALOGO) return Promise.resolve(CATALOGO);
+  if(DEMO){ CATALOGO = CAT_DEMO.map(function(m){ return Object.assign({}, m, { acceso: m.id === 'pasos' ? PLAN.plan !== 'gratis' : false }); }); return Promise.resolve(CATALOGO); }
+  return sb.rpc('catalogo').then(function(r){ if(r.error) throw r.error; CATALOGO = (r.data || []).filter(function(m){ return MOD_DUENOS.indexOf(m.id) >= 0 || m.acceso; }); return CATALOGO; });
+}
+function mins(s){ return s ? Math.round(s / 60) + ' min' : ''; }
+function pintarVideoteca(){
+  var vt = $('#vt'); vt.innerHTML = '<p class="muted" style="text-align:center;padding:40px">Cargando…</p>';
+  cargarCatalogo().then(function(cat){
+    var dest = cat.find(function(m){ return m.id === 'pasos'; }) || cat[0]; if(!dest){ vt.innerHTML = '<div class="empty"><b>Muy pronto</b>Estamos subiendo los videos.</div>'; return; }
+    var sig = (dest.clases || []).find(function(c){ return !c.visto; }) || (dest.clases || [])[0];
+    var vistos = (dest.clases || []).filter(function(c){ return c.visto; }).length;
+    vt.innerHTML = '<div class="vt-cab"><img src="img/icono-blanco.png" alt=""><b>Videoteca</b></div><div class="vt-hero" style="--c1:' + esc((dest.colores || [])[0] || '#2E86FF') + ';--c2:' + esc((dest.colores || [])[1] || '#041437') + '">' +
+        '<img src="img/equipo-cut.webp" alt="" class="vt-hero__img"><div class="vt-hero__c"><small>' + (dest.acceso ? 'Incluido en tu suscripción' : 'Con la suscripción') + '</small><h2>' + esc(dest.titulo) + '</h2><p>' + esc(dest.descripcion || '') + '</p>' +
+        '<div class="vt-hero__b"><button class="btn" data-vplay="' + esc(dest.id) + '|' + esc(sig ? sig.id : '') + '">▶ ' + (vistos ? 'Seguir viendo' : dest.acceso ? 'Ver ahora' : 'Ver la clase gratis') + '</button>' + (dest.acceso ? '' : '<button class="btn btn--sm" id="suscribir" style="background:rgba(255,255,255,.18);color:#fff;width:auto;height:52px">Suscribirme</button>') + '</div>' +
+        (vistos ? '<div class="vt-prog"><i style="width:' + Math.round(vistos / dest.clases.length * 100) + '%"></i></div><small>' + vistos + ' de ' + dest.clases.length + ' vistos</small>' : '') + '</div></div>' +
+      cat.map(function(m){
+        var etiqueta = m.acceso ? '' : m.tipo === 'paquete' ? '<span class="pill">Pago único' + (m.precio ? ' · ' + peso(m.precio) : '') + '</span>' : '<span class="pill">Suscripción</span>';
+        return '<section class="vt-fila"><div class="vt-fila__h"><h3>' + esc(m.titulo) + '</h3>' + etiqueta + '</div><div class="desl vt-desl">' +
+          (m.clases || []).map(function(c, i){ var libre = m.acceso || c.gratis;
+            return '<button class="vt-c' + (libre ? '' : ' bloq') + '" data-vplay="' + esc(m.id) + '|' + esc(c.id) + '" style="--c1:' + esc((m.colores || [])[0] || '#2E86FF') + ';--c2:' + esc((m.colores || [])[1] || '#041437') + '">' +
+              '<span class="vt-c__p"><i>' + (/^Paso \d+/.test(c.titulo) ? c.titulo.replace('Paso ', '') : i === 0 ? '▶' : i) + '</i>' + (c.gratis && !m.acceso ? '<em>Gratis</em>' : '') + (libre ? '' : '<u>🔒</u>') + (c.visto ? '<em class="v">✓ Visto</em>' : '') + '</span>' +
+              '<b>' + esc(c.titulo) + '</b><small>' + mins(c.duracion) + '</small></button>'; }).join('') + '</div></section>';
+      }).join('');
+  }).catch(function(e){ vt.innerHTML = '<div class="empty"><b>No pudimos cargar la videoteca</b>' + esc(e.message || '') + '</div>'; });
+}
+var PL = null;
+function abrirVideo(modId, claseId){
+  var m = (CATALOGO || []).find(function(x){ return x.id === modId; }); if(!m) return;
+  var c = (m.clases || []).find(function(x){ return x.id === claseId; }) || m.clases[0]; if(!c) return;
+  var libre = m.acceso || c.gratis; PL = { m: m, c: c };
+  var otras = m.clases.filter(function(x){ return x.id !== c.id; });
+  $('#pl').innerHTML = '<div class="pl__v" id="plV"><div class="pl__ph" id="plPh">' + (libre ? 'Cargando…' : '') + '</div></div>' +
+    '<div class="pl__top"><button data-plx aria-label="Cerrar">' + IC2.x + '</button><button data-plgiro aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 3h8M8 21h8"/></svg></button></div>' +
+    '<div class="pl__info"><small>' + esc(m.titulo) + '</small><h2>' + esc(c.titulo) + '</h2>' + (c.descripcion ? '<p>' + esc(c.descripcion) + '</p>' : '') +
+      '<p class="pl__tip">📱 Girá el celular para verlo en pantalla completa</p>' +
+      (libre && !DEMO ? '<button class="pill" data-plvisto>' + (c.visto ? '✓ Visto' : 'Marcar como visto') + '</button>' : '') +
+      '<h3>Más de este curso</h3><div class="pl__lista">' + otras.slice(0, 14).map(function(x){ var l2 = m.acceso || x.gratis; return '<button data-vplay="' + esc(m.id) + '|' + esc(x.id) + '"><span>' + (l2 ? '▶' : '🔒') + '</span><b>' + esc(x.titulo) + '</b><small>' + mins(x.duracion) + '</small></button>'; }).join('') + '</div></div>';
+  $('#pl').classList.add('on'); document.body.style.overflow = 'hidden';
+  var ph = $('#plPh');
+  if(!libre){ ph.innerHTML = '<b>🔒 ' + (m.tipo === 'paquete' ? 'Este curso es de pago único' : 'Es para suscriptores') + '</b><span>' + (m.tipo === 'paquete' ? 'Comprándolo una vez lo tenés para siempre, en la app y en la web.' : 'Con la suscripción ves Los 12 pasos y todo lo nuevo que subamos.') + '</span><button class="btn btn--sm" id="suscribir" style="background:#fff;color:var(--ink);margin-top:10px">' + (m.tipo === 'paquete' ? 'Quiero comprarlo' : 'Suscribirme') + '</button>'; return; }
+  if(DEMO || !c.tiene_video){ ph.innerHTML = '<b>▶ ' + esc(c.titulo) + '</b><span>' + (DEMO ? 'En la vista de muestra no se reproducen los videos.' : 'Este video se está preparando.') + '</span>'; return; }
+  sb.functions.invoke('ver-video', { body: { clase: c.id } }).then(function(r){
+    if(r.error || !r.data || !r.data.ok){ ph.innerHTML = '<b>No pudimos cargar el video</b><span>Probá de nuevo en un momento.</span>'; return; }
+    ph.remove();
+    var f = document.createElement('iframe');
+    f.src = r.data.url + (r.data.url.indexOf('?') > -1 ? '&' : '?') + 'autoplay=true&preload=true&responsive=true';
+    f.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = c.titulo; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    $('#plV').appendChild(f);
+    if(!c.visto){ c.visto = true; sb.rpc('marcar_visto', { p_clase: c.id, p_visto: true }); }
+  });
+}
+function cerrarVideo(){
+  if(document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  try { screen.orientation.unlock(); } catch(e){}
+  $('#pl').classList.remove('on'); $('#pl').innerHTML = ''; document.body.style.overflow = ''; if(TAB === 'videoteca') pintarVideoteca();
+}
+// Pantalla completa y horizontal (en Android se traba en horizontal; en iPhone alcanza con girar)
+function videoGrande(){
+  var v = $('#plV'); if(!v) return;
+  var pedir = v.requestFullscreen || v.webkitRequestFullscreen;
+  if(pedir) Promise.resolve(pedir.call(v)).then(function(){ if(screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(function(){});
+  else toast('Girá el celular para verlo grande');
+}
+$('#pl').addEventListener('click', function(e){
+  var b;
+  if(e.target.closest('[data-plx]')) return cerrarVideo();
+  if(e.target.closest('[data-plgiro]')) return videoGrande();
+  if(e.target.closest('[data-plvisto]')){ var c = PL.c; c.visto = !c.visto; sb.rpc('marcar_visto', { p_clase: c.id, p_visto: c.visto }); e.target.closest('[data-plvisto]').textContent = c.visto ? '✓ Visto' : 'Marcar como visto'; return; }
+  if((b = e.target.closest('[data-vplay]'))){ var p = b.dataset.vplay.split('|'); return abrirVideo(p[0], p[1]); }
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('#pl').classList.contains('on')) cerrarVideo(); });
+
 /* ---------- Eventos ---------- */
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
@@ -930,13 +1234,23 @@ document.addEventListener('click', function(e){
   if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return toast('Muy pronto: suscripción con Mercado Pago');
   if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
   var lb = e.target.closest('[data-listo]'); if(lb) return avisoListo(lb.dataset.listo);
+  var x;
+  if((x = e.target.closest('[data-avr]'))) return formRecordatorio(+x.dataset.avr);
+  if((x = e.target.closest('[data-avx]'))) return avisoListo(x.dataset.avx, true);
+  if(e.target.closest('[data-avreg]')) return formRegistro();
+  if(e.target.closest('#stNuevo,#stNuevo2')) return formStock();
+  if((x = e.target.closest('[data-stk]'))) return formStock(+x.dataset.stk);
+  if(e.target.closest('#famInv')) return invitarFamiliar();
+  if((x = e.target.closest('[data-fh]'))) return verFotoGrande(+x.dataset.fh);
+  if((x = e.target.closest('#v-videoteca [data-vplay]'))){ var pp = x.dataset.vplay.split('|'); return abrirVideo(pp[0], pp[1]); }
   if(e.target.closest('[data-hmia]')){ var m = misHistorias(); return m.length ? abrirHistorias(m, true) : nuevaHistoria(); }
   var hg = e.target.closest('[data-hg]'); if(hg){ var g = grupos()[+hg.dataset.hg]; if(g) abrirHistorias(g.items.filter(function(h){ return !VISTAS[h.id]; }).length ? g.items.filter(function(h){ return !VISTAS[h.id]; }) : g.items); return; }
 });
 $('#jose').onclick = abrirJose;
 $('#modoBtn').onclick = cambiarModo;
 $('#registrar').onclick = formRegistro;
-$('#nuevoRec').onclick = formRecordatorio;
+$('#nuevoRec').onclick = function(){ formRecordatorio(); };
+$('#avNuevo').onclick = function(){ formRecordatorio(); };
 $('#verReg').onclick = function(){ tab('registros'); };
 $('#cuenta').onclick = function(){ verCuenta(); };
 
@@ -967,7 +1281,7 @@ function cargar(){
 function atajos(){ if(!PILETA || !PILETA.id) return; if(/[?&]jose=1/.test(location.search)) abrirJose(); else if(/[?&]registrar=1/.test(location.search)) formRegistro(); }
 function entrar(user){
   USR = user;
-  cargar().then(function(){ mostrar(); arrancarGlobos(); atajos(); })
+  sb.rpc('dp_aceptar_invitaciones').then(function(r){ if(r.data > 0) setTimeout(function(){ toast('¡Ya estás conectado a la pileta de tu familia!'); }, 2500); }, function(){}).then(cargar).then(function(){ mostrar(); arrancarGlobos(); atajos(); })
     .catch(function(e){ toast('No se pudo cargar: ' + (e.message || e)); });
 }
 
