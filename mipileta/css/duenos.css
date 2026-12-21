@@ -3,7 +3,7 @@
    ========================================================================== */
 
 /* ---------- Encabezado ---------- */
-.top h1{font-weight:400;font-size:clamp(28px,7.6vw,40px);margin:18px 0 6px}
+.top h1{font-weight:400;font-size:clamp(26px,7vw,36px);margin:14px 0 0}
 .past{display:inline-block;background:var(--brand-light);color:var(--ink);padding:0 .2em .06em;border-radius:.16em;font-style:italic;font-weight:400;transform:rotate(-2deg);line-height:1.1}
 .past--warn{background:#FFD8A8}
 .top__hola{font-size:14px;color:#D6E4FF;margin:0}
@@ -107,9 +107,9 @@ body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,2
 .toast{top:calc(env(safe-area-inset-top) + 14px);bottom:auto;transform:translate(-50%,-20px)}
 
 /* ---------- Clima animado del banner ---------- */
-.top{padding-bottom:34px}
+.top{padding-bottom:30px}
 .top>.clima{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.sol{position:absolute;top:-34px;right:-34px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#FFEDB0 0 30%,rgba(255,214,110,.45) 31%,rgba(255,214,110,0) 64%);animation:solLate 6s ease-in-out infinite}
+.sol{position:absolute;top:44px;right:-58px;width:170px;height:170px;opacity:.9;border-radius:50%;background:radial-gradient(circle,#FFEDB0 0 30%,rgba(255,214,110,.45) 31%,rgba(255,214,110,0) 64%);animation:solLate 6s ease-in-out infinite}
 .sol i{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(rgba(255,236,170,.3) 0 5deg,transparent 5deg 22deg);
   -webkit-mask:radial-gradient(circle,transparent 34%,#000 36%,transparent 70%);mask:radial-gradient(circle,transparent 34%,#000 36%,transparent 70%);animation:gira 50s linear infinite}
 .nube{position:absolute;left:-180px;width:130px;height:38px;border-radius:38px;background:rgba(255,255,255,.16);animation:nubeVa 46s linear infinite}
@@ -131,7 +131,7 @@ body.invierno .barra{filter:saturate(.35)}
 body.invierno .plan{background:#2E3F57}
 
 /* ---------- Historias ---------- */
-.hist{display:flex;gap:12px;overflow-x:auto;margin:18px -20px 0;padding:2px 20px 2px;scrollbar-width:none}
+.hist{display:flex;gap:12px;overflow-x:auto;margin:14px -20px 0;padding:2px 20px 2px;scrollbar-width:none}
 .hist::-webkit-scrollbar{display:none}
 .hb{flex:0 0 auto;width:68px;text-align:center;color:#fff;font-size:11.5px;font-weight:600}
 .hb__c{position:relative;display:block;width:66px;height:66px;border-radius:50%;padding:3px;margin:0 auto 5px;background:conic-gradient(#8CC8FF,#2E86FF,#FFFFFF,#8CC8FF)}
@@ -215,3 +215,37 @@ body.invierno .plan{background:#2E3F57}
 .hv:after{bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.45))}
 .hv .he:before{display:none}
 .lluvia i{width:2px;height:18px}
+
+/* ---------- Banner compacto ---------- */
+.top__acc{display:flex;gap:8px;align-items:center}
+.redondo svg{width:19px;height:19px}
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- Burbujita con respuestas ---------- */
+.globo__a{display:flex;flex-wrap:wrap;gap:6px}
+.globo__a:not(:empty){margin-top:9px}
+.globo__a button{height:34px;padding:0 13px;border-radius:999px;background:var(--sky);color:var(--brand-mid);font-weight:700;font-size:13px}
+.globo__a button:first-child{background:var(--brand-mid);color:#fff}
+
+/* ---------- Tu cuenta (crece desde el ícono) ---------- */
+.perfil{position:fixed;inset:0;z-index:120;background:rgba(4,20,55,0);visibility:hidden;transition:background .3s,visibility .3s}
+.perfil.on{visibility:visible;background:rgba(4,20,55,.55)}
+.perfil__p{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;bottom:10px;max-width:620px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg);border-radius:30px;padding:0 16px 24px;transform:scale(.06);opacity:0;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.perfil__p.abre{animation:crece .42s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes crece{from{transform:scale(.06);opacity:0;border-radius:50%}to{transform:scale(1);opacity:1;border-radius:30px}}
+.pf__cab{position:relative;margin:0 -16px;padding:28px 20px 22px;text-align:center;color:#fff;border-radius:30px 30px 28px 28px;
+  background:radial-gradient(90% 120% at 100% 0%,rgba(140,200,255,.45),transparent 60%),linear-gradient(160deg,var(--brand-dark-1),var(--brand-dark-2))}
+.pf__cab h2{font-size:26px;font-weight:500;margin:10px 0 2px}
+.pf__cab p{margin:0 0 10px;color:#D6E4FF;font-size:13.5px}
+.pf__x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+.pf__x svg{width:18px;height:18px}
+.pf__av{width:92px;height:92px;border-radius:50%;margin:0 auto;display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--ink);font-family:var(--ff-title);font-size:36px;font-weight:600;border:3px solid var(--brand-light)}
+.pf__av img{width:100%;height:100%;object-fit:cover}
+.pf__cam{position:absolute;left:calc(50% + 22px);top:94px;width:34px;height:34px;border-radius:50%;background:var(--brand-mid);border:2px solid #fff;display:grid;place-items:center;color:#fff}
+.pf__cam svg{width:16px;height:16px}
+.eq{display:flex;flex-wrap:wrap;gap:8px}
+.eq button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:13.5px;color:var(--muted)}
+.eq button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.eq button svg{width:15px;height:15px;color:var(--brand-light)}

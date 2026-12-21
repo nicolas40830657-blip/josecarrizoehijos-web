@@ -28,11 +28,9 @@
     <div class="clima" id="clima" aria-hidden="true"></div>
     <div class="top__bar">
       <div class="top__brand"><img src="img/icono-blanco.png" alt=""><div><small>Mi pileta</small><span>José Carrizo</span></div></div>
-      <button class="avatar" id="cuenta" aria-label="Tu cuenta"></button>
+      <div class="top__acc"><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
     </div>
     <h1 id="titulo"></h1>
-    <p class="top__hola" id="hola"></p>
-    <button class="modo" id="modoBtn"></button>
     <div class="hist" id="hist" aria-label="Historias"></div>
   </header>
 
@@ -55,8 +53,6 @@
       <div class="sec-h"><h2>Tu plan</h2></div>
       <div class="plan" id="plan"></div>
 
-      <div class="sec-h"><h2>Familia</h2></div>
-      <div class="card fam" id="fam"></div>
 
       <p class="muted" style="text-align:center;font-size:12.5px;margin-top:26px">Mi pileta · hecho por <a href="https://www.josecarrizoehijos.ar/" style="text-decoration:underline">José Carrizo e Hijos</a>, pileteros en Mar del Plata hace más de 30 años</p>
     </section>
@@ -73,9 +69,10 @@
     <button data-tab="videoteca" aria-label="Videoteca" title="Videoteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></button>
   </nav>
 
-  <div class="globo" id="globo" role="status"><b>José Carrizo</b><span id="globoT"></span><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="globo" id="globo" role="status"><b>José Carrizo</b><span id="globoT"></span><div class="globo__a" id="globoA"></div><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
 
+<div class="perfil" id="perfil" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="perfil__p" id="perfilP"></div></div>
 <div class="hv" id="hv" role="dialog" aria-modal="true" aria-label="Historia"></div>
 <input type="file" id="fotoIn" accept="image/*" hidden>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet__p" id="sheetBody"></div></div>
@@ -96,6 +93,7 @@ var IC = {
   cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>',
   escoba: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4 9 13M6 13h8l2 7H4z"/></svg>',
   gota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg>',
+  nube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.6A3.5 3.5 0 0 0 7 18.5z"/></svg>',
   reloj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
 };
 
@@ -122,9 +120,11 @@ function pintar(){
   document.body.classList.toggle('invierno', inv());
   var w = palabra();
   $('#titulo').innerHTML = 'Tu pileta, <span class="past ' + w[1] + '">' + w[0] + '</span>';
-  $('#hola').textContent = 'Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '. ' + (inv() ? 'En modo invierno desde el ' + fechaTxt(p.modo_desde) + '.' : 'José Carrizo te ayuda a mantenerla.');
-  $('#modoBtn').innerHTML = inv() ? IC.copo + '<span>Modo invierno · <b>Volver a verano</b></span>' : IC.sol + '<span>Modo verano · <b>Pasar a invierno</b></span>';
-  $('#cuenta').textContent = (NOMBRE || (USR && USR.email) || 'Yo').charAt(0).toUpperCase();
+  // Botoncito redondo: nube = pasar a invierno, sol = volver a verano
+  $('#modoBtn').innerHTML = inv() ? IC.sol : IC.nube;
+  $('#modoBtn').setAttribute('aria-label', inv() ? 'Volver al modo verano' : 'Poner la pileta en modo invierno');
+  $('#modoBtn').title = inv() ? 'Modo invierno · tocá para volver a verano' : 'Modo verano · tocá para pasar a invierno';
+  pintarAvatar($('#cuenta'));
 
   // Foto grande
   var pie = '<div class="hero__pie"><div><b>' + esc(p.nombre) + '</b><small>' + [p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', p.forma ? cap(p.forma) : ''].filter(Boolean).join(' · ') + '</small></div>' +
@@ -152,9 +152,6 @@ function pintar(){
   pintarClima();
   pintarHistorias();
 
-  // Familia
-  var ini = (NOMBRE || 'Yo').charAt(0).toUpperCase();
-  $('#fam').innerHTML = '<div class="fam__av"><span>' + esc(ini) + '</span><span class="mas">+</span></div><div style="flex:1"><b style="display:block">Invitá a tu familia o a un vecino</b><small class="muted">Para que cuiden la pileta cuando te vas de vacaciones</small></div>';
 }
 
 /* ---------- José Carrizo: burbujitas ---------- */
@@ -171,21 +168,80 @@ var TIPS_INV = [
   'Con la pileta tapada, una vez por mes medí el pH para que no se te ponga verde en primavera.',
   'Si vas a hacer la invernada, avisame y te digo qué productos y en qué orden.'
 ];
-var tipI = 0, globoT, globoOff = false;
-function tipDelMomento(){
-  var u = REGS[0], m = ultMedicion();
-  if(!REGS.length) return 'Hola, soy José. Cuando limpies o midas el agua, tocá “Registrar” y te voy siguiendo la pileta.';
-  if(!inv() && u && dias(u.fecha) >= 7) return 'Hace ' + dias(u.fecha) + ' días que no la limpiás. ¿Le damos una pasada hoy?';
-  if(m && estadoPh(m.ph) && estadoPh(m.ph)[1] === 'warn') return 'Tu pH está ' + estadoPh(m.ph)[0].toLowerCase() + ' (' + String(m.ph).replace('.', ',') + '). Corregilo antes de poner cloro.';
-  var l = inv() ? TIPS_INV : TIPS; return l[tipI++ % l.length];
+var tipI = 0, globoT, globoOff = false, DICHOS = {}, GLOBO = null;
+function n1(v){ return String(v).replace('.', ','); }
+// Todo lo que José podría decirte ahora, de lo más urgente a lo menos
+function mensajes(){
+  var L = [], u = REGS[0], m = ultMedicion(), ahora = Date.now();
+  AVISOS.filter(function(a){ return !a.hecho; }).forEach(function(a){
+    var ms = new Date(a.cuando) - ahora;
+    if(ms <= 0) L.push({ k: 'av' + a.id, p: 100, t: 'Ya es hora: ' + a.titulo.toLowerCase() + '. ¿Ya lo hiciste?',
+      acc: [{ l: 'Ya lo hice', f: function(){ avisoListo(a.id); } }, { l: 'Dame 15 min', f: function(){ posponer(a.id, 15); } }] });
+    else if(ms < 30 * 6e4) L.push({ k: 'avp' + a.id, p: 85, t: 'En ' + falta(ms).replace('en ', '') + ' te aviso: ' + a.titulo.toLowerCase() + '.' });
+  });
+  if(!REGS.length) L.push({ k: 'nuevo', p: 90, t: 'Hola, soy José. Contame qué le hiciste la última vez a la pileta y te la voy siguiendo.', acc: [{ l: 'Registrar', f: formRegistro }] });
+  if(u && !inv() && dias(u.fecha) >= 6) L.push({ k: 'limp', p: 70, t: 'Hace ' + dias(u.fecha) + ' días que no la limpiás. ¿Ya le diste una pasada hoy?',
+    acc: [{ l: 'Sí, anotalo vos', f: function(){ registroRapido(['limpio']); } }, { l: 'Recordame a las 18', f: function(){ recordarA('Limpiar la pileta', 18); } }] });
+  if(inv() && (!u || dias(u.fecha) >= 7)) L.push({ k: 'inv', p: 70, t: 'Toca la pasada semanal de invierno: sacá las hojas y mirá el nivel del agua.',
+    acc: [{ l: 'Ya la hice', f: function(){ registroRapido(['hojas']); } }, { l: 'Recordame el sábado', f: function(){ recordarA('Pasada de invierno', 10, sabado()); } }] });
+  if(m){
+    var e = estadoPh(m.ph), c = estadoCl(m.cloro), cuando = dias(m.fecha) <= 0 ? 'Hoy' : 'El ' + DN[new Date(m.fecha + 'T12:00').getDay()].toLowerCase();
+    if(e && e[1] === 'warn') L.push({ k: 'ph', p: 76, t: cuando + ' el pH te dio ' + n1(m.ph) + '. ' + (m.ph > 7.6 ? 'Bajalo con regulador de pH' : 'Está bajo: subilo') + ' antes de poner cloro, y nunca los mezcles.',
+      acc: [{ l: 'Ya lo corregí', f: formRegistro }, { l: 'Recordame a las 19', f: function(){ recordarA('Corregir el pH', 19); } }] });
+    if(c && c[1] === 'warn') L.push({ k: 'cl', p: 74, t: cuando + ' el cloro te dio ' + n1(m.cloro) + ' ppm. ' + (m.cloro < 1 ? 'Está bajo: poné cloro al atardecer, sin sol.' : 'Está alto: esperá a que baje antes de meterte.'),
+      acc: m.cloro < 1 ? [{ l: 'Recordame a las 19', f: function(){ recordarA('Poner cloro', 19); } }] : [] });
+  }
+  if(!inv() && (!m || dias(m.fecha) >= 4)) L.push({ k: 'med', p: 60, t: m ? 'Hace ' + dias(m.fecha) + ' días que no medís el agua. ¿Medimos hoy?' : 'Todavía no me pasaste el pH y el cloro. ¿Los medís?',
+    acc: [{ l: 'Cargar medición', f: formRegistro }, { l: 'Recordame mañana', f: function(){ recordarA('Medir pH y cloro', 10, 1); } }] });
+  if(u && (u.productos || []).length){
+    var pr = u.productos.map(function(x){ return [x.cantidad, x.unidad, x.nombre].filter(Boolean).join(' '); }).join(' y ');
+    L.push({ k: 'prod', p: 30, t: 'La última vez pusiste ' + pr + '. Fijate si te queda para la próxima.' });
+  }
+  if(u && palabra()[0] === 'cristalina') L.push({ k: 'bien', p: 25, t: 'La última limpieza fue ' + hace(u.fecha) + ' y el agua viene bien. ¡Seguí así!' });
+  var l = inv() ? TIPS_INV : TIPS; L.push({ k: 'tip' + (tipI % l.length), p: 10, t: l[tipI++ % l.length] });
+  return L.sort(function(a, b){ return b.p - a.p; });
 }
-function globo(txt){
-  if(globoOff) return;
-  $('#globoT').textContent = txt || tipDelMomento(); $('#globo').classList.add('on'); $('#jose').classList.add('habla');
-  clearTimeout(globoT); globoT = setTimeout(function(){ $('#globo').classList.remove('on'); $('#jose').classList.remove('habla'); }, 9000);
+function elegirMensaje(){
+  var L = mensajes(), ahora = Date.now();
+  return L.find(function(x){ return x.p >= 100 || !DICHOS[x.k] || ahora - DICHOS[x.k] > 3 * 6e4; }) || L[L.length - 1];
 }
-$('#globoX').onclick = function(){ globoOff = true; $('#globo').classList.remove('on'); };
-function arrancarGlobos(){ setTimeout(globo, 2600); setInterval(function(){ if(!document.hidden) globo(); }, 45000); }
+function tipDelMomento(){ return elegirMensaje().t; }
+function globo(m){
+  if(globoOff && !(m && m.p >= 100)) return;
+  if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m };
+  GLOBO = m; if(m.k) DICHOS[m.k] = Date.now();
+  $('#globoT').textContent = m.t;
+  $('#globoA').innerHTML = (m.acc || []).map(function(a, i){ return '<button data-ga="' + i + '">' + esc(a.l) + '</button>'; }).join('');
+  $('#globo').classList.add('on'); $('#jose').classList.add('habla');
+  clearTimeout(globoT); globoT = setTimeout(cerrarGlobo, (m.acc && m.acc.length) ? 16000 : 9000);
+}
+function cerrarGlobo(){ $('#globo').classList.remove('on'); $('#jose').classList.remove('habla'); }
+$('#globoA').onclick = function(e){ var b = e.target.closest('[data-ga]'); if(!b || !GLOBO) return; var a = GLOBO.acc[+b.dataset.ga]; cerrarGlobo(); a.f(); };
+$('#globoX').onclick = function(){ globoOff = true; cerrarGlobo(); };
+function arrancarGlobos(){ setTimeout(function(){ globo(); }, 2600); setInterval(function(){ if(!document.hidden && !$('#hv').classList.contains('on')) globo(); }, 45000); }
+
+// Lo que José hace por vos desde la burbujita
+function sabado(){ var d = new Date().getDay(); return (6 - d + 7) % 7 || 7; }
+function recordarA(titulo, hora, enDias){
+  var d = new Date(); d.setDate(d.getDate() + (enDias || 0)); d.setHours(hora, 0, 0, 0);
+  if(d <= new Date()) d.setDate(d.getDate() + 1);
+  var row = { pileta: PILETA.id, titulo: titulo, cuando: d.toISOString(), origen: 'auto' };
+  (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), hecho: false }, row) }) : sb.from('dp_avisos').insert(row).select().single()).then(function(r){
+    if(r.error) throw r.error; AVISOS.push(r.data); pintarTareas();
+    toast('Te aviso ' + (d.toDateString() === new Date().toDateString() ? 'hoy' : DN[d.getDay()].toLowerCase()) + ' a las ' + hora);
+  }).catch(function(e){ toast(e.message || 'No se pudo'); });
+}
+function posponer(id, min){
+  var a = AVISOS.find(function(x){ return x.id === id; }); if(!a) return;
+  var c = new Date(Date.now() + min * 6e4).toISOString();
+  (DEMO ? Promise.resolve({}) : sb.from('dp_avisos').update({ cuando: c }).eq('id', id)).then(function(r){ if(r.error) throw r.error; a.cuando = c; delete AVISADOS[id]; pintarTareas(); toast('Te aviso en ' + min + ' min'); });
+}
+function registroRapido(acciones){
+  var d = { pileta: PILETA.id, fecha: hoy(), acciones: acciones, productos: [], fotos_antes: [], fotos_despues: [], nota: 'Anotado por José' };
+  (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), creado: new Date().toISOString() }, d) }) : sb.from('dp_registros').insert(d).select().single()).then(function(r){
+    if(r.error) throw r.error; REGS.unshift(r.data); VISIBLES = 3; pintar(); toast('Listo, lo anoté yo');
+  }).catch(function(e){ toast(e.message || 'No se pudo'); });
+}
 
 function abrirJose(){
   $('#globo').classList.remove('on');
@@ -312,13 +368,74 @@ function cambiarPortada(){
   });
 }
 
-/* ---------- Cuenta ---------- */
-function verCuenta(){
-  sheet('<h2>Tu <em>cuenta</em></h2><p class="sub">' + esc(DEMO ? 'Vista de muestra' : (USR && USR.email) || '') + '</p>' +
-    '<div class="btns"><button class="btn btn--ghost" id="edP">Datos de la pileta</button><button class="btn btn--danger" id="salir">Cerrar sesión</button></div>');
-  $('#edP').onclick = function(){ formPileta(false); };
-  $('#salir').onclick = function(){ if(DEMO) return location.href = 'https://www.josecarrizoehijos.ar/'; sb.auth.signOut().then(function(){ location.reload(); }); };
+/* ---------- Cuenta: se agranda desde el ícono de arriba ---------- */
+var EQUIPO = { bomba: 'Bomba', filtro: 'Filtro', skimmer: 'Skimmer', barrefondo: 'Barrefondo', limpiafondos: 'Limpiafondos o robot', sacahojas: 'Saca hojas',
+  cepillo: 'Cepillo', kit: 'Kit para medir pH y cloro', flotador: 'Flotador de pastillas', cobertor: 'Cobertor', climatizador: 'Climatizador' };
+var SUGIERE = [
+  ['kit', 'Sin medir no sabés qué ponerle. Es lo primero que tenés que tener.'],
+  ['sacahojas', 'Sacar las hojas todos los días evita que se ponga verde.'],
+  ['cepillo', 'Cepillar las paredes saca el sarro y las algas antes de que agarren.'],
+  ['flotador', 'Mantiene el cloro parejo entre una limpieza y otra.'],
+  ['barrefondo', 'Para aspirar el fondo con la bomba.'],
+  ['cobertor', 'En invierno la protege de hojas y tierra, y gastás menos productos.']
+];
+var BASICOS = ['Cloro granulado', 'Regulador de pH', 'Pastillas multiacción', 'Clarificador'];
+function iniciales(){ return (NOMBRE || (USR && USR.email) || 'Yo').charAt(0).toUpperCase(); }
+function pintarAvatar(el){
+  el.textContent = iniciales();
+  if(PILETA && PILETA.avatar) urlsFotos([PILETA.avatar]).then(function(l){ if(l[0]) el.innerHTML = '<img src="' + l[0] + '" alt="">'; });
 }
+function equipoTengo(){ return (PILETA.equipo && PILETA.equipo.items) || []; }
+function verCuenta(){
+  var p = PILETA, tengo = equipoTengo(), pl = PLAN.plan;
+  var kv = function(k, v){ return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; };
+  var med = [p.largo, p.ancho, p.prof].every(function(x){ return x; }) ? n1(p.largo) + ' × ' + n1(p.ancho) + ' × ' + n1(p.prof) + ' m' : '';
+  var faltan = SUGIERE.filter(function(x){ return tengo.indexOf(x[0]) < 0; });
+  $('#perfilP').innerHTML =
+    '<div class="pf__cab"><button class="pf__x" data-pfx="1" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+      '<button class="pf__av" id="pfAv" aria-label="Cambiar tu foto"></button><button class="pf__cam" data-pfav="1" aria-label="Cambiar tu foto">' + IC.cam + '</button>' +
+      '<h2>' + esc(NOMBRE || 'Tu cuenta') + '</h2><p>' + esc(DEMO ? 'Vista de muestra' : (USR && USR.email) || '') + '</p>' +
+      '<span class="pill ' + (pl === 'gratis' ? '' : 'pill--ok') + '">' + (pl === 'gratis' ? 'Plan gratis' : pl === 'invierno' ? 'Suscripción · modo invierno' : 'Suscripción activa') + '</span></div>' +
+    '<div class="sec-h"><h2>Tu pileta</h2><button class="pill" data-pfed="1">Editar</button></div>' +
+    '<div class="card"><dl class="kv">' + kv('Nombre', p.nombre) + kv('Forma', cap(p.forma)) + kv('Material', cap(p.tipo)) + kv('Medidas', med) +
+      kv('Volumen', p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³ · ' + Math.round(p.m3 * 1000).toLocaleString('es-AR') + ' litros' : '') + kv('Modo', inv() ? 'Invierno desde el ' + fechaTxt(p.modo_desde) : 'Verano') + '</dl>' +
+      (!p.m3 ? '<p class="muted" style="margin:6px 0 0;font-size:13.5px">Cargá las medidas y José calcula las dosis.</p>' : '') + '</div>' +
+    '<div class="sec-h"><h2>Tu equipo</h2><small>Tocá lo que tenés</small></div>' +
+    '<div class="eq" id="pfEq">' + Object.keys(EQUIPO).map(function(k){ return '<button data-eq="' + k + '"' + (tengo.indexOf(k) >= 0 ? ' class="on"' : '') + '>' + (tengo.indexOf(k) >= 0 ? OK : '') + EQUIPO[k] + '</button>'; }).join('') + '</div>' +
+    (faltan.length ? '<div class="sec-h"><h2>José te sugiere tener</h2></div><div class="list">' + faltan.slice(0, 4).map(function(x){
+      return '<div class="item"><span class="item__ic"><img src="' + JOSE_IMG + '" alt="" style="width:26px;height:26px"></span><span class="item__b"><b>' + EQUIPO[x[0]] + '</b><small style="white-space:normal">' + x[1] + '</small></span></div>'; }).join('') + '</div>' : '') +
+    '<div class="sec-h"><h2>Productos para tener en casa</h2></div><div class="card"><div class="acc" style="margin:0 0 10px">' + BASICOS.map(function(b){ return '<span class="pill">' + b + '</span>'; }).join('') + '</div>' +
+      '<p class="muted" style="margin:0 0 12px;font-size:13.5px">Los vende José Carrizo e Hijos en Mar del Plata.</p><a class="btn btn--wa btn--sm" style="width:100%" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Quería consultar por productos para mi pileta.') + '">Consultar por WhatsApp</a></div>' +
+    '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
+  pintarAvatar($('#pfAv'));
+  // Animación: crece desde el ícono de la cuenta
+  var r = $('#cuenta').getBoundingClientRect(), pp = $('#perfilP'), o = $('#perfil');
+  o.classList.add('on'); document.body.style.overflow = 'hidden';
+  var pr = pp.getBoundingClientRect();
+  pp.style.transformOrigin = (r.left + r.width / 2 - pr.left) + 'px ' + (r.top + r.height / 2 - pr.top) + 'px';
+  pp.classList.remove('abre'); void pp.offsetWidth; pp.classList.add('abre'); pp.scrollTop = 0;
+}
+function cerrarCuenta(){ var pp = $('#perfilP'); pp.classList.remove('abre'); $('#perfil').classList.remove('on'); document.body.style.overflow = ''; }
+var eqT;
+$('#perfil').addEventListener('click', function(e){
+  var b;
+  if(e.target.id === 'perfil' || e.target.closest('[data-pfx]')) return cerrarCuenta();
+  if(e.target.closest('[data-pfav]') || e.target.closest('#pfAv')) return pedirFoto(function(blob){
+    subirFoto(blob, 'perfil').then(function(ruta){
+      return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ avatar: ruta }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.avatar = ruta; pintarAvatar($('#pfAv')); pintarAvatar($('#cuenta')); toast('Foto actualizada'); });
+    }).catch(function(e){ toast('No se pudo subir: ' + (e.message || e)); });
+  }, 600);
+  if(e.target.closest('[data-pfed]')){ cerrarCuenta(); return formPileta(false); }
+  if(e.target.closest('[data-pfsalir]')){ if(DEMO) return location.href = 'https://www.josecarrizoehijos.ar/'; return sb.auth.signOut().then(function(){ location.reload(); }); }
+  if((b = e.target.closest('[data-eq]'))){
+    var k = b.dataset.eq, l = equipoTengo().slice(), i = l.indexOf(k);
+    if(i >= 0) l.splice(i, 1); else l.push(k);
+    PILETA.equipo = Object.assign({}, PILETA.equipo, { items: l });
+    b.classList.toggle('on', i < 0); b.innerHTML = (i < 0 ? OK : '') + EQUIPO[k];
+    clearTimeout(eqT); eqT = setTimeout(function(){ if(!DEMO) sb.from('dp_piletas').update({ equipo: PILETA.equipo }).eq('id', PILETA.id).then(function(r){ if(r.error) toast('No se pudo guardar el equipo'); }); }, 700);
+  }
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('#perfil').classList.contains('on')) cerrarCuenta(); });
 
 /* ---------- Pestañas que vienen ---------- */
 var PROX = {
@@ -393,7 +510,7 @@ function pintarTareas(){
   AVISOS.filter(function(a){ return !a.hecho; }).sort(function(a, b){ return a.cuando.localeCompare(b.cuando); }).forEach(function(a){
     var ms = new Date(a.cuando) - Date.now(), ya = ms <= 0;
     t.push('<div class="item' + (ya ? ' item--ya' : '') + '"><span class="item__ic">' + IC.reloj + '</span><span class="item__b"><b>' + esc(a.titulo) + '</b><small>' +
-      new Date(a.cuando).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + ' hs</small></span><span class="item__r">' +
+      new Date(a.cuando).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' hs</small></span><span class="item__r">' +
       (ya ? '<button class="btn btn--sm btn--brand" data-listo="' + esc(a.id) + '">Listo</button>' : '<span class="cuenta">' + falta(ms) + '</span>') + '</span></div>');
   });
   var ix = function(ic, b, s){ return '<div class="item"><span class="item__ic">' + ic + '</span><span class="item__b"><b>' + esc(b) + '</b><small>' + esc(s) + '</small></span></div>'; };
@@ -406,7 +523,7 @@ function revisarAvisos(){
   AVISOS.forEach(function(a){
     if(a.hecho || AVISADOS[a.id] || new Date(a.cuando) > Date.now()) return;
     AVISADOS[a.id] = 1;
-    globo('¡Ojo! Ya es hora: ' + a.titulo + '.');
+    globoOff = false; globo(mensajes().find(function(x){ return x.k === 'av' + a.id; }));
     try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
     try { if(window.Notification && Notification.permission === 'granted') new Notification('José Carrizo', { body: 'Ya es hora: ' + a.titulo, icon: 'img/icono-192.png' }); } catch(e){}
   });
@@ -454,10 +571,10 @@ function avisoListo(id){
 var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg>';
 function pintarPlan(){
   var pl = PLAN.plan, li = function(t){ return '<li>' + OK + t + '</li>'; };
-  var ben = li('Muchas más preguntas a José, casi sin límite') + li('Diagnóstico por foto ilimitado') + li('Los 12 pasos del piletero y la videoteca') + li('Avisos automáticos y José carga los datos por vos');
+  var ben = li('Muchas más preguntas a José, casi sin límite') + li('Diagnóstico por foto ilimitado') + li('Los 12 pasos del piletero y la videoteca') + li('Avisos automáticos y José carga los datos por vos') + li('Sumá a tu familia o a un vecino para que la cuiden cuando no estás');
   $('#plan').innerHTML = pl === 'gratis'
     ? '<div class="plan__top"><div><b>Plan gratis</b><small>Con la suscripción: ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes' + (inv() ? ' en invierno' : '') + '</small></div><button class="btn" id="suscribir">Suscribirme</button></div><ul>' + ben + '</ul>'
-    : '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div><ul>' + ben + '</ul>';
+    : '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div><ul>' + ben + '</ul><button class="btn" id="famBtn" style="margin-top:14px;background:var(--brand-light);color:var(--ink)">Agregar un familiar</button>';
 }
 
 /* ---------- Clima del banner ---------- */
@@ -616,7 +733,7 @@ document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
   if(e.target.closest('#camBtn,#camBtn2')) return cambiarPortada();
   if(e.target.closest('#suscribir')) return toast('Muy pronto: suscripción con Mercado Pago');
-  if(e.target.closest('#fam')) return toast('Muy pronto: invitar a tu familia');
+  if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
   var lb = e.target.closest('[data-listo]'); if(lb) return avisoListo(lb.dataset.listo);
   if(e.target.closest('[data-hmia]')){ var m = misHistorias(); return m.length ? abrirHistorias(m, true) : nuevaHistoria(); }
   var hg = e.target.closest('[data-hg]'); if(hg){ var g = grupos()[+hg.dataset.hg]; if(g) abrirHistorias(g.items.filter(function(h){ return !VISTAS[h.id]; }).length ? g.items.filter(function(h){ return !VISTAS[h.id]; }) : g.items); return; }
@@ -662,7 +779,7 @@ function entrar(user){
 if(DEMO){
   var d = function(n){ var x = new Date(); x.setDate(x.getDate() + n); return ymd(x); };
   NOMBRE = 'Nico';
-  PILETA = { id: 'demo', nombre: 'La pileta de casa', titular: 'Nico', forma: 'rectangular', tipo: 'hormigón', largo: 8, ancho: 4, prof: 1.5, m3: 48, modo: 'verano', modo_desde: d(-60), foto: 'img/demo-pileta.svg' };
+  PILETA = { id: 'demo', nombre: 'La pileta de casa', titular: 'Nico', forma: 'rectangular', tipo: 'hormigón', largo: 8, ancho: 4, prof: 1.5, m3: 48, modo: 'verano', modo_desde: d(-60), foto: 'img/demo-pileta.svg', equipo: { items: ['bomba', 'filtro', 'skimmer', 'barrefondo'] } };
   REGS = [
     { id: 'r1', fecha: d(-2), acciones: ['limpio', 'aspiro', 'skimmer'], ph: 7.4, cloro: 1.5, productos: [{ nombre: 'cloro granulado', cantidad: 200, unidad: 'g' }], nota: 'Mucha hoja por el viento.', fotos_antes: ['img/demo-verde.svg'], fotos_despues: ['img/demo-pileta.svg'] },
     { id: 'r2', fecha: d(-6), acciones: ['cepillo', 'retrolavo'], ph: 7.8, cloro: .8, productos: [], fotos_antes: [], fotos_despues: [] }
