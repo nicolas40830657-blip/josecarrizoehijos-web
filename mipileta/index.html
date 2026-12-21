@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612211612">
+<link rel="manifest" href="manifest.webmanifest?v=202612211617">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612211612">
-<link rel="stylesheet" href="css/duenos.css?v=202612211612">
+<link rel="stylesheet" href="css/app.css?v=202612211617">
+<link rel="stylesheet" href="css/duenos.css?v=202612211617">
 </head>
 <body>
-<script src="js/splash.js?v=202612211612" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612211617" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -31,9 +31,10 @@
       <div class="top__brand"><img src="img/icono-blanco.png" alt=""><div><small>Mi pileta</small><span>José Carrizo</span></div></div>
       <div class="top__acc"><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
     </div>
-    <h1 id="titulo"></h1>
-    <button class="ahora" id="ahora" aria-label="El clima ahora"></button>
-    <div class="hist" id="hist" aria-label="Historias"></div>
+    <div class="top__fila">
+      <div class="top__tit"><h1 id="titulo"></h1><button class="ahora" id="ahora" aria-label="El clima ahora"></button></div>
+      <div class="hist" id="hist" aria-label="Historias"></div>
+    </div>
   </header>
 
   <main class="wrap">
@@ -108,7 +109,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612211612"></script>
+<script src="js/comun.js?v=202612211617"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -806,7 +807,8 @@ function pintarAhora(){
   var b = $('#ahora'); if(!b) return;
   if(!AHORA){ b.innerHTML = ''; b.hidden = true; return; }
   var tp = tipoClima(AHORA.c); b.hidden = false;
-  b.innerHTML = '<span class="ahora__ic">' + ICL[!AHORA.dia && (tp[0] === 'sol' || tp[0] === 'parcial') ? 'luna' : tp[0]] + '</span><b>' + (AHORA.temp != null ? AHORA.temp + '°' : '') + '</b><span>' + tp[1] + ' · ' + esc(lugarPileta().ciudad) + '</span>';
+  b.innerHTML = '<span class="ahora__ic">' + ICL[!AHORA.dia && (tp[0] === 'sol' || tp[0] === 'parcial') ? 'luna' : tp[0]] + '</span><b>' + (AHORA.temp != null ? AHORA.temp + '°' : '') + '</b><span>' + tp[1] + '<span class="ciudad"> · ' + esc(lugarPileta().ciudad) + '</span></span>';
+  b.title = tp[1] + ' en ' + lugarPileta().ciudad;
 }
 /* ---------- Historias ---------- */
 var HIST = [], VISTAS = {}, LIKES = {};

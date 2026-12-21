@@ -615,3 +615,28 @@ body.invierno .top{filter:saturate(.65)}
 .cd--hoy{background:rgba(7,27,69,.88);border-color:rgba(7,27,69,.9);color:#fff}
 .cd--hoy small,.cd--hoy b i{color:var(--brand-light)}.cd--hoy em{color:#fff}
 .climah{border-bottom:1px solid rgba(255,255,255,.6);margin-bottom:8px}
+
+/* ---------- Banner bajo: título a la izquierda e historias al costado ---------- */
+.top{padding-bottom:16px}
+.top__fila{display:flex;align-items:center;gap:12px;margin-top:12px}
+.top__tit{flex:0 0 auto;max-width:48%}
+.top__tit h1{font-size:clamp(22px,6.2vw,30px);margin:0;line-height:1.12}
+.top__tit .past{margin-top:2px}
+.top__tit .ahora{margin-top:8px;max-width:100%}
+.top__tit .ahora span:last-child{max-width:24vw}
+.top__fila .hist{flex:1;min-width:0;margin:0 -20px 0 0;padding:2px 20px 2px 2px;gap:10px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 10px);mask:linear-gradient(90deg,transparent 0,#000 10px)}
+.top__fila .hb{width:58px;font-size:10.5px}
+.top__fila .hb__c{width:56px;height:56px;padding:2.5px;margin-bottom:4px}
+.top__fila .hb__mas{width:20px;height:20px}
+.top__fila .hb__mas svg{width:10px;height:10px}
+.top__fila .hb small{font-size:10.5px}
+.clima__foto{object-position:75% 15%}
+.sol{top:-50px;right:-60px;width:150px;height:150px}
+.luna{top:18px;right:18px;width:44px;height:44px;box-shadow:-11px 6px 0 0 #FFE9A8}
+@media (min-width:600px){.top__tit{max-width:40%}.top__tit .ahora span:last-child{max-width:none}}
+/* sol y luna entre el título y los botones, sin taparlos */
+.sol{top:-62px;right:96px;left:auto;bottom:auto;width:130px;height:130px}
+.cl-amanecer .sol,.cl-tarde .sol{top:-62px;right:96px;bottom:auto}
+.luna{top:12px;right:112px;width:34px;height:34px;box-shadow:-9px 5px 0 0 #FFE9A8}
+.ahora .ciudad{display:none}
+@media (min-width:600px){.ahora .ciudad{display:inline}}
