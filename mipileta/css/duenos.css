@@ -322,3 +322,37 @@ body.invierno .plan{background:#2E3F57}
 .ed__esc{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
 .ed__esc textarea{width:100%;background:none;border:0;outline:0;color:#fff;text-align:center;font-family:var(--ff-title);font-size:28px;resize:none}
 .ed__esc textarea::placeholder{color:rgba(255,255,255,.6)}
+
+/* ---------- Editor: lienzo 9:16, la foto se mueve y se agranda ---------- */
+.ed__lz{position:absolute;left:50%;top:50%;width:min(100%,calc(100vh * 9 / 16));aspect-ratio:9/16;transform:translate(-50%,-50%);overflow:hidden;background:linear-gradient(#071B45,#1F63E8);touch-action:none;border-radius:0}
+.ed__img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center;user-select:none;-webkit-user-select:none;pointer-events:none}
+.ed__ayuda{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top) + 64px);z-index:4;margin:0;text-align:center;font-size:12.5px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);transition:opacity .4s}
+.ed__ayuda.fuera{opacity:0}
+.ci{width:50px}
+.ci__c{width:44px;height:44px;margin-bottom:4px}
+.ci__c svg{width:19px;height:19px}
+.ci__c img{width:28px;height:28px}
+.ci small{font-size:10.5px}
+.ci__aa{font-size:13px}
+.ed__op{gap:12px}
+
+/* ---------- Chat de José ---------- */
+.jchat{display:flex;flex-direction:column;gap:8px;max-height:46vh;min-height:160px;overflow-y:auto;padding:4px 2px 8px}
+.jm{max-width:86%;align-self:flex-start;background:#fff;border-radius:18px 18px 18px 6px;padding:10px 13px;font-size:14.5px;line-height:1.45;box-shadow:0 8px 20px -16px rgba(7,27,69,.5)}
+.jm img{display:block;width:180px;max-width:100%;border-radius:12px;margin-bottom:6px}
+.jm--yo{align-self:flex-end;background:var(--brand-mid);color:#fff;border-radius:18px 18px 6px 18px}
+.jm--esc{display:flex;gap:4px;padding:14px 16px}
+.jm--esc i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:escribe 1s infinite}
+.jm--esc i:nth-child(2){animation-delay:.15s}.jm--esc i:nth-child(3){animation-delay:.3s}
+@keyframes escribe{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.jsus{align-self:stretch;display:grid;gap:8px;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(160deg,var(--brand-dark-1),var(--brand-dark-2))}
+.jsus b{font-family:var(--ff-title);font-size:17px;font-weight:500}
+.jsus span{font-size:13px;color:#D6E4FF}
+.jsus .btn{width:100%}
+.jrap{margin:4px -18px 8px;padding:0 18px 4px}
+.jrap button{height:34px;padding:0 13px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.jrap button[data-jfoto]{background:var(--ink);border-color:var(--ink);color:#fff}
+.jcam{width:50px;height:50px;border-radius:50%;background:var(--sky)!important;color:var(--brand-mid)!important;display:grid;place-items:center;flex-shrink:0}
+.jcam svg{width:22px;height:22px}
+.jq{margin:8px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.chat-in input{min-width:0}
