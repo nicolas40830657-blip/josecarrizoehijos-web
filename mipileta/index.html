@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612211617">
+<link rel="manifest" href="manifest.webmanifest?v=202612211623">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612211617">
-<link rel="stylesheet" href="css/duenos.css?v=202612211617">
+<link rel="stylesheet" href="css/app.css?v=202612211623">
+<link rel="stylesheet" href="css/duenos.css?v=202612211623">
 </head>
 <body>
-<script src="js/splash.js?v=202612211617" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612211623" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -28,13 +28,10 @@
   <header class="top">
     <div class="clima" id="clima" aria-hidden="true"></div>
     <div class="top__bar">
-      <div class="top__brand"><img src="img/icono-blanco.png" alt=""><div><small>Mi pileta</small><span>José Carrizo</span></div></div>
+      <div class="top__brand"><img src="img/icono-blanco.png" alt=""><div><small>Mi pileta</small><span id="brandNom"></span></div></div>
       <div class="top__acc"><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
     </div>
-    <div class="top__fila">
-      <div class="top__tit"><h1 id="titulo"></h1><button class="ahora" id="ahora" aria-label="El clima ahora"></button></div>
-      <div class="hist" id="hist" aria-label="Historias"></div>
-    </div>
+    <div class="hist" id="hist" aria-label="Historias"></div>
   </header>
 
   <main class="wrap">
@@ -109,7 +106,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612211617"></script>
+<script src="js/comun.js?v=202612211623"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -153,7 +150,7 @@ function pintar(){
   var p = PILETA;
   document.body.classList.toggle('invierno', inv());
   var w = palabra();
-  $('#titulo').innerHTML = 'Tu pileta, <span class="past ' + w[1] + '">' + w[0] + '</span>';
+  $('#brandNom').textContent = NOMBRE || (USR && USR.email ? USR.email.split('@')[0] : 'Tu pileta');
   // Botoncito redondo: nube = pasar a invierno, sol = volver a verano
   $('#modoBtn').innerHTML = inv() ? IC.sol : IC.nube;
   $('#modoBtn').setAttribute('aria-label', inv() ? 'Volver al modo verano' : 'Poner la pileta en modo invierno');
@@ -163,7 +160,9 @@ function pintar(){
   // Foto grande
   var pie = '<div class="hero__pie"><div><b>' + esc(p.nombre) + '</b><small>' + [p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', p.forma ? cap(p.forma) : ''].filter(Boolean).join(' · ') + '</small></div>' +
     '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
-  $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta">' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') + pie;
+  $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta">' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') +
+    '<div class="hero__est"><h1 id="titulo">Tu pileta está <em class="' + w[1] + '">' + w[0] + '</em></h1><button class="ahora" id="ahora" aria-label="El clima ahora"></button></div>' + pie;
+  pintarAhora();
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var i = $('#heroImg'); if(i && l[0]) i.src = l[0]; });
   requestAnimationFrame(ajustarHero);
 
@@ -1507,7 +1506,8 @@ function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) r
     if(GLOBO_PENDIENTE){ var g = GLOBO_PENDIENTE; GLOBO_PENDIENTE = null; setTimeout(function(){ globo(g); }, 600); } }); }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
-$('#ahora').onclick = function(){ if(DEMO){ ESC_I = (ESC_I + 1) % ESCENAS_DEMO.length; AHORA = Object.assign({}, AHORA, ESCENAS_DEMO[ESC_I]); return pintarClima(); } tab('avisos'); };
+document.addEventListener('click', function(e){ if(e.target.closest('#ahora')) climaClick(); });
+function climaClick(){ if(DEMO){ ESC_I = (ESC_I + 1) % ESCENAS_DEMO.length; AHORA = Object.assign({}, AHORA, ESCENAS_DEMO[ESC_I]); return pintarClima(); } tab('avisos'); };
 $('#registrar').onclick = formRegistro;
 $('#nuevoRec').onclick = function(){ formRecordatorio(); };
 $('#avNuevo').onclick = function(){ formRecordatorio(); };

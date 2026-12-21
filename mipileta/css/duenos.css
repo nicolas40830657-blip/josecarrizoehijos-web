@@ -640,3 +640,23 @@ body.invierno .top{filter:saturate(.65)}
 .luna{top:12px;right:112px;width:34px;height:34px;box-shadow:-9px 5px 0 0 #FFE9A8}
 .ahora .ciudad{display:none}
 @media (min-width:600px){.ahora .ciudad{display:inline}}
+
+/* ---------- Banner: logo + "Mi pileta" + tu nombre, y las historias de punta a punta ---------- */
+.top__brand img{height:38px}
+.top__brand span{font-size:16px}
+.top>.hist{margin:14px -20px 0;padding:2px 20px 2px;gap:10px}
+.top>.hist .hb{width:60px;font-size:10.5px}
+.top>.hist .hb__c{width:58px;height:58px;padding:2.5px;margin-bottom:4px}
+.top>.hist .hb__mas{width:20px;height:20px}
+.top>.hist .hb__mas svg{width:10px;height:10px}
+.top>.hist .hb small{font-size:10.5px}
+
+/* ---------- Sobre la foto: el estado de la pileta como marca, sin fondo, y el clima abajo ---------- */
+.hero__est{position:absolute;left:16px;right:16px;top:14px;z-index:2;pointer-events:none}
+.hero__est h1{margin:0;color:#fff;font-family:var(--ff-title);font-weight:400;font-size:clamp(24px,6.8vw,32px);letter-spacing:-.03em;line-height:1.08;text-shadow:0 2px 14px rgba(4,20,55,.55),0 1px 2px rgba(4,20,55,.4)}
+.hero__est h1 em{font-style:italic;font-weight:500;color:#fff}
+.hero__est h1 em.past--warn{color:#FFD49A}
+.hero__est .ahora{pointer-events:auto;margin-top:8px;background:rgba(4,20,55,.28);border-color:rgba(255,255,255,.35)}
+.hero__est .ahora span:last-child{max-width:60vw}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:45%;z-index:1;pointer-events:none;background:linear-gradient(rgba(4,20,55,.35),transparent)}
+.hero__vacia{padding-top:70px}
