@@ -1,0 +1,6 @@
+# Mi pileta: que el celular pregunte siempre si hay una versión nueva de la app
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
