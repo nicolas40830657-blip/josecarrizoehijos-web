@@ -1,0 +1,20 @@
+{
+  "name": "Mi pileta · José Carrizo",
+  "short_name": "Mi pileta",
+  "description": "Gestioná tu pileta con José Carrizo, tu piletero digital.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#041437",
+  "theme_color": "#041437",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Hablarle a José", "short_name": "José", "url": "./?jose=1", "icons": [{ "src": "img/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Registrar lo que hice", "short_name": "Registrar", "url": "./?registrar=1", "icons": [{ "src": "img/icono-192.png", "sizes": "192x192" }] }
+  ]
+}

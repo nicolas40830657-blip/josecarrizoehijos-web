@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Mi pileta para dueños — lo propio de esta app (se suma a app.css)
+   ========================================================================== */
+
+/* ---------- Encabezado ---------- */
+.top h1{font-weight:400;font-size:clamp(28px,7.6vw,40px);margin:18px 0 6px}
+.past{display:inline-block;background:var(--brand-light);color:var(--ink);padding:0 .2em .06em;border-radius:.16em;font-style:italic;font-weight:400;transform:rotate(-2deg);line-height:1.1}
+.past--warn{background:#FFD8A8}
+.top__hola{font-size:14px;color:#D6E4FF;margin:0}
+.modo{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:600;margin-top:14px}
+.modo svg{width:18px;height:18px}
+.modo b{font-weight:700}
+body.invierno .top{background:radial-gradient(90% 120% at 100% 0%,rgba(200,225,255,.5),transparent 60%),linear-gradient(160deg,#0B1F3F 0%,#3B5C8C 100%)}
+
+/* ---------- Foto grande de la pileta ---------- */
+.hero{position:relative;margin-top:-18px;z-index:2;border-radius:28px;overflow:hidden;aspect-ratio:16/11;background:linear-gradient(160deg,#8CC8FF,#1F63E8);box-shadow:0 26px 50px -30px rgba(7,27,69,.7)}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero__vacia{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px}
+.hero__vacia svg{width:44px;height:44px;margin:0 auto 8px;opacity:.9}
+.hero__vacia b{display:block;font-family:var(--ff-title);font-size:20px;font-weight:500}
+.hero__vacia small{opacity:.85}
+.hero__pie{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:40px 16px 14px;background:linear-gradient(to top,rgba(4,20,55,.75),transparent);color:#fff}
+.hero__pie b{display:block;font-family:var(--ff-title);font-size:22px;font-weight:500;letter-spacing:-.02em}
+.hero__pie small{font-size:12.5px;color:#D6E4FF}
+.hero__cam{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero__cam svg{width:20px;height:20px}
+
+/* ---------- Estado del agua ---------- */
+.agua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.med{background:var(--white);border-radius:22px;padding:14px 16px;box-shadow:0 18px 40px -30px rgba(7,27,69,.5)}
+.med small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.med b{display:block;font-family:var(--ff-title);font-size:30px;font-weight:400;letter-spacing:-.03em;margin:2px 0 6px}
+.med b i{font-style:normal;font-size:14px;color:var(--muted);margin-left:3px}
+.barra{position:relative;height:8px;border-radius:9px;background:linear-gradient(90deg,#F59E0B 0%,#F59E0B 22%,#12B886 32%,#12B886 62%,#F59E0B 72%,#EF4444 100%);margin:4px 0 8px}
+.barra i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--ink);transform:translate(-50%,-50%);transition:left .6s var(--ease)}
+.agua__pie{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:0 4px}
+
+/* ---------- Última limpieza ---------- */
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ad figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1;background:var(--sky)}
+.ad img{width:100%;height:100%;object-fit:cover}
+.ad figcaption{position:absolute;left:8px;top:8px;height:22px;padding:0 9px;border-radius:999px;background:rgba(7,27,69,.8);color:#fff;font-size:11px;font-weight:700;line-height:22px;letter-spacing:.04em}
+.ult h3{font-size:20px;font-weight:500;margin:0}
+.ult__p{margin:0;color:var(--muted);font-size:14px}
+
+/* ---------- Tarea y familia ---------- */
+.tarea{display:flex;align-items:center;gap:14px}
+.tarea__ic{flex-shrink:0;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--sky);color:var(--brand-mid)}
+.tarea__ic svg{width:24px;height:24px}
+.tarea b{display:block;font-size:15.5px}
+.tarea small{color:var(--muted);font-size:13px}
+.fam{display:flex;align-items:center;gap:12px}
+.fam__av{display:flex}
+.fam__av span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:700;font-size:14px;border:2px solid #fff;margin-left:-8px}
+.fam__av span:first-child{margin-left:0}
+.fam__av .mas{background:var(--sky);color:var(--brand-mid)}
+
+/* ---------- Barra inferior con José en el medio ---------- */
+.nav{overflow:visible}
+.nav .jbtn{flex:0 0 70px;height:52px;background:none!important;overflow:visible}
+.gota{position:absolute;left:50%;bottom:6px;width:68px;height:82px;transform:translateX(-50%);animation:flota 4s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(4,20,55,.55))}
+.gota svg{position:absolute;inset:0;width:100%;height:100%}
+.gota img{position:absolute;left:50%;top:44%;width:46px;height:46px;transform:translateX(-50%);animation:asiente 6s ease-in-out infinite}
+.gota .brillo{position:absolute;inset:0;overflow:hidden;clip-path:path('M34 2C34 2 4 38 4 54a30 28 0 0 0 60 0C64 38 34 2 34 2Z')}
+.gota .brillo:after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:rotate(20deg);animation:barre 5s ease-in-out infinite}
+.jbtn .bur{position:absolute;bottom:70px;width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(140,200,255,.9);opacity:0;animation:sube 3.6s ease-in infinite}
+.jbtn .bur:nth-of-type(1){left:18px;animation-delay:.2s}
+.jbtn .bur:nth-of-type(2){left:44px;width:5px;height:5px;animation-delay:1.4s}
+.jbtn .bur:nth-of-type(3){left:30px;width:9px;height:9px;animation-delay:2.5s}
+.jbtn.habla .gota{animation:flota 4s ease-in-out infinite,pulso 1.2s ease-in-out 2}
+@keyframes flota{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+@keyframes asiente{0%,86%,100%{transform:translateX(-50%) rotate(0)}90%{transform:translateX(-50%) rotate(-7deg)}95%{transform:translateX(-50%) rotate(5deg)}}
+@keyframes barre{0%,60%{left:-60%}85%,100%{left:130%}}
+@keyframes sube{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.1)}}
+@keyframes pulso{0%,100%{scale:1}50%{scale:1.08}}
+
+/* ---------- Burbujita de José ---------- */
+.globo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:60;width:min(330px,calc(100% - 40px));transform:translate(-50%,12px) scale(.96);opacity:0;pointer-events:none;
+  background:#fff;color:var(--ink);border-radius:20px;padding:12px 38px 12px 14px;font-size:14px;line-height:1.4;box-shadow:0 22px 44px -18px rgba(4,20,55,.55);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.globo:after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.globo.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.globo b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-mid);margin-bottom:2px}
+.globo button.x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.globo button.x svg{width:14px;height:14px}
+.globo .ir{display:inline-block;margin-top:6px;font-weight:700;color:var(--brand-mid)}
+
+/* ---------- Hoja de José ---------- */
+.jose-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.jose-h .av{width:54px;height:54px;border-radius:18px;background:linear-gradient(160deg,#245CD2,#071B45);display:grid;place-items:center;flex-shrink:0}
+.jose-h .av img{width:40px;height:40px}
+.jose-h b{display:block;font-family:var(--ff-title);font-size:22px;font-weight:500}
+.jose-h small{color:var(--muted)}
+
+/* ---------- Plan ---------- */
+.plan{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:22px;padding:14px 16px}
+.plan b{display:block;font-family:var(--ff-title);font-size:17px;font-weight:500}
+.plan small{color:#B9CCEE;font-size:12.5px}
+.plan .btn{width:auto;height:40px;padding:0 16px;font-size:13.5px;background:var(--brand-light);color:var(--ink)}
+
+.opc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
+.opc label{display:flex;align-items:center;justify-content:center;height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.opc input{display:none}
+.opc input:checked+span{color:var(--brand-mid)}
+.opc label:has(input:checked){border-color:var(--brand-mid);background:var(--sky)}
+.m3{font-family:var(--ff-title);font-size:15px;margin:-4px 4px 12px;color:var(--muted)}
+.m3 b{color:var(--ink);font-weight:600}
+
+.prox{padding:40px 24px;text-align:center}
+.prox .gota-g{width:80px;height:96px;margin:0 auto 12px;position:relative}
+.nav .gota svg{width:100%;height:100%}
+.hero__vacia{padding-bottom:84px}
+.toast{top:calc(env(safe-area-inset-top) + 14px);bottom:auto;transform:translate(-50%,-20px)}
