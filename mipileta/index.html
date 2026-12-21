@@ -235,13 +235,16 @@ function tipDelMomento(){ return elegirMensaje().t; }
 var GLOBOS_POR_DIA = 3;
 function globoPermitido(m){
   if(m.p >= 100) return true;
-  if($('#jpanel').classList.contains('on') || $('#hv').classList.contains('on') || $('#perfil').classList.contains('on')) return false;
   var k = 'dp_globos_' + hoy(), n = 0; try { n = +localStorage.getItem(k) || 0; if(n >= GLOBOS_POR_DIA) return false; localStorage.setItem(k, n + 1); } catch(e){}
   return true;
 }
+var GLOBO_PENDIENTE = null;
+function hayAlgoAbierto(){ return $('#jpanel').classList.contains('on') || $('#hv').classList.contains('on') || $('#perfil').classList.contains('on') || $('#pl').classList.contains('on') || $('#sheet').classList.contains('on'); }
 function globo(m){
   if(globoOff && !(m && m.p >= 100)) return;
   if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m, p: 50 };
+  // Con el chat (o cualquier otra cosa) abierta, José no interrumpe: lo urgente espera a que cierres
+  if(hayAlgoAbierto()){ if(m.p >= 100) GLOBO_PENDIENTE = m; return; }
   if(!globoPermitido(m)) return;
   GLOBO = m; if(m.k) DICHOS[m.k] = Date.now();
   $('#globoT').textContent = m.t;
@@ -292,7 +295,7 @@ var RAPIDAS = ['¿Qué le pasa a mi agua?', '¿Cuánto cloro le pongo?', 'Se me 
 function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
 function abrirJose(opc){
   opc = opc || {};
-  $('#globo').classList.remove('on');
+  clearTimeout(globoT); cerrarGlobo();
   if(!CHAT.length) CHAT.push({ rol: 'jose', texto: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! 👋 Soy José. Preguntame lo que quieras de tu pileta, o mandame una foto tal como está y te digo qué le pasa y qué hacer 📸💧' });
   var pn = $('#jpanel'), yaAbierto = pn.classList.contains('on');
   pn.innerHTML = ('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José Carrizo</b><small>Piletero de confianza · más de 30 años</small></div></div>' +
@@ -1284,7 +1287,8 @@ $('#jose').onclick = function(){ $('#jpanel').classList.contains('on') ? cerrarJ
 $('#jvelo').onclick = function(){ cerrarJose(); };
 var JCERRANDO = false;
 function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) return; JCERRANDO = true;
-  animarDesde($('#jose .jcir'), $('#jpanel'), $('#jvelo'), false, function(){ JCERRANDO = false; $('#jpanel').classList.remove('on'); $('#jvelo').classList.remove('on'); document.body.classList.remove('jose-on'); }); }
+  animarDesde($('#jose .jcir'), $('#jpanel'), $('#jvelo'), false, function(){ JCERRANDO = false; $('#jpanel').classList.remove('on'); $('#jvelo').classList.remove('on'); document.body.classList.remove('jose-on');
+    if(GLOBO_PENDIENTE){ var g = GLOBO_PENDIENTE; GLOBO_PENDIENTE = null; setTimeout(function(){ globo(g); }, 600); } }); }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
 $('#registrar').onclick = formRegistro;
