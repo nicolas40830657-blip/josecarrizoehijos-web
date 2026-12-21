@@ -578,8 +578,12 @@ body{position:fixed;inset:0;width:100%}
 .top.cielo-tormenta{background:linear-gradient(160deg,#0D1424 0%,#2D3B57 100%)}
 .top.cielo-lluvia.cl-noche,.top.cielo-nube.cl-noche{background:linear-gradient(160deg,#050B18 0%,#1C2A45 100%)}
 body.invierno .top{filter:saturate(.65)}
-.clima__foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s;mix-blend-mode:luminosity}
-.clima__foto.ok{opacity:.5}
+.clima__foto{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);max-width:none;object-fit:cover;opacity:0;transition:opacity .8s;filter:blur(3px) saturate(1.05)}
+.clima__foto.ok{opacity:1}
+/* con foto de fondo: un velo para que el texto se lea siempre */
+.clima__velo{position:absolute;inset:0;opacity:0;transition:opacity .8s;background:linear-gradient(180deg,rgba(4,20,55,.5) 0%,rgba(4,20,55,.18) 45%,rgba(4,20,55,.6) 100%)}
+.clima__foto.ok+.clima__velo{opacity:1}
+.top:has(.clima__foto.ok)::after{opacity:.4}
 .cl-noche .sol{display:none}
 .cl-amanecer .sol,.cl-tarde .sol{top:auto;bottom:-70px;right:-30px;background:radial-gradient(circle,#FFD7A0 0 30%,rgba(255,170,90,.45) 31%,rgba(255,170,90,0) 64%)}
 .luna{position:absolute;top:34px;right:26px;width:58px;height:58px;border-radius:50%;box-shadow:-14px 8px 0 0 #FFE9A8;transform:rotate(-20deg);filter:drop-shadow(0 0 14px rgba(255,233,168,.5));animation:solLate 7s ease-in-out infinite}
