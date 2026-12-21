@@ -523,3 +523,23 @@ body{position:fixed;inset:0;width:100%}
 /* ---------- Tu cuenta: la foto actual de la pileta detrás del nombre ---------- */
 .pf__cab.con-foto{background:linear-gradient(180deg,rgba(4,20,55,.35),rgba(4,20,55,.82)),var(--foto) center/cover no-repeat}
 .pf__toggle{position:fixed;z-index:3;color:#fff;background:var(--brand-mid);border:1px solid rgba(255,255,255,.3);box-shadow:0 0 0 3px var(--brand-light)}
+
+/* ---------- Foto de la pileta: llega justo a la barra ---------- */
+.hero{aspect-ratio:auto;max-height:none;height:min(125vw,520px)}
+.hero__bts{display:flex;gap:8px}
+/* ---------- Compartir en historias ---------- */
+.fcomp{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(7,27,69,.65);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fcomp svg,.hero__cam svg{width:18px;height:18px}
+/* ---------- Historial bloqueado ---------- */
+.ult--bloq{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:linear-gradient(160deg,#fff,var(--sky))}
+.ult--bloq .btn{width:auto}
+.ben__i--claro{background:var(--white);border-color:var(--line);color:var(--ink)}
+.ben__i--claro svg{color:var(--brand-mid)}
+/* ---------- Me gusta ---------- */
+.hv__pie{align-items:center}
+.hv__mg{display:flex;align-items:center;gap:6px;margin-left:auto;padding:0 14px!important}
+.hv__mg svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}
+.hv__mg.on svg{fill:#FF4D6D;stroke:#FF4D6D}
+.hv__mg.late svg{animation:late .45s ease-out}
+.hv__mg:disabled{opacity:1}
+.hv__pie button:first-child:last-child{margin-left:auto}

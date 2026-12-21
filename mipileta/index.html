@@ -158,9 +158,10 @@ function pintar(){
 
   // Foto grande
   var pie = '<div class="hero__pie"><div><b>' + esc(p.nombre) + '</b><small>' + [p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', p.forma ? cap(p.forma) : ''].filter(Boolean).join(' · ') + '</small></div>' +
-    '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></div>';
+    '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
   $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta">' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') + pie;
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var i = $('#heroImg'); if(i && l[0]) i.src = l[0]; });
+  requestAnimationFrame(ajustarHero);
 
   // Agua
   var m = ultMedicion();
@@ -183,6 +184,16 @@ function pintar(){
   pintarClima();
   pintarHistorias();
 
+}
+
+/* ---------- Invitación a suscribirse (todo lo que es seguimiento es de pago) ---------- */
+function esPago(){ return PLAN.plan !== 'gratis'; }
+function hojaSuscripcion(titulo, texto){
+  if($('#jpanel').classList.contains('on')) cerrarJose();
+  sheet('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>' + titulo + '</b><small>Con la suscripción · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div></div>' +
+    '<p class="sub">' + texto + '</p><div class="desl ben" style="margin:0 -18px 14px;padding:0 18px">' +
+    ['José te guía paso a paso', 'Recordatorios y avisos automáticos', 'Historial completo del año', 'Diagnóstico por foto sin límite', 'Los 12 pasos y la videoteca', 'Historias sin límite'].map(function(t){ return '<span class="ben__i ben__i--claro">' + OK + t + '</span>'; }).join('') +
+    '</div><div class="btns"><button class="btn btn--brand" id="suscribir">Suscribirme</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
 }
 
 /* ---------- José Carrizo: burbujitas ---------- */
@@ -251,6 +262,8 @@ function globo(m){
   if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m, p: 50 };
   // Con el chat (o cualquier otra cosa) abierta, José no interrumpe: lo urgente espera a que cierres
   if(hayAlgoAbierto()){ if(m.p >= 100) GLOBO_PENDIENTE = m; return; }
+  // En el plan gratis José solo saluda y avisa lo que vos mismo programaste; el seguimiento es con la suscripción
+  if(!esPago() && !m.libre && m.p < 100) return;
   if(!globoPermitido(m)) return;
   GLOBO = m; if(m.k) DICHOS[m.k] = Date.now();
   $('#globoT').textContent = m.t;
@@ -266,15 +279,20 @@ function arrancarGlobos(){
   traerClima();
   var primera = true; try { primera = !localStorage.getItem('dp_bienvenida'); localStorage.setItem('dp_bienvenida', '1'); } catch(e){}
   setTimeout(function(){
-    if(primera) return globo({ k: 'hola', p: 95, dur: 5500, t: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! Soy José 👋 Tocame cuando quieras: te ayudo con tu pileta.',
+    if(primera) return globo({ k: 'hola', p: 95, dur: 5500, libre: true, t: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! Soy José 👋 Tocame cuando quieras: te ayudo con tu pileta.',
       acc: [{ l: 'Mandar una foto', f: function(){ abrirJose({ foto: true }); } }, { l: 'Preguntar algo', f: function(){ abrirJose(); } }] });
-    var m = elegirMensaje(); if(m.p >= 60) globo(m);
+    if(esPago()){ var m = elegirMensaje(); if(m.p >= 60) globo(m); return; }
+    // Gratis: una vez por día, una muestra de lo que haría José si te siguiera la pileta
+    var k = 'dp_muestra_' + hoy(); var ya = false; try { ya = !!localStorage.getItem(k); localStorage.setItem(k, '1'); } catch(e){}
+    var mm = mensajes().filter(function(x){ return x.p >= 60 && x.p < 100; })[0];
+    if(!ya && mm) globo({ k: 'muestra', p: 60, libre: true, dur: 6500, t: mm.t.split('. ')[0] + '. Con la suscripción te aviso esto solo y te digo qué hacer 💙', acc: [{ l: 'Suscribirme', f: function(){ hojaSuscripcion('José te sigue la pileta', 'Te aviso cuándo limpiar, medir y qué poner, y te propongo recordatorios para que no se te pase nada.'); } }] });
   }, primera ? 1800 : 3000);
 }
 
 // Lo que José hace por vos desde la burbujita
 function sabado(){ var d = new Date().getDay(); return (6 - d + 7) % 7 || 7; }
 function recordarA(titulo, hora, enDias){
+  if(!esPago()) return hojaSuscripcion('José te lo recuerda', 'Con la suscripción José te arma los recordatorios solo y te avisa en el momento justo.');
   var d = new Date(); d.setDate(d.getDate() + (enDias || 0)); d.setHours(hora, 0, 0, 0);
   if(d <= new Date()) d.setDate(d.getDate() + 1);
   var row = { pileta: PILETA.id, titulo: titulo, cuando: d.toISOString(), origen: 'auto' };
@@ -289,6 +307,7 @@ function posponer(id, min){
   (DEMO ? Promise.resolve({}) : sb.from('dp_avisos').update({ cuando: c }).eq('id', id)).then(function(r){ if(r.error) throw r.error; a.cuando = c; delete AVISADOS[id]; pintarTareas(); toast('Te aviso en ' + min + ' min'); });
 }
 function registroRapido(acciones){
+  if(!esPago()) return hojaSuscripcion('José lo anota por vos', 'Con la suscripción le decís "ya la limpié" y José lo registra solo.');
   var d = { pileta: PILETA.id, fecha: hoy(), acciones: acciones, productos: [], fotos_antes: [], fotos_despues: [], nota: 'Anotado por José' };
   (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), creado: new Date().toISOString() }, d) }) : sb.from('dp_registros').insert(d).select().single()).then(function(r){
     if(r.error) throw r.error; REGS.unshift(r.data); VISIBLES = 3; pintar(); toast('Listo, lo anoté yo');
@@ -297,7 +316,7 @@ function registroRapido(acciones){
 
 // Chat con José: texto y fotos. La función "jose" usa Claude y controla los límites del plan
 var CHAT = [], QUEDAN = null, JOSE_OCUPADO = false;
-var RAPIDAS = ['¿Qué le pasa a mi agua?', '¿Cuánto cloro le pongo?', 'Se me puso verde', '¿Cada cuánto la limpio?', '¿Cómo la paso a invierno?'];
+var RAPIDAS = ['Guiame paso a paso', '¿Qué le pasa a mi agua?', '¿Cuánto cloro le pongo?', 'Se me puso verde', '¿Cada cuánto la limpio?', '¿Cómo la paso a invierno?'];
 function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
 function abrirJose(opc){
   opc = opc || {};
@@ -362,6 +381,7 @@ function respuestaDemo(t, foto){
   var m3 = PILETA.m3 || 45;
   if(foto) return { quedan: QUEDAN, texto: '¡Bien ahí que me la mostraste! 👀 Veo el agua **verde y turbia**, pero todavía se distingue el fondo: **se recupera sin vaciarla** 💪\n\nAntes que nada: no es tirarle cloro y listo 😅 Va en orden:\n**Primer paso:** sacá las hojas y prendé la bomba en filtrar.\n**Segundo paso:** medí el pH. Si está arriba de 7,6, bajalo primero, si no el cloro no trabaja 🧪\n\nEl paso a paso completo con las dosis para tus ' + m3 + ' m³ te lo doy en la suscripción, y te acompaño hasta dejarla cristalina 💙' };
   if(/cloro/i.test(t)) return { quedan: QUEDAN, texto: 'Para mantenimiento, con tus ' + m3 + ' m³ andá con unos **' + Math.round(m3 * 2) + ' a ' + Math.round(m3 * 3) + ' g de cloro granulado** cada 2 o 3 días, al atardecer ☀️➡️🌙\n\nPrimero chequeá que el pH esté entre 7,2 y 7,6 ✅ y nunca mezcles el cloro con el regulador de pH: cada uno en su balde 🙏\n\nOjo: es orientativo, siempre manda la etiqueta de tu producto 😉' };
+  if(/paso a paso|gui[aá]me|cuánto le pongo/i.test(t) && PLAN.plan === 'gratis') return { quedan: QUEDAN, texto: '¡Me encanta que quieras arrancar! 💪 El paso a paso con las cantidades para tus ' + (PILETA.m3 || 45) + ' m³, el orden y los tiempos te lo doy con la suscripción: te acompaño día por día, te armo los recordatorios y te digo qué medir 🧪✅\n\nSumate y lo hacemos juntos hasta dejarla cristalina 💙' };
   if(/verde/i.test(t)) return { quedan: QUEDAN, texto: '¡Tranqui, tiene arreglo! 🌿➡️💧 Lo verde son algas: aparecen cuando se acaba el cloro, el pH está alto o el filtro no anda bien.\n\n**Primer paso:** revisá que la bomba y el filtro funcionen. Sin eso no hay shock que valga 😅\n\nMandame una foto 📸 y te digo si se recupera y cómo seguir.' };
   return { quedan: QUEDAN, texto: '¡Buenísima pregunta! 😄 Con el calor, lo ideal es **sacar hojas todos los días**, **medir pH y cloro 2 veces por semana** y **aspirar una vez por semana** 🏊‍♂️\n\nSi querés, te armo recordatorios para que no se te pase nada ⏰' };
 }
@@ -459,7 +479,7 @@ function formRegistro(){
     }).then(function(r){
       if(r.error) throw r.error;
       REGS.unshift(r.data); VISIBLES = 3; cerrarSheet(); pintar(); toast('Anotado');
-      setTimeout(function(){ var m = elegirMensaje(); globo(m.p >= 60 ? m : { t: '¡Anotado! 👌 Te sigo la pileta.', p: 50, dur: 2800 }); }, 700);
+      setTimeout(function(){ var m = elegirMensaje(); globo(esPago() && m.p >= 60 ? m : { t: '¡Anotado! 👌', p: 50, dur: 2600, libre: true }); }, 700);
     }).catch(function(e){ $('button.btn--brand', f).disabled = false; $('#rErr').textContent = 'No se pudo guardar: ' + (e.message || e); });
   };
 }
@@ -486,6 +506,16 @@ function cambiarPortada(){
     }).catch(function(e){ toast('No se pudo subir: ' + (e.message || e)); });
   });
 }
+
+// La foto de la pileta termina justo antes de la barra de abajo (en cualquier celular)
+function ajustarHero(){
+  var h = $('#hero'), n = $('.nav'); if(!h || !n || !h.offsetParent) return;
+  var top = h.getBoundingClientRect().top + $('#scr').scrollTop, alto = n.getBoundingClientRect().top - 16 - top;
+  h.style.height = Math.max(240, Math.min(h.offsetWidth * 1.25, alto)) + 'px';
+}
+window.addEventListener('resize', ajustarHero);
+window.addEventListener('load', function(){ setTimeout(ajustarHero, 300); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ ajustarHero(); });
 
 /* ---------- Cuenta: se agranda desde el ícono de arriba ---------- */
 var EQUIPO = { bomba: 'Bomba', filtro: 'Filtro', skimmer: 'Skimmer', barrefondo: 'Barrefondo', limpiafondos: 'Limpiafondos o robot', sacahojas: 'Saca hojas',
@@ -619,11 +649,16 @@ function slideLimpieza(u){
     (u.nota ? '<p class="ult__p">' + esc(u.nota) + '</p>' : '') +
     (fa || fd ? '<div class="ad" data-fa="' + esc(fa || '') + '" data-fd="' + esc(fd || '') + '"></div>' : '') + '</div>';
 }
+var COMPARTIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+function slideBloqueado(){
+  return '<div class="card ult ult--bloq"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><h3>Todo tu año, guardado</h3><p class="ult__p">En el plan gratis ves el último mes. Con la suscripción tenés el historial completo: limpiezas, mediciones, productos y fotos.</p><button class="btn btn--sm btn--brand" id="suscribir" style="margin-top:12px">Suscribirme</button></div>';
+}
 function cargarFotosSlides(){
   $$('#ult .ad:not([data-ok])').forEach(function(el){
     el.dataset.ok = 1; var fa = el.dataset.fa, fd = el.dataset.fd;
     urlsFotos([fa, fd].filter(Boolean)).then(function(l){ var k = 0;
-      el.innerHTML = (fa ? '<figure><img src="' + l[k++] + '" alt="Antes"><figcaption>ANTES</figcaption></figure>' : '') + (fd ? '<figure><img src="' + l[k] + '" alt="Después"><figcaption>DESPUÉS</figcaption></figure>' : '');
+      el.innerHTML = (fa ? '<figure><img src="' + l[k++] + '" alt="Antes"><figcaption>ANTES</figcaption><button class="fcomp" data-comp="' + esc(fa) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button></figure>' : '') +
+        (fd ? '<figure><img src="' + l[k] + '" alt="Después"><figcaption>DESPUÉS</figcaption><button class="fcomp" data-comp="' + esc(fd) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button></figure>' : '');
     });
   });
 }
@@ -633,7 +668,7 @@ function pintarLimpiezas(){
     c.innerHTML = '<div class="card"><div class="empty"><b>Todavía no registraste nada</b>Cuando limpies o midas el agua, anotalo y José te va siguiendo.</div></div>';
     pie.innerHTML = ''; return;
   }
-  c.innerHTML = REGS.slice(0, VISIBLES).map(slideLimpieza).join('');
+  c.innerHTML = REGS.slice(0, VISIBLES).map(slideLimpieza).join('') + (!esPago() && VISIBLES >= REGS.length ? slideBloqueado() : '');
   cargarFotosSlides();
   var n = REGS.length;
   pie.innerHTML = n > 1 ? '<span id="ultN">1 de ' + n + '</span><span>Deslizá <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg> para ver las anteriores</span>' : '';
@@ -642,10 +677,10 @@ function pintarLimpiezas(){
   obsCarr = new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
-      var i = $$('#ult > .card').indexOf(e.target), el = $('#ultN'); if(el) el.textContent = (i + 1) + ' de ' + REGS.length;
+      var i = $$('#ult > .card').indexOf(e.target), el = $('#ultN'); if(el) el.textContent = i >= REGS.length ? 'Más con la suscripción' : (i + 1) + ' de ' + REGS.length;
       if(i === $$('#ult > .card').length - 1 && VISIBLES < REGS.length){   // se cargan de a 3, recién cuando llegás
         var desde = VISIBLES; VISIBLES += 3;
-        c.insertAdjacentHTML('beforeend', REGS.slice(desde, VISIBLES).map(slideLimpieza).join(''));
+        c.insertAdjacentHTML('beforeend', REGS.slice(desde, VISIBLES).map(slideLimpieza).join('') + (!esPago() && VISIBLES >= REGS.length ? slideBloqueado() : ''));
         $$('#ult > .card').slice(desde).forEach(function(x){ obsCarr.observe(x); });
         cargarFotosSlides();
       }
@@ -706,6 +741,7 @@ function formRecordatorio(ini){
     var p = PRESETS[+b.dataset.i]; sel.t = p.t; $('#recT').value = ''; if(p.m.indexOf(sel.m) < 0) sel.m = p.m[0]; pintarM(p.m); };
   $('#preM').onclick = function(e){ var b = e.target.closest('[data-m]'); if(!b) return; sel.m = +b.dataset.m; $$('#preM button').forEach(function(x){ x.classList.toggle('on', x === b); }); };
   $('#recOk').onclick = function(){
+    if(!esPago() && AVISOS.filter(function(a){ return !a.hecho; }).length >= 2) return hojaSuscripcion('Más recordatorios', 'En el plan gratis tenés 2 recordatorios a la vez. Con la suscripción, todos los que quieras, y José te propone los suyos.');
     var titulo = $('#recT').value.trim() || sel.t;
     var d = { pileta: PILETA.id, titulo: titulo, cuando: new Date(Date.now() + sel.m * 6e4).toISOString() };
     try { if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch(e){}
@@ -740,7 +776,14 @@ function pintarClima(){
 }
 
 /* ---------- Historias ---------- */
-var HIST = [], VISTAS = {};
+var HIST = [], VISTAS = {}, LIKES = {};
+var CORAZON = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+function cargarLikes(lista){
+  var ids = lista.map(function(h){ return h.id; }).filter(function(id){ return !LIKES[id]; });
+  if(!ids.length) return Promise.resolve();
+  if(DEMO){ ids.forEach(function(id, i){ LIKES[id] = { total: (id.charCodeAt(id.length - 1) % 9) + 3, mio: false }; }); return Promise.resolve(); }
+  return sb.rpc('dp_likes_de', { p_historias: ids }).then(function(r){ (r.data || []).forEach(function(x){ LIKES[x.historia] = { total: x.total, mio: x.mio }; }); });
+}
 try { VISTAS = JSON.parse(localStorage.getItem('dp_vistas') || '{}'); } catch(e){}
 function guardarVistas(){ try { localStorage.setItem('dp_vistas', JSON.stringify(VISTAS)); } catch(e){} }
 var MAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M12 5v14M5 12h14"/></svg>';
@@ -783,7 +826,8 @@ function horasDesde(f){ var h = Math.round((Date.now() - new Date(f)) / 36e5); r
 var HV = { lista: [], i: 0, t: null, t0: 0, dur: 5000, raf: 0, mia: false };
 function abrirHistorias(lista, mia){
   HV.lista = lista; HV.i = 0; HV.mia = !!mia; $('#globo').classList.remove('on');
-  $('#hv').classList.add('on'); document.body.style.overflow = 'hidden'; verHistoria();
+  $('#hv').classList.add('on'); document.body.style.overflow = 'hidden';
+  cargarLikes(lista).then(verHistoria, verHistoria);
 }
 function cerrarHistorias(){ cancelAnimationFrame(HV.raf); pararCamara(); $('#hv').classList.remove('on'); $('#hv').innerHTML = ''; document.body.style.overflow = ''; pintarHistorias(); }
 function verHistoria(){
@@ -801,7 +845,8 @@ function verHistoria(){
     '<div class="hv__top"><span class="hv__av' + (jose ? ' jose' : '') + '"><img src="' + (jose ? JOSE_IMG : '') + '" id="hvAv" alt=""></span><b>' + esc(jose ? 'José Carrizo' : (h.autor || 'Dueño')) + '</b><small>' + horasDesde(h.creada) + '</small>' +
     '<button class="hv__x" data-hx="1" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<span class="hv__zona a" data-hz="-1"></span><span class="hv__zona s" data-hz="1"></span>' +
-    '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') + '</div>';
+    '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') +
+      '<button class="hv__mg' + (LIKES[h.id] && LIKES[h.id].mio ? ' on' : '') + '" data-hlike="' + esc(h.id) + '"' + (HV.mia ? ' disabled' : '') + ' aria-label="Me gusta">' + CORAZON + '<b>' + ((LIKES[h.id] && LIKES[h.id].total) || 0) + '</b></button></div>';
   if(h.foto) urlsHist([h.foto]).then(function(l){ var im = $('#hvImg'), av = $('#hvAv'); if(im && l[0]){ im.src = l[0]; if(av && !jose) av.src = l[0]; } });
   cancelAnimationFrame(HV.raf); HV.t0 = performance.now();
   var barra = $$('#hv .hv__bars b')[HV.i];
@@ -816,6 +861,13 @@ $('#hv').addEventListener('click', function(e){
   if(e.target.closest('[data-hx]')) return cerrarHistorias();
   if((b = e.target.closest('[data-hz]'))){ HV.i = Math.max(0, HV.i + (+b.dataset.hz)); return verHistoria(); }
   if(e.target.closest('[data-hsus]')){ cerrarHistorias(); return toast('Muy pronto: suscripción con Mercado Pago'); }
+  if((b = e.target.closest('[data-hlike]'))){
+    var hid2 = b.dataset.hlike, L = LIKES[hid2] || { total: 0, mio: false };
+    L.mio = !L.mio; L.total = Math.max(0, L.total + (L.mio ? 1 : -1)); LIKES[hid2] = L;
+    b.classList.toggle('on', L.mio); $('b', b).textContent = L.total; if(L.mio){ b.classList.remove('late'); void b.offsetWidth; b.classList.add('late'); }
+    if(!DEMO) sb.rpc('dp_like', { p_historia: hid2 }).then(function(r){ if(r.data){ L.mio = r.data.me_gusta; L.total = r.data.total; $('b', b).textContent = L.total; } });
+    return;
+  }
   if(e.target.closest('[data-hnueva]')){ cancelAnimationFrame(HV.raf); return nuevaHistoria(); }
   if((b = e.target.closest('[data-hrep]'))){
     var id = b.dataset.hrep; cancelAnimationFrame(HV.raf);
@@ -865,10 +917,22 @@ var IC2 = {
   copo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M4 7l16 10M20 7 4 17"/></svg>',
   no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/></svg>'
 };
+function puedeSubirHistoria(){
+  if(!PILETA || !PILETA.id) return false;
+  var usada = !esPago() && misHistorias().some(function(h){ return h.creada.slice(0, 7) === new Date().toISOString().slice(0, 7); });
+  if(usada){ hojaSuscripcion('Ya subiste tu historia del mes', 'En el plan gratis podés subir 1 historia por mes. Con la suscripción, todas las que quieras.'); return false; }
+  return true;
+}
+// Desde una foto de la pileta (portada, antes o después): se abre el editor con el nombre de la pileta
+function compartirFoto(ruta){
+  if(!puedeSubirHistoria()) return;
+  toast('Preparando tu historia…');
+  urlsFotos([ruta]).then(function(l){ return fetch(l[0]); }).then(function(r){ return r.blob(); })
+    .then(function(b){ editarHistoria(b, { texto: (PILETA.nombre || 'Mi pileta') + ' 💧' }); })
+    .catch(function(){ toast('No se pudo abrir la foto'); });
+}
 function nuevaHistoria(){
-  if(!PILETA || !PILETA.id) return;
-  var gratisUsada = PLAN.plan === 'gratis' && misHistorias().some(function(h){ return h.creada.slice(0, 7) === new Date().toISOString().slice(0, 7); });
-  if(gratisUsada) return sheet('<h2>Ya subiste tu historia <em>de este mes</em></h2><p class="sub">En el plan gratis podés subir 1 historia por mes. Con la suscripción, todas las que quieras.</p><div class="btns"><button class="btn btn--brand" onclick="cerrarSheet();toast(\'Muy pronto: suscripción con Mercado Pago\')">Suscribirme</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
+  if(!puedeSubirHistoria()) return;
   $('#globo').classList.remove('on');
   $('#hv').classList.add('on'); document.body.style.overflow = 'hidden';
   $('#hv').innerHTML = '<div class="cam"><video id="camV" playsinline autoplay muted></video>' +
@@ -900,10 +964,12 @@ function sacarFoto(){
 }
 
 // Editor a pantalla completa: se ve como va a quedar; texto y sticker se arrastran
-function editarHistoria(blob){
+function editarHistoria(blob, pre){
+  pre = pre || {};
+  if(!$('#hv').classList.contains('on')){ $('#hv').classList.add('on'); $('#globo').classList.remove('on'); }
   pararCamara();
   var url = URL.createObjectURL(blob), st = stickersPosibles();
-  var E = { texto: '', te: 'azul', st: st[0] || null, tx: 50, ty: 30, sx: 50, sy: 50, s: 1, x: 0, y: 0 };
+  var E = { texto: pre.texto || '', te: 'azul', st: st[0] || null, tx: 50, ty: 26, sx: 50, sy: 50, s: 1, x: 0, y: 0 };
   var circulo = function(attr, on, cara, txt){ return '<button class="ci' + (on ? ' on' : '') + '" ' + attr + '><span class="ci__c">' + cara + '</span><small>' + txt + '</small></button>'; };
   $('#hv').innerHTML = '<div class="ed" id="ed"><div class="ed__lz" id="edLz"><img class="ed__img" id="edImg" src="' + url + '" alt="" draggable="false">' +
     '<div class="ed__t te-azul" id="edT" data-drag="t" hidden><span></span></div>' +
@@ -1280,6 +1346,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('#p
 /* ---------- Eventos ---------- */
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
+  var cp = e.target.closest('[data-comp]'); if(cp) return compartirFoto(cp.dataset.comp);
   if(e.target.closest('#camBtn,#camBtn2')) return cambiarPortada();
   if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return toast('Muy pronto: suscripción con Mercado Pago');
   if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
