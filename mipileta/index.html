@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221210">
+<link rel="manifest" href="manifest.webmanifest?v=202612221214">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221210">
-<link rel="stylesheet" href="css/duenos.css?v=202612221210">
+<link rel="stylesheet" href="css/app.css?v=202612221214">
+<link rel="stylesheet" href="css/duenos.css?v=202612221214">
 </head>
 <body>
-<script src="js/splash.js?v=202612221210" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221214" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -110,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221210"></script>
+<script src="js/comun.js?v=202612221214"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -268,7 +268,7 @@ function mostrarPago(){
             var d = r.data || {};
             if(r.error){ return (r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve({})).then(function(x){ throw new Error((x && x.detalle) || 'No se pudo confirmar'); }); }
             if(!d.ok) throw new Error(d.detalle || 'No se pudo confirmar');
-            if(d.plan) PLAN = d.plan;
+            if(d.plan) PLAN = d.plan; CATALOGO = null;
             cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
             if(navigator.vibrate) navigator.vibrate([20, 60, 20]);
             setTimeout(function(){ globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6500, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }, 500);
@@ -307,7 +307,7 @@ function volverDeMP(){
   var intento = function(n){
     sb.functions.invoke('mp-suscribir', { body: { accion: 'estado' } }).then(function(r){
       var d = r.data || {};
-      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; pintar(); return globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6000, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }
+      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; CATALOGO = null; pintar(); return globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6000, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }
       if(n < 4) return setTimeout(function(){ intento(n + 1); }, 4000);
       toast('Mercado Pago todavía está procesando el pago. En unos minutos se activa solo.');
     });
@@ -2089,7 +2089,12 @@ document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
   var cp = e.target.closest('[data-comp]'); if(cp) return compartirFoto(cp.dataset.comp);
   if(e.target.closest('#camBtn,#camBtn2')) return cambiarPortada();
-  if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return hojaPlanCompleto();
+  var sbt = e.target.closest('#suscribir') || e.target.closest('[data-jsus]');
+  if(sbt){
+    // Desde el reproductor: se cierra el video primero (si no, la hoja queda abajo del reproductor)
+    if(sbt.closest('#pl')){ var paq = PL && PL.m && PL.m.tipo === 'paquete'; cerrarVideo(); if(paq) return toast('Muy pronto vas a poder comprarlo desde la app'); }
+    return hojaPlanCompleto();
+  }
   if(e.target.closest('#mpIr')) return suscribirme();
   if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
   var lb = e.target.closest('[data-listo]'); if(lb) return avisoListo(lb.dataset.listo);
