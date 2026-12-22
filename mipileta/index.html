@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221606">
+<link rel="manifest" href="manifest.webmanifest?v=202612221751">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221606">
-<link rel="stylesheet" href="css/duenos.css?v=202612221606">
+<link rel="stylesheet" href="css/app.css?v=202612221751">
+<link rel="stylesheet" href="css/duenos.css?v=202612221751">
 </head>
 <body>
-<script src="js/splash.js?v=202612221606" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221751" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221606"></script>
+<script src="js/comun.js?v=202612221751"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -420,7 +420,8 @@ function hayAlgoAbierto(){ return $('#jpanel').classList.contains('on') || $('#h
 function globo(m){
   if(globoOff && !(m && m.p >= 100)) return;
   if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m, p: 50 };
-  if(!m || m.p < 90) return;   // José en burbujita solo para lo urgente: avisos vencidos, la oferta al limpiar, el me gusta
+  if(!m || m.p < 90) return;   // José en burbujita solo para lo urgente
+  if(typeof RC !== 'undefined' && RC) return;   // no interrumpe el recorrido: avisos vencidos, la oferta al limpiar, el me gusta
   // Con el chat (o cualquier otra cosa) abierta, José no interrumpe: lo urgente espera a que cierres
   if(hayAlgoAbierto()){ if(m.p >= 100) GLOBO_PENDIENTE = m; return; }
   // En el plan gratis José solo saluda y avisa lo que vos mismo programaste; el seguimiento es con la suscripción
@@ -443,8 +444,9 @@ function arrancarGlobos(){
   // La primera vez: el recorrido corto (termina en instalar la app y activar los avisos).
   // Después José solo aparece si hay algo urgente; lo demás lo cuenta el banner de arriba.
   setTimeout(function(){
-    var tourHecho = false; try { tourHecho = !!localStorage.getItem('dp_tour'); } catch(e){}
-    if(primera && PILETA && PILETA.id && !tourHecho){ try { localStorage.setItem('dp_tour', '1'); } catch(e){} return verTour(0, TOUR_INICIO); }
+    var tourHecho = false, omitida = false; try { tourHecho = !!localStorage.getItem('dp_tour'); omitida = !!localStorage.getItem('dp_pileta_omitida'); } catch(e){}
+    if(!tourHecho && (!PILETA || !PILETA.id) && !omitida) return formPileta(true);
+    if(!tourHecho){ try { localStorage.setItem('dp_tour', '1'); } catch(e){} return recorrido(); }
     var m = elegirMensaje(); if(m && m.p >= 90) globo(m);
   }, primera ? 1200 : 3000);
 }
@@ -1010,7 +1012,11 @@ function formPileta(nueva){
     '<label class="f"><span>Profundidad promedio (m)</span><input name="prof" inputmode="decimal" value="' + (p.prof || '') + '"></label>' +
     '<p class="m3" id="m3">' + (p.m3 ? 'Tu pileta tiene <b>' + (+p.m3).toLocaleString('es-AR') + ' m³</b>' : 'Completá las medidas y calculamos los m³') + '</p>' +
     '<span class="f"><span>Material</span></span><div class="opc">' + r('tipo', 'hormigón', 'Hormigón') + r('tipo', 'fibra', 'Fibra') + r('tipo', 'lona', 'Lona') + r('tipo', 'otro', 'Otro') + '</div>' +
-    '<p class="err" id="pErr"></p><div class="btns"><button class="btn btn--brand">' + (nueva ? 'Empezar' : 'Guardar') + '</button></div></form>');
+    (nueva ? '<p class="pnota">💡 Cargala ahora y después registrar es mucho más fácil: José ya sabe cuántos litros tiene y te calcula las dosis justas.</p>' : '') +
+    '<p class="err" id="pErr"></p><div class="btns"><button class="btn btn--brand">' + (nueva ? 'Empezar' : 'Guardar') + '</button>' +
+    (nueva ? '<button type="button" class="btn btn--ghost" data-pomitir>Ahora no, después la cargo</button>' : '') + '</div></form>');
+  var om = $('[data-pomitir]'); if(om) om.onclick = function(){ try { localStorage.setItem('dp_pileta_omitida', '1'); } catch(e){} cerrarSheet(); toast('Cuando quieras, la cargás desde Inicio');
+    var ya = false; try { ya = !!localStorage.getItem('dp_tour'); localStorage.setItem('dp_tour', '1'); } catch(e){} if(!ya) setTimeout(recorrido, 500); };
   var f = $('#fP');
   f.titular.maxLength = 40; f.nombre.maxLength = 40;
   var num = function(x){ var n = parseFloat(String(x).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; };
@@ -1038,7 +1044,7 @@ function formPileta(nueva){
     pr.then(function(r){
       if(r.error) throw r.error;
       PILETA = r.data; NOMBRE = PILETA.titular || NOMBRE; cerrarSheet(); mostrar();
-      if(nueva) setTimeout(function(){ var ya = false; try { ya = !!localStorage.getItem('dp_tour'); localStorage.setItem('dp_tour', '1'); } catch(e){} if(!ya) verTour(0, TOUR_INICIO); }, 700);
+      if(nueva) setTimeout(function(){ var ya = false; try { ya = !!localStorage.getItem('dp_tour'); localStorage.setItem('dp_tour', '1'); } catch(e){} if(!ya) recorrido(); }, 700);
     }).catch(function(e){ toast('No se pudo guardar: ' + (e.message || e)); });
   };
 }
@@ -2042,6 +2048,89 @@ var TOUR = [
   { st: 'invierno2', t: 'Modo invierno', d: 'Cuando la tapás, la suscripción baja a la mitad y José te acompaña con la invernada.', f: function(){ cambiarModo(); } },
   { st: 'b-familia', t: 'Tu familia', d: 'Sumá hasta 5 personas para que cuiden la pileta cuando no estás.', f: function(){ invitarFamiliar(); } }
 ];
+/* ---------- Recorrido que señala cada parte de la app ----------
+   El fondo se oscurece y se desenfoca, queda iluminada solo la parte que se explica y al lado aparece un cartelito
+   con "Siguiente" y "Saltar". Va por Inicio, Avisos, Registros y Videoteca, y termina ofreciendo instalar la app
+   y activar los avisos. Los pasos cuya parte no está en pantalla (por ejemplo, sin pileta cargada) se saltean. */
+function pasosRecorrido(){
+  var pago = esPago();
+  return [
+    { tab: 'inicio', sel: '#cuenta', t: 'Tu cuenta', d: 'Tus datos, tu plan, los avisos al celular y el ranking del mes.' },
+    { tab: 'inicio', sel: '#tirador', t: 'Historias', d: 'Deslizá hacia abajo en cualquier pantalla para ver las historias de José y de otros dueños.' },
+    { tab: 'inicio', sel: '#hero', t: 'Tu pileta', d: 'Subí la foto de tu pileta y compartila en tus historias o por WhatsApp.' },
+    { tab: 'inicio', sel: '#tareas', t: 'Lo que sigue', d: 'Tus recordatorios, lo más cercano primero. Deslizá para ver los demás y tocá Listo.' },
+    { tab: 'inicio', sel: '#camino', t: 'Aprendé con José', d: 'Los 12 pasos del piletero, uno por vez, practicando en tu pileta.' + (pago ? '' : ' La primera etapa es gratis.') },
+    { tab: 'inicio', sel: '#plan', t: pago ? 'Tu suscripción' : 'José hace por vos', d: pago ? 'Acá tenés todo lo que podés hacer con tu suscripción.' : 'Mirá lo que suma la suscripción: José sin límite, guías completas y avisos que te agenda él.' },
+    { tab: 'inicio', sel: '#jose', t: 'José', d: 'Tocalo para escribirle o mantenelo apretado para hablarle. Te responde lo que quieras de tu pileta.' },
+    { tab: 'avisos', sel: '#avHero', t: 'Cada cuánto la limpiás', d: 'Los días sin limpiar y el botón para registrar cada limpieza.' },
+    { tab: 'avisos', sel: '#avRapidos', t: 'Avisos rápidos', d: '¿Dejaste la canilla abierta o la bomba prendida? Elegí uno y José te avisa a tiempo.' },
+    { tab: 'avisos', sel: '#avActivos', t: 'Tus avisos activos', d: 'Los recordatorios que tenés programados, con su cuenta regresiva.' },
+    { tab: 'avisos', sel: '#avClima', t: 'El clima con José', d: 'El pronóstico de tu zona y qué conviene hacer cada día.' },
+    { tab: 'avisos', sel: '#avFotos', t: 'Tus fotos', d: 'El antes y el después de cada limpieza, todo guardado.' },
+    { tab: 'avisos', sel: '#avFam', t: 'Tu familia', d: pago ? 'Sumá a tu familia para que cuiden la pileta con vos.' : 'Con la suscripción, sumá a tu familia para que cuiden la pileta con vos.' },
+    { tab: 'registros', sel: '#rgBody', t: 'Tus registros', d: 'pH, cloro, productos y gráficos de todo lo que hiciste.' },
+    { tab: 'videoteca', sel: '.vt-hero__b', t: 'Los 12 pasos en video', d: pago ? 'Todos los pasos, para ver cuando quieras.' : 'La introducción es gratis. Con la suscripción, todos los pasos.' }
+  ];
+}
+var RC = null;
+function recorrido(){
+  if(RC) return; cerrarSheet(); cerrarGlobo(); if($('#perfil') && $('#perfil').classList.contains('on')) cerrarCuenta();
+  var el = document.createElement('div'); el.id = 'coach'; el.className = 'coach';
+  el.innerHTML = '<div class="coach__velo"></div><div class="coach__aro"></div><div class="coach__tip" role="dialog" aria-live="polite"><div class="coach__h"><img src="' + JOSE_IMG + '" alt=""><b></b><small></small></div><p></p>' +
+    '<div class="coach__b"><button class="coach__saltar" type="button">Saltar</button><button class="coach__sig" type="button">Siguiente</button></div></div>';
+  document.body.appendChild(el);
+  RC = { el: el, pasos: pasosRecorrido(), i: -1, int: setInterval(function(){ ubicarRecorrido(); }, 250) };   // re-mide: hay pantallas que se acomodan con animación
+  el.querySelector('.coach__saltar').onclick = function(){ terminarRecorrido(true); };
+  el.querySelector('.coach__sig').onclick = function(){ pasoRecorrido(RC.i + 1); };
+  el.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive: false });
+  window.addEventListener('resize', ubicarRecorrido);
+  var scr = $('#scr'); if(scr) scr.addEventListener('scroll', ubicarRecorrido, { passive: true });   // el aro sigue a la pantalla si se desliza
+  pasoRecorrido(0);
+}
+function irTab(t){ var b = $('[data-tab="' + t + '"]'); if(b && !b.classList.contains('on')) b.click(); }
+function pasoRecorrido(i, espero){
+  if(!RC) return;
+  var visible = function(t){ return t && t.offsetParent !== null && t.getBoundingClientRect().height > 8; };
+  while(i < RC.pasos.length){
+    var p = RC.pasos[i], cambia = !$('[data-tab="' + p.tab + '"]').classList.contains('on'); irTab(p.tab);
+    if(visible($(p.sel))) break;
+    // la pantalla recién se abrió (por ejemplo la videoteca, que carga los cursos): esperar un momento antes de saltear
+    if((cambia || p.tab === 'videoteca') && espero !== i){ RC.el.classList.add('coach--mov'); return setTimeout(function(){ pasoRecorrido(i, i); }, 900); }
+    i++;
+  }
+  if(i >= RC.pasos.length) return terminarRecorrido(false);
+  RC.i = i; var p2 = RC.pasos[i], tg = $(p2.sel);
+  RC.el.classList.add('coach--mov');
+  // que la parte quede a la vista (dentro de la pantalla que se desliza)
+  var scr = $('#scr'), r = tg.getBoundingClientRect();
+  if(scr && scr.contains(tg) && (r.top < 90 || r.bottom > innerHeight - 220)) scr.scrollTop += r.top - Math.max(110, (innerHeight - 220 - r.height) / 2);
+  setTimeout(function(){ if(!RC) return; RC.tg = tg; ubicarRecorrido(); setTimeout(ubicarRecorrido, 450); RC.el.classList.remove('coach--mov');
+    var tip = RC.el.querySelector('.coach__tip'); tip.querySelector('b').textContent = p2.t; tip.querySelector('p').textContent = p2.d;
+    tip.querySelector('small').textContent = (i + 1) + ' de ' + RC.pasos.length;
+    RC.el.querySelector('.coach__sig').textContent = i === RC.pasos.length - 1 ? 'Terminar' : 'Siguiente';
+  }, 380);
+}
+function ubicarRecorrido(){
+  if(!RC || !RC.tg) return;
+  var r = RC.tg.getBoundingClientRect(), m = 8, W = innerWidth, H = innerHeight;
+  var x1 = Math.max(4, r.left - m), y1 = Math.max(4, r.top - m), x2 = Math.min(W - 4, r.right + m), y2 = Math.min(H - 4, r.bottom + m);
+  // velo con un hueco (clip-path) justo donde está la parte que se explica
+  RC.el.querySelector('.coach__velo').style.clipPath = 'polygon(0 0,100% 0,100% 100%,0 100%,0 ' + y1 + 'px,' + x1 + 'px ' + y1 + 'px,' + x1 + 'px ' + y2 + 'px,' + x2 + 'px ' + y2 + 'px,' + x2 + 'px ' + y1 + 'px,0 ' + y1 + 'px)';
+  var aro = RC.el.querySelector('.coach__aro'); aro.style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px;width:' + (x2 - x1) + 'px;height:' + (y2 - y1) + 'px';
+  var tip = RC.el.querySelector('.coach__tip'), tw = Math.min(290, W - 24), th = tip.offsetHeight || 150;
+  var abajo = y2 + 14 + th < H - 10, top = abajo ? y2 + 14 : Math.max(10, y1 - 14 - th);
+  if(!abajo && y1 - 14 - th < 10) top = Math.min(H - th - 10, y2 + 14);   // parte muy alta: el cartel va encima, adentro
+  var left = Math.min(Math.max(12, (x1 + x2) / 2 - tw / 2), W - tw - 12);
+  tip.style.cssText = 'width:' + tw + 'px;left:' + left + 'px;top:' + top + 'px';
+  tip.classList.toggle('coach__tip--arriba', !abajo);
+  tip.style.setProperty('--fx', Math.min(Math.max(18, (x1 + x2) / 2 - left), tw - 18) + 'px');
+}
+function terminarRecorrido(salteado){
+  if(!RC) return; clearInterval(RC.int); RC.el.remove(); RC = null; window.removeEventListener('resize', ubicarRecorrido);
+  var scr0 = $('#scr'); if(scr0) scr0.removeEventListener('scroll', ubicarRecorrido);
+  irTab('inicio'); var scr = $('#scr'); if(scr) scr.scrollTop = 0;
+  if(!salteado) setTimeout(function(){ verTour(TOUR_INICIO.length - 1, TOUR_INICIO); }, 350);   // el final: instalar la app y activar los avisos
+}
 // Recorrido de la primera vez (para todos): 5 cosas y al final instalar la app y activar los avisos
 var TOUR_INICIO = [
   { st: 'saluda', t: '¡Hola! Soy José', d: 'Más de 30 años de piletero, ahora en tu celular. Te muestro en un minuto cómo te ayudo con tu pileta.' },
@@ -3124,7 +3213,7 @@ document.addEventListener('click', function(e){
   if((x = e.target.closest('[data-fh]'))) return verFotoGrande(+x.dataset.fh);
   if(e.target.closest('[data-vguia]')) return empezarGuia('verde');
   if(e.target.closest('[data-notiact]')) return activarNotis();
-  if(e.target.closest('[data-tourini]')) return verTour(0, TOUR_INICIO);
+  if(e.target.closest('[data-tourini]')) return recorrido();
   if(e.target.closest('[data-rkok]')){ var nv = !PILETA.ranking_ok;
     return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ ranking_ok: nv }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.ranking_ok = nv; verCuenta(true); toast(nv ? '¡Listo! Ya estás en el ranking del mes 🏆' : 'Listo, ya no participás'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); }
   if(e.target.closest('[data-notiprueba]')) return probarNotis();
