@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221334">
+<link rel="manifest" href="manifest.webmanifest?v=202612221344">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221334">
-<link rel="stylesheet" href="css/duenos.css?v=202612221334">
+<link rel="stylesheet" href="css/app.css?v=202612221344">
+<link rel="stylesheet" href="css/duenos.css?v=202612221344">
 </head>
 <body>
-<script src="js/splash.js?v=202612221334" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221344" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221334"></script>
+<script src="js/comun.js?v=202612221344"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1468,6 +1468,17 @@ function cartera(){
   }).sort(function(a, b){ return (b.ult ? b.ult.fecha : '') .localeCompare(a.ult ? a.ult.fecha : ''); });
 }
 function serie(campo, desde){ return REGS.filter(function(r){ return r[campo] != null && r.fecha >= desde; }).map(function(r){ return { f: r.fecha, v: +r[campo] }; }).reverse(); }
+// Curva suave (Catmull-Rom → Bézier) para los gráficos
+function curvaD(P){
+  if(P.length < 2) return P.length ? 'M' + P[0][0] + ' ' + P[0][1] : '';
+  var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+  for(var i = 0; i < P.length - 1; i++){
+    var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, t = .18;
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) * t).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) * t).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) * t).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) * t).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  return d;
+}
+var GID = 0;
 // Gráfico de línea fino, con banda ideal y último valor (como un gráfico de cotización)
 function grafLinea(datos, o){
   var W = 340, H = o.h || 120, pl = 6, pr = 44, pt = 10, pb = 18, iw = W - pl - pr, ih = H - pt - pb;
@@ -1480,9 +1491,14 @@ function grafLinea(datos, o){
   var nx = RG_RANGO > 60 ? 4 : 3; for(var i = 0; i <= nx; i++){ var tt = new Date(t0 + sp * i / nx); g += '<text x="' + Math.min(pl + iw - 14, Math.max(pl + 12, pl + iw * i / nx)) + '" y="' + (H - 4) + '" class="gl__eje" text-anchor="middle">' + tt.getDate() + '/' + (tt.getMonth() + 1) + '</text>'; }
   if(datos.length){
     var pts = datos.map(function(d){ return [X(d.f), Y(cl(d.v))]; });
-    if(pts.length > 1) g += '<path d="M' + pts.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (pt + ih) + ' L' + pts[0][0].toFixed(1) + ' ' + (pt + ih) + 'Z" class="gl__area" style="fill:' + o.color + '"/>' +
-      '<polyline points="' + pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" class="gl__l" style="stroke:' + o.color + '"/>';
-    datos.forEach(function(d, i){ var fuera = d.v < o.bandaMin || d.v > o.bandaMax; g += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="' + (i === datos.length - 1 ? 3.4 : 2.2) + '" class="gl__p' + (fuera ? ' gl__p--mal' : '') + '" style="' + (fuera ? '' : 'fill:' + o.color) + '"/>'; });
+    var gid = 'g' + (++GID), cd = curvaD(pts);
+    g += '<defs><linearGradient id="' + gid + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + o.color + '" stop-opacity=".28"/><stop offset="1" stop-color="' + o.color + '" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + gid + 'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + o.color + '" stop-opacity=".25"/><stop offset=".35" stop-color="' + o.color + '" stop-opacity="1"/></linearGradient></defs>';
+    if(pts.length > 1) g += '<path d="' + cd + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (pt + ih) + ' L' + pts[0][0].toFixed(1) + ' ' + (pt + ih) + 'Z" fill="url(#' + gid + 'a)"/>' +
+      '<path d="' + cd + '" class="gl__l gl__l--suave" stroke="url(#' + gid + 'l)"/>';
+    datos.forEach(function(d, i){ var fuera = d.v < o.bandaMin || d.v > o.bandaMax, ult = i === datos.length - 1;
+      if(ult) g += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="9" style="fill:' + (fuera ? '#D92D20' : o.color) + ';opacity:.18"/>';
+      if(fuera || ult) g += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="' + (ult ? 4.2 : 2.6) + '" class="gl__p' + (fuera ? ' gl__p--mal' : '') + '" style="' + (fuera ? '' : 'fill:' + o.color) + '"/>'; });
     var u = pts[pts.length - 1], uv = datos[datos.length - 1].v, ufuera = uv < o.bandaMin || uv > o.bandaMax;
     if(!o.proy) g += '<line x1="' + u[0].toFixed(1) + '" x2="' + (pl + iw) + '" y1="' + u[1].toFixed(1) + '" y2="' + u[1].toFixed(1) + '" class="gl__guia"/>' +
       '<rect x="' + (pl + iw + 2) + '" y="' + (u[1] - 8) + '" width="' + (pr - 4) + '" height="16" rx="4" class="gl__tag' + (ufuera ? ' gl__tag--mal' : '') + '" style="' + (ufuera ? '' : 'fill:' + o.color) + '"/><text x="' + (pl + iw + pr / 2) + '" y="' + (u[1] + 3.8) + '" class="gl__tagt" text-anchor="middle">' + fmt(uv, o.tagDec != null ? o.tagDec : o.dec) + '</text>';
@@ -1498,6 +1514,37 @@ function grafLinea(datos, o){
       '<rect x="' + (pl + iw + 2) + '" y="' + (ah[1] - 8) + '" width="' + (pr - 4) + '" height="16" rx="4" style="fill:' + COL_NIV[ah[2]] + '"/><text x="' + (pl + iw + pr / 2) + '" y="' + (ah[1] + 3.8) + '" class="gl__tagt" text-anchor="middle">≈' + fmt(ah[3].v, o.tagDec) + '</text>'; }
   }
   return g + '</svg>';
+}
+var COL_PROD = { 'cloro-granulado': '#1F63E8', 'regulador-ph5': '#8B5CF6', 'pastillas-pote': '#F28C28', 'clarificador': '#14B8A6', 'floculante': '#0EA5E9', '': '#22A06B' };
+function tarjetaProducto(f){
+  var q = prodDe(f.nombre), col = q ? (COL_PROD[q.img] || '#22A06B') : '#64748B', s = f.s, k = clave(f.nombre);
+  // Serie: con stock cargado, cuánto queda día a día desde que lo cargaste; si no, el consumo de las últimas 8 semanas
+  var P = [], hoyT = new Date(hoy() + 'T12:00').getTime();
+  var usos = []; REGS.forEach(function(r){ (r.productos || []).forEach(function(p){ if(p.cantidad && clave(p.nombre) === k){ var b = base(p.cantidad, p.unidad); usos.push({ f: r.fecha, v: b[0] }); } }); });
+  if(s){
+    var desde = s.it.desde || hoy(), quedaba = s.total; P.push({ f: desde, v: quedaba });
+    usos.filter(function(u){ return u.f >= desde; }).sort(function(a, b){ return a.f.localeCompare(b.f); }).forEach(function(u){ quedaba = Math.max(0, quedaba - u.v); P.push({ f: u.f, v: quedaba }); });
+    P.push({ f: hoy(), v: s.queda });
+  } else {
+    for(var w = 7; w >= 0; w--){ var a = sumarDias(hoy(), -w * 7 - 6), b2 = sumarDias(hoy(), -w * 7), t = 0; usos.forEach(function(u){ if(u.f >= a && u.f <= b2) t += u.v; }); P.push({ f: b2, v: t }); }
+  }
+  // Tendencia: consumo de estos 30 días contra los 30 anteriores
+  var c30 = 0, c60 = 0; usos.forEach(function(u){ var dd = dias(u.f); if(dd < 30) c30 += u.v; else if(dd < 60) c60 += u.v; });
+  var tend = c60 ? Math.round((c30 - c60) / c60 * 100) : null;
+  var W = 300, H = 96, t0 = new Date(P[0].f + 'T12:00').getTime(), sp = Math.max(1, hoyT - t0), mx = Math.max.apply(null, P.map(function(x){ return x.v; }).concat([1]));
+  var pts = P.map(function(x){ return [6 + (new Date(x.f + 'T12:00').getTime() - t0) / sp * (W - 26), 10 + (1 - x.v / mx) * (H - 22)]; });
+  var gid = 'p' + (++GID), cd = curvaD(pts), u = pts[pts.length - 1];
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pm__g" preserveAspectRatio="none"><defs><linearGradient id="' + gid + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".25"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="' + gid + 'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + col + '" stop-opacity=".08"/><stop offset=".6" stop-color="' + col + '" stop-opacity=".9"/><stop offset="1" stop-color="' + col + '"/></linearGradient></defs>' +
+    (pts.length > 1 ? '<path d="' + cd + ' L' + u[0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#' + gid + 'a)"/><path d="' + cd + '" fill="none" stroke="url(#' + gid + 'l)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '') +
+    '<circle cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="13" fill="' + col + '" opacity=".16"/><circle cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="6.5" fill="' + col + '" stroke="#fff" stroke-width="2.5"/></svg>';
+  var big = s ? lindo(s.queda, s.uni) : lindo(c30, f.uni), lbl = s ? 'Te queda' : 'Usaste en 30 días';
+  var flecha = tend == null ? '' : '<i class="pm__t ' + (tend > 0 ? 'up' : 'dn') + '" style="color:' + col + '">' + (tend > 0 ? '↗' : '↘') + '</i>';
+  var pie = s && s.dias != null ? (s.dias <= 7 ? '⚠️ Se termina en ' + s.dias + ' días. Reponelo pronto.' : 'Te alcanza para unos ' + s.dias + ' días al ritmo de este mes.')
+    : s ? 'Todavía no lo usaste desde que lo cargaste.' : f.ult ? 'Último uso ' + (dias(f.ult.fecha) <= 0 ? 'hoy' : 'hace ' + dias(f.ult.fecha) + ' días') + '. Cargá cuánto tenés y te digo cuánto te dura.' : 'Cargá cuánto tenés.';
+  return '<div class="pm" style="--c:' + col + '"><div class="pm__h"><span class="pm__n">' + fotoProd(f.nombre, 30) + '<b>' + esc(f.nombre) + '</b></span><span class="pm__pill">' + (s ? 'Stock' : '8 semanas') + '</span></div>' +
+    '<div class="pm__m"><div><small>' + lbl + '</small><b>' + big + flecha + '</b>' + (tend != null ? '<em>' + (tend > 0 ? '+' : '') + tend + '% de uso vs. el mes anterior</em>' : '') + '</div>' + svg + '</div>' +
+    '<div class="pm__pie"><span>' + pie + '</span><button class="pm__ir" ' + (f.stk != null ? 'data-stk="' + f.stk + '"' : 'id="stNuevo"') + ' aria-label="Actualizar ' + esc(f.nombre) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>';
 }
 // Barras de consumo semanal de cloro (g), últimas 8 semanas
 function grafSemanas(){
@@ -1556,17 +1603,11 @@ function pintarRegistros(){
     (!pago && med.length ? '<button class="rg-lock" id="rgSusEst">🔒 Con la suscripción José calcula cómo está tu agua hoy, con el clima y lo que le pusiste</button>' : '') +
     (med.length < 2 ? '<p class="rg-nota">Medí pH y cloro 2 veces por semana y acá vas a ver cómo evoluciona el agua.</p>' : '') +
     (EST ? '' : '<button class="btn btn--sm btn--ghost rg-medir" data-medir>🧪 Pasar una medición</button>') + '</div>';
-  // Cartera de productos
+  // Productos en casa: una tarjeta de métricas por producto (stock que queda o consumo, con curva)
   var cart = cartera();
-  h += '<div class="rg-card"><div class="rg-card__h"><h2>Productos en casa</h2><button class="pill" id="stNuevo2">+ Cargar</button></div>' +
-    (cart.length ? '<div class="rg-tb rg-tb--cart"><div class="rg-tr rg-th"><span>Producto</span><span>Stock</span><span>Dura</span><span>Últ.</span></div>' + cart.map(function(f){
-      var s = f.s, pct = s ? Math.round(s.pct * 100) : null, nivel = pct == null ? '' : pct <= 20 ? 'mal' : pct <= 45 ? 'warn' : 'ok';
-      return '<button class="rg-tr" ' + (f.stk != null ? 'data-stk="' + f.stk + '"' : 'id="stNuevo"') + '>' +
-        '<span class="rg-prod">' + fotoProd(f.nombre, 38) + '<span><b>' + esc(f.nombre) + '</b><small>' + (f.c30 ? lindo(f.c30, f.uni) + ' en 30d' : f.veces ? f.veces + ' usos' : 'sin usos') + '</small></span></span>' +
-        '<span class="rg-num">' + (s ? '<b>' + lindo(s.queda, s.uni) + '</b><i class="bar bar--' + nivel + '"><i style="width:' + pct + '%"></i></i>' : '<small class="muted">cargá cuánto tenés</small>') + '</span>' +
-        '<span class="rg-num"><b class="' + (s && s.dias != null && s.dias <= 7 ? 'txt-mal' : '') + '">' + (s && s.dias != null ? s.dias + ' d' : '—') + '</b></span>' +
-        '<span class="rg-num"><b>' + (f.ult ? (dias(f.ult.fecha) <= 0 ? 'hoy' : dias(f.ult.fecha) + ' d') : '—') + '</b><small>' + (f.ult && f.ult.p.cantidad ? lindo(base(f.ult.p.cantidad, f.ult.p.unidad)[0], base(f.ult.p.cantidad, f.ult.p.unidad)[1]) : '') + '</small></span></button>';
-    }).join('') + '</div>' : '<div class="rg-vacio">' + PRODS.slice(0, 4).map(function(q){ return fotoProd(q.n, 44); }).join('') + '<p>Cargá los productos que tenés en casa y José calcula cuánto te dura cada uno y te avisa antes de que se terminen.</p><button class="btn btn--sm btn--brand" id="stNuevo">Cargar productos</button></div>') + '</div>';
+  h += '<div class="rg-card__h rg-sec"><h2>Productos en casa</h2><button class="pill" id="stNuevo2">+ Cargar</button></div>' +
+    (cart.length ? '<div class="pm-lista">' + cart.map(tarjetaProducto).join('') + '</div>'
+      : '<div class="rg-card"><div class="rg-vacio">' + PRODS.slice(0, 4).map(function(q){ return fotoProd(q.n, 44); }).join('') + '<p>Cargá los productos que tenés en casa y José calcula cuánto te dura cada uno y te avisa antes de que se terminen.</p><button class="btn btn--sm btn--brand" id="stNuevo">Cargar productos</button></div></div>');
   // Consumo semanal
   h += '<div class="rg-card"><div class="rg-card__h"><h2>Cloro por semana</h2><small class="rg-k">gramos</small></div>' + grafSemanas() + '</div>';
   // Libro de aplicaciones
