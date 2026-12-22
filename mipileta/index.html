@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612211623">
+<link rel="manifest" href="manifest.webmanifest?v=202612212157">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612211623">
-<link rel="stylesheet" href="css/duenos.css?v=202612211623">
+<link rel="stylesheet" href="css/app.css?v=202612212157">
+<link rel="stylesheet" href="css/duenos.css?v=202612212157">
 </head>
 <body>
-<script src="js/splash.js?v=202612211623" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612212157" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -106,7 +106,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612211623"></script>
+<script src="js/comun.js?v=202612212157"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -161,7 +161,7 @@ function pintar(){
   var pie = '<div class="hero__pie"><div><b>' + esc(p.nombre) + '</b><small>' + [p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', p.forma ? cap(p.forma) : ''].filter(Boolean).join(' · ') + '</small></div>' +
     '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
   $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta">' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') +
-    '<div class="hero__est"><h1 id="titulo">Tu pileta está <em class="' + w[1] + '">' + w[0] + '</em></h1><button class="ahora" id="ahora" aria-label="El clima ahora"></button></div>' + pie;
+    '<div class="hero__est"><h1 id="titulo">Tu pileta está <em class="' + w[1] + '">' + w[0] + '</em></h1><button class="ahora" id="ahora" aria-label="El clima de hoy" aria-expanded="false"></button><div class="hoyh" id="hoyH"></div></div>' + pie;
   pintarAhora();
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var i = $('#heroImg'); if(i && l[0]) i.src = l[0]; });
   requestAnimationFrame(ajustarHero);
@@ -808,6 +808,23 @@ function pintarAhora(){
   var tp = tipoClima(AHORA.c); b.hidden = false;
   b.innerHTML = '<span class="ahora__ic">' + ICL[!AHORA.dia && (tp[0] === 'sol' || tp[0] === 'parcial') ? 'luna' : tp[0]] + '</span><b>' + (AHORA.temp != null ? AHORA.temp + '°' : '') + '</b><span>' + tp[1] + '<span class="ciudad"> · ' + esc(lugarPileta().ciudad) + '</span></span>';
   b.title = tp[1] + ' en ' + lugarPileta().ciudad;
+  pintarHoyH();
+}
+// Tocando el clima de la foto se despliega cómo viene el día, hora por hora, en circulitos
+var HOY_ABIERTO = false;
+function pintarHoyH(){
+  var c = $('#hoyH'); if(!c) return;
+  if(!HORAS_CLIMA){ c.innerHTML = ''; return; }
+  c.innerHTML = HORAS_CLIMA.map(function(x, i){ var t = tipoClima(x.c)[0];
+    return '<span class="hh" style="--i:' + i + '"' + ' title="' + tipoClima(x.c)[1] + '"><small>' + (i === 0 ? 'Ahora' : String(x.h).padStart(2, '0') + 'h') + '</small>' + ICL[!x.dia && (t === 'sol' || t === 'parcial') ? 'luna' : t] + '<b>' + x.t + '°</b>' + (x.prob >= 30 ? '<em>' + x.prob + '%</em>' : '') + '</span>'; }).join('');
+  c.classList.toggle('abierto', HOY_ABIERTO);
+}
+function toggleHoy(){
+  HOY_ABIERTO = !HOY_ABIERTO;
+  var c = $('#hoyH'), b = $('#ahora'); if(!c) return;
+  if(HOY_ABIERTO){ c.scrollLeft = 0; }
+  c.classList.toggle('abierto', HOY_ABIERTO);
+  if(b){ b.setAttribute('aria-expanded', HOY_ABIERTO); b.classList.toggle('on', HOY_ABIERTO); }
 }
 /* ---------- Historias ---------- */
 var HIST = [], VISTAS = {}, LIKES = {};
@@ -1143,10 +1160,13 @@ function calcStock(){
 function pintarAvisos(){
   if(!PILETA || !PILETA.id) return;
   var u = REGS.filter(function(r){ return (r.acciones || []).some(function(a){ return a !== 'diagnostico'; }); })[0], m = ultMedicion();
-  var dl = u ? dias(u.fecha) : null, nivel = dl == null ? 'nada' : dl <= 3 ? 'ok' : dl <= 6 ? 'warn' : 'mal';
+  var dl = u ? Math.max(0, dias(u.fecha)) : null, nivel = dl == null ? 'nada' : dl <= 3 ? 'ok' : dl <= 6 ? 'warn' : 'mal';
   $('#avHero').className = 'av-hero av-hero--' + nivel;
-  $('#avHero').innerHTML = (dl == null ? '<b class="av-n av-n--txt">Sin registros</b><p>Anotá tu primera limpieza y José empieza a llevar la cuenta.</p>'
-      : '<b class="av-n">' + (dl === 0 ? 'Hoy' : dl) + (dl === 0 ? '' : '<i>' + (dl === 1 ? 'día' : 'días') + '</i>') + '</b><p>' + (dl === 0 ? 'limpiaste la pileta 🙌' : 'sin limpiar la pileta' + (nivel === 'mal' ? ' · <strong>ya toca</strong>' : '')) + '</p>') +
+  var et = function(t){ return '<span class="et">' + t + '</span>'; };
+  $('#avHero').innerHTML = '<h2 class="av-t">' + (dl == null ? 'Anotá tu<br>' + et('primera') + '<br>limpieza.'
+      : dl === 0 ? 'Limpiaste<br>la pileta<br>' + et('hoy') + ' 🙌'
+      : 'Hace ' + et(dl + (dl === 1 ? ' día' : ' días')) + '<br>que no la<br>limpiás.') + '</h2>' +
+    (nivel === 'mal' ? '<p class="av-ya">Ya toca limpiarla.</p>' : nivel === 'warn' ? '<p class="av-ya">Se viene la limpieza.</p>' : '') +
     '<div class="av-hero__f"><span>' + (m ? 'Medición ' + hace(m.fecha) + (m.ph != null ? ' · pH ' + n1(m.ph) : '') + (m.cloro != null ? ' · cloro ' + n1(m.cloro) : '') : 'Sin mediciones todavía') + '</span>' +
     '<button class="btn btn--sm" data-avreg>Registrar</button></div>';
   // Avisos rápidos
@@ -1276,7 +1296,6 @@ function pintarClimaSemana(){
   if(!DIAS_CLIMA){ c.innerHTML = '<p class="muted" style="margin:0;padding:8px">Cargando el pronóstico…</p>'; return; }
   var icono = function(c, dia){ var t = tipoClima(c)[0]; return ICL[!dia && (t === 'sol' || t === 'parcial') ? 'luna' : t]; };
   c.innerHTML = '<div class="clima-vidrio">' +
-    (HORAS_CLIMA ? '<div class="desl climah">' + HORAS_CLIMA.map(function(x, i){ return '<span class="ch"><small>' + (i === 0 ? 'Ahora' : String(x.h).padStart(2, '0') + ' h') + '</small>' + icono(x.c, x.dia) + '<b>' + x.t + '°</b>' + (x.prob >= 30 ? '<em>' + x.prob + '%</em>' : '') + '</span>'; }).join('') + '</div>' : '') +
     '<div class="desl clima7">' + DIAS_CLIMA.map(function(d, i){ var tp = tipoClima(d.c);
       return '<button class="cd' + (i === 0 ? ' cd--hoy' : '') + '" data-cdia="' + i + '" aria-label="' + nombreDia(d.f, i) + ': ' + tp[1] + '"><small>' + nombreDia(d.f, i) + '</small>' + ICL[tp[0]] + '<b>' + d.max + '°<i>' + d.min + '°</i></b>' + (d.prob >= 20 ? '<em>' + d.prob + '%</em>' : '') + '</button>'; }).join('') + '</div></div>' +
     '<div class="jclima' + (pago ? '' : ' jclima--bloq') + '"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José para tu semana</b><p>' +
@@ -1507,7 +1526,7 @@ function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) r
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
 document.addEventListener('click', function(e){ if(e.target.closest('#ahora')) climaClick(); });
-function climaClick(){ if(DEMO){ ESC_I = (ESC_I + 1) % ESCENAS_DEMO.length; AHORA = Object.assign({}, AHORA, ESCENAS_DEMO[ESC_I]); return pintarClima(); } tab('avisos'); };
+function climaClick(){ toggleHoy(); }
 $('#registrar').onclick = formRegistro;
 $('#nuevoRec').onclick = function(){ formRecordatorio(); };
 $('#avNuevo').onclick = function(){ formRecordatorio(); };

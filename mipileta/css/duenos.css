@@ -660,3 +660,37 @@ body.invierno .top{filter:saturate(.65)}
 .hero__est .ahora span:last-child{max-width:60vw}
 .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:45%;z-index:1;pointer-events:none;background:linear-gradient(rgba(4,20,55,.35),transparent)}
 .hero__vacia{padding-top:70px}
+
+/* ---------- Barra superior: degradé oscuro para que el logo y el nombre se lean siempre ---------- */
+.top>.clima::after{content:"";position:absolute;left:0;right:0;top:0;height:170px;z-index:20;pointer-events:none;
+  background:linear-gradient(180deg,rgba(2,8,24,.78) 0%,rgba(2,8,24,.5) 45%,rgba(2,8,24,0) 100%)}
+.top__bar{position:relative;z-index:3}
+.top__brand{gap:12px}
+.top__brand img{height:46px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+.top__brand small{color:#fff;opacity:.8;font-size:11.5px;letter-spacing:.2em}
+.top__brand span{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+
+/* ---------- Avisos: el "hoy" con letra grande y la palabra clave en etiqueta ---------- */
+.av-t{margin:2px 0 0;font-family:var(--ff-title);font-weight:700;font-size:clamp(40px,12.5vw,56px);letter-spacing:-.05em;line-height:1.02;color:#0B1F4D}
+.av-t .et{display:inline-block;margin:.06em 0 .08em -.04em;padding:.02em .2em .08em;border-radius:.26em;background:#0B1F4D;color:#fff;font-style:italic;font-weight:500;letter-spacing:-.04em;line-height:1}
+.av-hero--ok .av-t .et{background:#0B6B4F}
+.av-hero--warn .av-t .et{background:#B45309}
+.av-hero--mal .av-t .et{background:#B42318}
+.av-ya{margin:10px 0 4px!important;font-size:16px!important;font-weight:700!important}
+.av-hero--warn .av-ya{color:#B45309!important}.av-hero--mal .av-ya{color:#B42318!important}
+.av-hero__f{margin-top:14px}
+
+/* ---------- Clima de hoy: se despliega debajo del chip, en circulitos de vidrio ---------- */
+.ahora{transition:background .25s}
+.hero__est .ahora.on{background:rgba(255,255,255,.3)}
+.hoyh{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;pointer-events:none;max-height:0;transition:max-height .35s ease,padding .35s ease}
+.hoyh::-webkit-scrollbar{display:none}
+.hoyh.abierto{pointer-events:auto;max-height:90px;padding-top:10px;padding-bottom:6px}
+.hh{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;
+  background:rgba(4,20,55,.26);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  opacity:0;transform:translateY(-14px) scale(.7);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.9,.3,1.3);transition-delay:calc((12 - var(--i)) * 15ms)}
+.hoyh.abierto .hh{opacity:1;transform:none;transition-delay:calc(var(--i) * 35ms)}
+.hh small{font-size:9.5px;font-weight:700;opacity:.9;line-height:1}
+.hh svg{width:20px;height:20px;margin:1px 0}
+.hh b{font-family:var(--ff-title);font-size:13px;font-weight:600;line-height:1}
+.hh em{position:absolute;top:-4px;right:-6px;font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:#2E86FF;color:#fff}
