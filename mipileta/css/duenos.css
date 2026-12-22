@@ -1202,3 +1202,39 @@ input,textarea,[contenteditable],.jmsg,.jchat p{-webkit-user-select:text;user-se
 .hv .hv__mg b{position:absolute;bottom:-17px;font-size:11.5px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .hv .hv__mg.on{background:#fff}
 .hv .hv__mg.on svg{fill:#1F63E8;stroke:#1F63E8}
+/* José que reacciona en Avisos: más chico, sin pasar la línea de abajo del título */
+.av-jose{top:16px;height:118px;max-width:36%}
+.av-t{max-width:66%}
+/* Historias: video, tip, quién le dio me gusta */
+.cam__modos{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 104px);display:flex;justify-content:center;gap:8px;z-index:3}
+.cam__modos button{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:13px}
+.ed__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+video.hv__img{object-fit:cover;background:#000}
+.hv__quien{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:18px;background:rgba(7,27,69,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);font-size:13.5px;transition:opacity .2s}
+.hv__quien img{width:38px;height:38px;object-fit:contain;flex:0 0 auto}
+.hv__quien b{font-weight:700}
+.hv__qc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:0 0 auto}
+.hv__qc svg{width:18px;height:18px;fill:#1F63E8;stroke:#1F63E8}
+.hv--pausa .hv__quien{opacity:0}
+/* Videoteca: curso próximamente + guía de José */
+.vt-prox{position:relative;flex:0 0 auto;width:min(260px,72vw);min-height:190px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border-radius:18px;overflow:hidden;text-align:left;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0%,var(--c1) 0%,transparent 60%),linear-gradient(160deg,var(--c2),#041437)}
+.vt-prox img{position:absolute;right:-8px;bottom:0;height:118px;object-fit:contain;opacity:.95}
+.vt-prox small{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF}
+.vt-prox b{font-family:var(--ff-title);font-size:19px;line-height:1.1;max-width:70%}
+.vt-prox span{font-size:12.5px;line-height:1.35;color:#D3E2F7;max-width:62%}
+.vt-prox em{margin-top:auto;font-style:normal;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;background:#fff;color:#0B1F4D}
+.vt-prox--v span{max-width:100%}
+.vt-prox__ic{font-size:30px!important;color:#fff!important}
+/* Registros: extras de José */
+.ex{position:relative;margin-bottom:14px}
+.ex__desl{gap:10px}
+.ex__c{width:min(290px,80vw);padding:14px;border-radius:20px;background:#fff;box-shadow:0 14px 30px -24px rgba(7,27,69,.55);display:flex;flex-direction:column;gap:8px}
+.ex__h{display:flex;align-items:center;gap:10px}
+.ex__h b{flex:1;font-family:var(--ff-title);font-size:17px}
+.ex__h img:last-child{height:52px;width:auto;object-fit:contain}
+.ex__c p{margin:0;font-size:13px;line-height:1.4;color:var(--ink)}
+.ex__c p small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+.ex__ojo{padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#7A4A00!important;font-size:12px!important}
+.ex--bloq .ex__desl{filter:blur(4px);opacity:.6;pointer-events:none}
+.ex__lock{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font-weight:700;font-size:14px;color:var(--ink);background:rgba(242,246,252,.35);border-radius:20px}
