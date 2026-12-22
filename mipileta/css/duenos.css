@@ -968,3 +968,54 @@ input,textarea,[contenteditable],.jmsg,.jchat p{-webkit-user-select:text;user-se
 .btn,.pill,.avatar,.hb,.tirador,.cm-et,.rg-tr,.ch,.hh,.ahora,.nav button,.pc__p,.aest,.cm-li{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
 .btn:active,.pill:active,.avatar:active,.hb:active,.tirador:active,.cm-et:active,.rg-tr:active,.ahora:active,.nav button:active,.aest:active,.cm-li:active{transform:scale(.95)}
 .jbtn.apretando .jcir{transform:scale(1.12);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+
+/* ---------- Chat de José como un chat de IA ---------- */
+.jpanel{top:calc(env(safe-area-inset-top) + 14px);max-height:none;overflow:hidden;padding:12px 12px 10px;
+  background:rgba(242,246,252,.93);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);border:1px solid rgba(255,255,255,.7);transform-origin:50% 100%}
+.jvelo{background:rgba(4,20,55,.35)}
+.jpanel .jose-h{margin:0 0 6px;padding:0 2px 8px;border-bottom:1px solid rgba(7,27,69,.08)}
+.jose-h .av{position:relative;width:44px;height:44px;border:0;overflow:visible;background:none}
+.jose-h .av img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 15%;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(7,27,69,.2)}
+.jose-h__on{position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px #fff}
+.jose-h__t{flex:1;min-width:0}
+.jose-h__t b{font-size:18px!important;line-height:1.1}
+.jose-h__t small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jose-h__b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(7,27,69,.4);flex-shrink:0}
+.jose-h__b svg{width:19px;height:19px}
+.jcuerpo{position:relative;flex:1;min-height:0;display:flex}
+.jpanel .jchat{flex:1;min-height:0;max-height:none;overflow-y:auto;padding:8px 2px 12px;gap:12px}
+.jm-fila{display:flex;align-items:flex-end;gap:8px;max-width:94%}
+.jm__av{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 15%;flex-shrink:0;margin-bottom:2px;box-shadow:0 0 0 1.5px #fff}
+.jm{position:relative}
+.jm--jose{max-width:100%;padding:11px 14px 9px}
+.jm__t p{margin:0 0 6px}.jm__t p:last-child{margin-bottom:0}
+.jm__t ol,.jm__t ul{margin:4px 0 8px;padding-left:20px}.jm__t li{margin:3px 0}
+.jm__t b{font-weight:700}
+.jm__acc{display:none;align-items:center;gap:2px;margin:8px -6px -4px;padding-top:6px;border-top:1px solid rgba(7,27,69,.06)}
+.jm--jose.ver .jm__acc{display:flex}
+.jm__acc button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted);background:none}
+.jm__acc button svg{width:16px;height:16px}
+.jm__acc button.on{color:var(--brand-mid);background:#EEF5FF}
+.jm__acc .jm__no svg{transform:rotate(180deg)}
+.jm__acc .jm__h{margin-left:auto;padding-right:4px}
+.jm__h{display:block;font-size:10.5px;color:var(--muted);text-align:right;margin-top:3px}
+.jm--yo .jm__h{color:rgba(255,255,255,.7)}
+.jm__f{display:block;font-size:13px;opacity:.9;margin-bottom:4px}
+.jcursor{display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;border-radius:2px;background:var(--brand-mid);animation:jcur .8s steps(2) infinite}
+@keyframes jcur{50%{opacity:0}}
+.jbajar{position:absolute;right:8px;bottom:10px;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 8px 20px -8px rgba(7,27,69,.6);opacity:0;transform:translateY(10px) scale(.8);pointer-events:none;transition:opacity .2s,transform .25s}
+.jbajar.on{opacity:1;transform:none;pointer-events:auto}
+.jbajar svg{width:18px;height:18px}
+.jhist{position:absolute;inset:0;background:rgba(242,246,252,.98);border-radius:18px;overflow-y:auto;padding:6px 2px;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.3,1)}
+.jhist.on{opacity:1;transform:none;pointer-events:auto}
+.jhist__h{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+.jhist__h b{font-family:var(--ff-title);font-size:18px}
+.jhist__h button{height:34px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
+.jhist__i{display:flex;align-items:center;gap:6px;margin:0 0 6px;background:#fff;border-radius:14px;padding:4px 4px 4px 12px}
+.jhist__i>button:first-child{flex:1;min-width:0;text-align:left;padding:8px 0;background:none}
+.jhist__i b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jhist__i small{display:block;font-size:11.5px;color:var(--muted)}
+.jhist__x{width:32px;height:32px;border-radius:50%;color:var(--muted);background:none}
+.jpanel .jrap{margin:2px -12px 8px;padding:0 12px 2px}
+.jpanel .jrap:empty{display:none}
+.jpanel .jq:empty{display:none}

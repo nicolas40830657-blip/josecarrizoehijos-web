@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221307">
+<link rel="manifest" href="manifest.webmanifest?v=202612221312">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221307">
-<link rel="stylesheet" href="css/duenos.css?v=202612221307">
+<link rel="stylesheet" href="css/app.css?v=202612221312">
+<link rel="stylesheet" href="css/duenos.css?v=202612221312">
 </head>
 <body>
-<script src="js/splash.js?v=202612221307" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221312" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221307"></script>
+<script src="js/comun.js?v=202612221312"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -454,36 +454,153 @@ function registroRapido(acciones){
 }
 
 // Chat con José: texto y fotos. La función "jose" usa Claude y controla los límites del plan
-var CHAT = [], QUEDAN = null, JOSE_OCUPADO = false;
+var CHAT = [], QUEDAN = null, JOSE_OCUPADO = false, CHATS = [], ESCRIBIENDO = null, VOTOS = {};
+try { CHAT = JSON.parse(localStorage.getItem('dp_chat') || '[]'); CHATS = JSON.parse(localStorage.getItem('dp_chats') || '[]'); VOTOS = JSON.parse(localStorage.getItem('dp_votos') || '{}'); } catch(e){ CHAT = []; CHATS = []; }
+function guardarChat(){ try { localStorage.setItem('dp_chat', JSON.stringify(CHAT.filter(function(m){ return m.rol !== 'reg'; }).map(function(m){ return Object.assign({}, m, { foto: m.foto ? 'x' : null }); }).slice(-60))); localStorage.setItem('dp_chats', JSON.stringify(CHATS.slice(0, 20))); } catch(e){} }
+function saludoChat(){ return { rol: 'jose', ts: Date.now(), texto: '¡Hola' + (NOMBRE ? ', ' + NOMBRE.split(' ')[0] : '') + '! 👋 Soy José. Preguntame lo que quieras de tu pileta, o mandame una foto tal como está y te digo qué le pasa y qué hacer 📸💧' }; }
+function nuevoChat(){
+  if(JOSE_OCUPADO) return;
+  if(CHAT.some(function(m){ return m.rol === 'usuario'; })){
+    var t = CHAT.filter(function(m){ return m.rol === 'usuario' && m.texto; })[0];
+    CHATS.unshift({ id: uid(), titulo: t ? t.texto.slice(0, 60) : 'Foto de la pileta', ts: Date.now(), msgs: CHAT.slice(-60).map(function(m){ return Object.assign({}, m, { foto: m.foto ? 'x' : null }); }) });
+  }
+  CHAT = [saludoChat()]; guardarChat(); verHistorialChat(false); pintarChat(); $('#jT') && $('#jT').focus();
+  if(navigator.vibrate) navigator.vibrate(8);
+}
+function verHistorialChat(si){
+  var h = $('#jhist'); if(!h) return;
+  if(si === undefined) si = !h.classList.contains('on');
+  h.classList.toggle('on', si);
+  if(!si) return;
+  h.innerHTML = '<div class="jhist__h"><b>Conversaciones</b><button data-jnuevo>＋ Nuevo chat</button></div>' +
+    (CHATS.length ? CHATS.map(function(c, i){ var d = new Date(c.ts); return '<div class="jhist__i"><button data-jabrir="' + i + '"><b>' + esc(c.titulo) + '</b><small>' + d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + c.msgs.filter(function(m){ return m.rol === 'usuario'; }).length + ' preguntas</small></button><button class="jhist__x" data-jborrar="' + i + '" aria-label="Borrar">✕</button></div>'; }).join('')
+      : '<p class="muted" style="text-align:center;padding:30px 10px">Todavía no tenés conversaciones guardadas. Cuando empezás un chat nuevo, el anterior queda acá.</p>');
+}
+// Sugerencias para seguir la charla, según de qué habló José
+function sugerencias(t){
+  t = String(t || '').toLowerCase(); var s = [];
+  if(/verde|alga/.test(t)) s.push('¿Cuánto tarda en ponerse cristalina?');
+  if(/cloro/.test(t)) s.push('¿A qué hora conviene ponerlo?');
+  if(/ph|regulador|ácido|acido/.test(t)) s.push('¿Cómo mido el pH?');
+  if(/clarificador|flocul/.test(t)) s.push('¿Cuándo barro el fondo?');
+  if(/filtr|bomba|retrolav/.test(t)) s.push('¿Cuántas horas filtro por día?');
+  if(/lluv/.test(t)) s.push('¿Qué hago después de la lluvia?');
+  s.push('Explicámelo más simple');
+  if(esPago()) s.push('Recordámelo más tarde'); else s.push('Guiame paso a paso');
+  return s.slice(0, 3);
+}
+function hablarTexto(t, b){
+  if(!window.speechSynthesis) return toast('Este celular no lee en voz alta');
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); if(b) b.classList.remove('on'); return; }
+  var u = new SpeechSynthesisUtterance(String(t).replace(/[*#]/g, '').replace(/\p{Extended_Pictographic}/gu, ''));
+  u.lang = 'es-AR'; u.rate = 1.02; var v = speechSynthesis.getVoices().filter(function(x){ return /^es/.test(x.lang); }); if(v.length) u.voice = v.filter(function(x){ return /AR|419|US|MX/.test(x.lang); })[0] || v[0];
+  if(b){ b.classList.add('on'); u.onend = function(){ b.classList.remove('on'); }; }
+  speechSynthesis.speak(u);
+}
 var RAPIDAS = ['Guiame paso a paso', '¿Qué le pasa a mi agua?', '¿Cuánto cloro le pongo?', 'Se me puso verde', '¿Cada cuánto la limpio?', '¿Cómo la paso a invierno?'];
-function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+function md(t){
+  // Markdown chico: **negrita**, *itálica*, listas con 1. o - y párrafos
+  var L = esc(t).split('\n'), out = '', lista = null;
+  var linea = function(x){ return x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*(?!\s)(.+?)\*(?=[\s.,!?)]|$)/g, '$1<i>$2</i>'); };
+  L.forEach(function(x){
+    var mo = x.match(/^\s*(\d+)[.)]\s+(.*)/), mu = x.match(/^\s*[-•]\s+(.*)/);
+    if(mo || mu){ var tipo = mo ? 'ol' : 'ul'; if(lista !== tipo){ if(lista) out += '</' + lista + '>'; out += '<' + tipo + '>'; lista = tipo; } out += '<li>' + linea(mo ? mo[2] : mu[1]) + '</li>'; return; }
+    if(lista){ out += '</' + lista + '>'; lista = null; }
+    out += x.trim() ? '<p>' + linea(x) + '</p>' : '';
+  });
+  if(lista) out += '</' + lista + '>';
+  return out;
+}
+var IC_J = {
+  nuevo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+  copiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  voz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  arriba: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10v11H3V10ZM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.2 21H7"/></svg>',
+  otra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+  bajar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>'
+};
 function abrirJose(opc){
   opc = opc || {};
   clearTimeout(globoT); cerrarGlobo();
-  if(!CHAT.length) CHAT.push({ rol: 'jose', texto: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! 👋 Soy José. Preguntame lo que quieras de tu pileta, o mandame una foto tal como está y te digo qué le pasa y qué hacer 📸💧' });
+  if(!CHAT.length) CHAT.push(saludoChat());
   var pn = $('#jpanel'), yaAbierto = pn.classList.contains('on');
-  pn.innerHTML = ('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José Carrizo</b><small>Piletero de confianza · más de 30 años</small></div></div>' +
-    '<div class="jchat" id="jchat"></div>' +
-    '<div class="desl jrap" id="jrap"><button data-jfoto>📸 Mandale una foto</button>' + RAPIDAS.map(function(r){ return '<button data-jr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>' +
-    '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send"><button type="button" class="jmic" id="jMic" aria-label="Mantené apretado para hablarle a José"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>' +
+  pn.innerHTML = ('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""><i class="jose-h__on"></i></span><div class="jose-h__t"><b>José Carrizo</b><small id="jEstado">En línea · piletero hace más de 30 años</small></div>' +
+      '<button class="jose-h__b" data-jhist aria-label="Conversaciones anteriores">' + IC_J.hist + '</button><button class="jose-h__b" data-jnuevo aria-label="Nuevo chat">' + IC_J.nuevo + '</button></div>' +
+    '<div class="jcuerpo"><div class="jchat" id="jchat"></div><button class="jbajar" id="jBajar" aria-label="Ir al final">' + IC_J.bajar + '</button><div class="jhist" id="jhist"></div></div>' +
+    '<div class="desl jrap" id="jrap"></div>' +
+    '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send"><button type="button" class="jmic" id="jMic" aria-label="Mantené apretado para hablarle a José"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>' +
     '<p class="jq" id="jq"></p>');
-  if(!yaAbierto){ pn.classList.add('on'); $('#jvelo').classList.add('on'); document.body.classList.add('jose-on'); animarDesde($('#jose .jcir'), pn, $('#jvelo'), true); }
-  pintarChat();
+  if(!yaAbierto){
+    pn.classList.add('on'); $('#jvelo').classList.add('on'); document.body.classList.add('jose-on');
+    // Sale como una burbuja desde el botón de José
+    if(pn.animate){
+      pn.animate([{ transform: 'translateY(70px) scale(.12)', opacity: 0, borderRadius: '80px' }, { transform: 'translateY(-8px) scale(1.015)', opacity: 1, borderRadius: '30px', offset: .72 }, { transform: 'none', opacity: 1, borderRadius: '28px' }], { duration: 560, easing: 'cubic-bezier(.2,.9,.3,1)' });
+      $('#jvelo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'forwards' });
+      $$(':scope > *', pn).forEach(function(h, k){ h.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + k * 40, easing: 'ease-out', fill: 'backwards' }); });
+    }
+  }
+  pintarChat(true);
   $('#jF').onsubmit = function(e){ e.preventDefault(); var t = $('#jT').value.trim(); if(t){ $('#jT').value = ''; preguntar(t); } };
-  $('#jrap').onclick = function(e){ var b = e.target.closest('[data-jr]'); if(b) preguntar(b.dataset.jr); };
-  $('#jF [data-jfoto]').onclick = $('#jrap [data-jfoto]').onclick = function(){ mandarFoto(); };
+  $('#jrap').onclick = function(e){ var b = e.target.closest('[data-jr]'); if(b) preguntar(b.dataset.jr); else if(e.target.closest('[data-jfoto]')) mandarFoto(); };
+  $('#jF [data-jfoto]').onclick = function(){ mandarFoto(); };
+  var ch = $('#jchat'); ch.onscroll = function(){ $('#jBajar').classList.toggle('on', ch.scrollHeight - ch.scrollTop - ch.clientHeight > 140); };
+  $('#jBajar').onclick = function(){ ch.scrollTo({ top: ch.scrollHeight, behavior: 'smooth' }); };
+  pn.onclick = function(e){
+    var b;
+    if(e.target.closest('[data-jnuevo]')) return nuevoChat();
+    if(e.target.closest('[data-jhist]')) return verHistorialChat();
+    if((b = e.target.closest('[data-jabrir]'))){ var c = CHATS.splice(+b.dataset.jabrir, 1)[0]; nuevoChat(); CHAT = c.msgs; guardarChat(); return pintarChat(true); }
+    if((b = e.target.closest('[data-jborrar]'))){ CHATS.splice(+b.dataset.jborrar, 1); guardarChat(); return verHistorialChat(true); }
+    if((b = e.target.closest('[data-jcopiar]'))){ var m = CHAT[+b.dataset.jcopiar]; if(navigator.clipboard) navigator.clipboard.writeText(m.texto).then(function(){ toast('Copiado'); }); return; }
+    if((b = e.target.closest('[data-jvoz]'))) return hablarTexto(CHAT[+b.dataset.jvoz].texto, b);
+    if((b = e.target.closest('[data-jvoto]'))){ var x = b.dataset.jvoto.split('|'), mm = CHAT[+x[0]]; mm.voto = mm.voto === x[1] ? null : x[1]; guardarChat(); if(mm.voto === 'no') toast('Gracias, José lo va a tener en cuenta'); return pintarChat(); }
+    if(e.target.closest('[data-jotra]')) return regenerar();
+    if((b = e.target.closest('.jm--jose'))){ if(ESCRIBIENDO){ ESCRIBIENDO.fin(); return; } b.classList.toggle('ver'); }
+  };
   if(opc.foto) setTimeout(mandarFoto, 300);
   mantenerParaHablar($('#jMic'), function(txt){ preguntar(txt); });
 }
-function pintarChat(){
+function regenerar(){
+  if(JOSE_OCUPADO) return;
+  for(var i = CHAT.length - 1; i >= 0; i--){ if(CHAT[i].rol === 'usuario'){ var u = CHAT[i]; CHAT = CHAT.slice(0, i); guardarChat(); return preguntar(u.texto || 'Mirá cómo está mi pileta', null, true); } }
+}
+function horaDe(ts){ if(!ts) return ''; var d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function pintarChat(abajo){
   var c = $('#jchat'); if(!c) return;
-  c.innerHTML = CHAT.map(function(m){
+  var cerca = abajo || c.scrollHeight - c.scrollTop - c.clientHeight < 160;
+  var ultJ = -1; CHAT.forEach(function(m, i){ if(m.rol === 'jose') ultJ = i; });
+  c.innerHTML = CHAT.map(function(m, i){
     if(m.rol === 'reg') return '<div class="jreg"><span>¿Lo anoto en Registros?</span><b>pH ' + n1(m.ph) + ' · cloro ' + n1(m.cl) + ' ppm</b><button class="btn btn--sm btn--brand" data-janota="' + m.ph + '|' + m.cl + '">Anotalo</button></div>';
     if(m.rol === 'sus') return '<div class="jsus"><b>' + esc(m.texto) + '</b><span>Con la suscripción José te acompaña casi sin límite, con diagnóstico por foto, Los 12 pasos del piletero y la videoteca 💙</span><button class="btn btn--sm" data-jsus style="background:#fff;color:var(--ink)">Suscribirme · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes</button></div>';
-    return '<div class="jm' + (m.rol === 'usuario' ? ' jm--yo' : '') + '">' + (m.foto ? '<img src="' + m.foto + '" alt="Foto de tu pileta">' : '') + (m.texto ? '<span>' + md(m.texto) + '</span>' : '') + '</div>';
-  }).join('') + (JOSE_OCUPADO ? '<div class="jm jm--esc"><i></i><i></i><i></i></div>' : '');
-  c.scrollTop = c.scrollHeight;
-  var q = $('#jq'); if(q) q.textContent = PLAN.plan === 'gratis' && QUEDAN ? 'Plan gratis: te quedan ' + QUEDAN.consultas + ' consultas y ' + QUEDAN.fotos + (QUEDAN.fotos === 1 ? ' foto' : ' fotos') + ' este mes' : PLAN.plan === 'gratis' ? 'Plan gratis: 5 consultas y 1 diagnóstico por foto por mes' : '';
+    if(m.rol === 'usuario') return '<div class="jm jm--yo">' + (m.foto ? (m.foto === 'x' ? '<span class="jm__f">📷 Foto de la pileta</span>' : '<img src="' + m.foto + '" alt="Foto de tu pileta">') : '') + (m.texto ? '<div class="jm__t">' + md(m.texto) + '</div>' : '') + '<small class="jm__h">' + horaDe(m.ts) + '</small></div>';
+    var ult = i === ultJ && i > 0;
+    return '<div class="jm-fila"><img class="jm__av" src="' + JOSE_IMG + '" alt=""><div class="jm jm--jose' + (ult ? ' ver' : '') + '" data-i="' + i + '"><div class="jm__t">' + md(m.texto || '') + '</div>' +
+      (i > 0 ? '<div class="jm__acc"><button data-jcopiar="' + i + '" aria-label="Copiar">' + IC_J.copiar + '</button><button data-jvoz="' + i + '" aria-label="Escuchar">' + IC_J.voz + '</button>' +
+        '<button data-jvoto="' + i + '|si" class="' + (m.voto === 'si' ? 'on' : '') + '" aria-label="Me sirvió">' + IC_J.arriba + '</button><button data-jvoto="' + i + '|no" class="jm__no' + (m.voto === 'no' ? ' on' : '') + '" aria-label="No me sirvió">' + IC_J.arriba + '</button>' +
+        (ult ? '<button data-jotra aria-label="Otra respuesta">' + IC_J.otra + '</button>' : '') + '<small class="jm__h">' + horaDe(m.ts) + '</small></div>' : '') + '</div></div>';
+  }).join('') + (JOSE_OCUPADO ? '<div class="jm-fila"><img class="jm__av" src="' + JOSE_IMG + '" alt=""><div class="jm jm--esc"><i></i><i></i><i></i></div></div>' : '');
+  // Sugerencias: al empezar, las preguntas rápidas; después de cada respuesta, para seguir la charla
+  var rap = $('#jrap');
+  if(rap){ var hay = CHAT.some(function(m){ return m.rol === 'usuario'; }), sug = hay && !JOSE_OCUPADO && ultJ >= 0 ? sugerencias(CHAT[ultJ].texto) : RAPIDAS;
+    rap.innerHTML = (JOSE_OCUPADO ? '' : (hay ? '' : '<button data-jfoto>📸 Mandale una foto</button>') + sug.map(function(r){ return '<button data-jr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('')); }
+  $('#jEstado') && ($('#jEstado').textContent = JOSE_OCUPADO ? 'Escribiendo…' : 'En línea · piletero hace más de 30 años');
+  if(cerca) c.scrollTop = c.scrollHeight;
+  var q = $('#jq'); if(q) q.textContent = PLAN.plan === 'gratis' && QUEDAN ? 'Plan gratis: te quedan ' + QUEDAN.consultas + ' consultas y ' + QUEDAN.fotos + (QUEDAN.fotos === 1 ? ' foto' : ' fotos') + ' este mes' : PLAN.plan === 'gratis' ? 'Plan gratis: 5 consultas y 1 foto por mes' : '';
+  guardarChat();
+}
+// La respuesta de José aparece de a poco, como escribiendo (tocándola se completa)
+function escribirRespuesta(i){
+  var el = $('#jchat .jm[data-i="' + i + '"] .jm__t'); if(!el) return;
+  var full = CHAT[i].texto || '', pal = full.split(/(\s+)/), k = 0, c = $('#jchat');
+  var fin = function(){ clearInterval(t); ESCRIBIENDO = null; el.innerHTML = md(full); var b = el.parentNode; b.classList.add('ver'); };
+  ESCRIBIENDO = { fin: fin };
+  el.parentNode.classList.remove('ver');
+  var t = setInterval(function(){
+    k += 2; el.innerHTML = md(pal.slice(0, k).join('')) + '<span class="jcursor"></span>';
+    if(c && c.scrollHeight - c.scrollTop - c.clientHeight < 200) c.scrollTop = c.scrollHeight;
+    if(k >= pal.length) fin();
+  }, 28);
 }
 function mandarFoto(){
   pedirFoto(function(blob){
@@ -492,10 +609,13 @@ function mandarFoto(){
     r.readAsDataURL(blob);
   }, 1000);
 }
-function preguntar(texto, foto){
+function preguntar(texto, foto, otraVez){
   if(JOSE_OCUPADO) return;
-  CHAT.push({ rol: 'usuario', texto: texto, foto: foto ? URL.createObjectURL(foto.blob) : null });
-  JOSE_OCUPADO = true; pintarChat();
+  if(ESCRIBIENDO) ESCRIBIENDO.fin();
+  verHistorialChat(false);
+  CHAT.push({ rol: 'usuario', ts: Date.now(), texto: texto, foto: foto ? URL.createObjectURL(foto.blob) : null });
+  if(navigator.vibrate) navigator.vibrate(6);
+  JOSE_OCUPADO = true; pintarChat(true);
   var hist = CHAT.filter(function(m){ return m.rol === 'usuario' || m.rol === 'jose'; }).slice(-10).map(function(m){ return { rol: m.rol === 'jose' ? 'jose' : 'usuario', texto: m.texto || '' }; });
   var pr = DEMO ? new Promise(function(ok){ setTimeout(function(){ ok({ data: respuestaDemo(texto, !!foto) }); }, 1100); })
     : sb.functions.invoke('jose', { body: { mensajes: hist, foto: foto ? foto.b64 : null } });
@@ -505,10 +625,11 @@ function preguntar(texto, foto){
     if(r.error && !d.limite){ var ctx = r.error.context; return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function(x){ throw new Error(x && x.error === 'sin_clave' ? 'clave' : 'red'); }); }
     if(d.quedan) QUEDAN = d.quedan;
     if(d.limite){ CHAT.push({ rol: 'sus', texto: d.que === 'fotos' ? 'Ya usaste tu diagnóstico por foto gratis de este mes 📸' : 'Ya usaste tus 5 consultas gratis de este mes 😉' }); return pintarChat(); }
-    CHAT.push({ rol: 'jose', texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' });
+    CHAT.push({ rol: 'jose', ts: Date.now(), texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' });
+    var iJ = CHAT.length - 1;
     var mp = String(texto).toLowerCase().replace(/,/g, '.').match(/ph[^\d]{0,12}(\d(?:\.\d{1,2})?)/), mc = String(texto).toLowerCase().replace(/,/g, '.').match(/cloro[^\d]{0,12}(\d{1,2}(?:\.\d{1,2})?)/);
     if(esPago() && mp && mc && +mp[1] >= 6 && +mp[1] <= 9 && +mc[1] <= 10 && PILETA && PILETA.id) CHAT.push({ rol: 'reg', ph: +mp[1], cl: +mc[1] });
-    pintarChat();
+    pintarChat(true); escribirRespuesta(iJ);
     if(foto && d.texto) guardarDiagnostico(foto.blob, d.texto);
   }).catch(function(e){
     JOSE_OCUPADO = false;
@@ -2220,8 +2341,12 @@ mantenerParaHablar($('#jose'), function(txt){ abrirJose(); preguntar(txt); }, tr
 $('#jvelo').onclick = function(){ cerrarJose(); };
 var JCERRANDO = false;
 function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) return; JCERRANDO = true;
-  animarDesde($('#jose .jcir'), $('#jpanel'), $('#jvelo'), false, function(){ JCERRANDO = false; $('#jpanel').classList.remove('on'); $('#jvelo').classList.remove('on'); document.body.classList.remove('jose-on');
-    if(GLOBO_PENDIENTE){ var g = GLOBO_PENDIENTE; GLOBO_PENDIENTE = null; setTimeout(function(){ globo(g); }, 600); } }); }
+  if(window.speechSynthesis) speechSynthesis.cancel(); if(ESCRIBIENDO) ESCRIBIENDO.fin();
+  var pn = $('#jpanel'), listo = function(){ JCERRANDO = false; $('#jpanel').classList.remove('on'); $('#jvelo').classList.remove('on'); document.body.classList.remove('jose-on');
+    if(GLOBO_PENDIENTE){ var g = GLOBO_PENDIENTE; GLOBO_PENDIENTE = null; setTimeout(function(){ globo(g); }, 600); } };
+  if(!pn.animate) return listo();
+  $('#jvelo').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' });
+  pn.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(60px) scale(.15)', opacity: 0, borderRadius: '80px' }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,0)' }).onfinish = listo; }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
 document.addEventListener('click', function(e){ if(e.target.closest('#ahora')) climaClick(); });
