@@ -1185,3 +1185,20 @@ input,textarea,[contenteditable],.jmsg,.jchat p{-webkit-user-select:text;user-se
 .btn--ghost{background:#EEF3FA;color:var(--ink)}
 .sec-h--sigue h2,.sec-h--sigue .pill{white-space:nowrap}
 .plan__chips{max-width:92%}
+/* ---------- Visor de historias como Instagram: pausa, arrastre y cambio de persona ---------- */
+#hv{touch-action:none;-webkit-user-select:none;user-select:none}
+.hv__in{position:absolute;inset:0;transform:translate(var(--hx,0),var(--hy,0));will-change:transform}
+.hv__bars,.hv__top,.hv__pie,.hv__ok,.hv__mg{transition:opacity .2s}
+.hv--pausa .hv__bars,.hv--pausa .hv__top,.hv--pausa .hv__pie,.hv--pausa .hv__ok,.hv--pausa .hv__mg{opacity:0}
+.hv--arrastra .hv__in{border-radius:22px;overflow:hidden}
+.hv--de-der .hv__in{animation:hvDer .32s cubic-bezier(.2,.8,.2,1)}
+.hv--de-izq .hv__in{animation:hvIzq .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes hvDer{from{transform:translateX(60%) scale(.92);opacity:.3}}
+@keyframes hvIzq{from{transform:translateX(-60%) scale(.92);opacity:.3}}
+/* Me gusta: círculo con corazón azul debajo de la X */
+.hv .hv__mg{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 74px);right:12px;margin:0;width:48px;height:48px;padding:0!important;border-radius:50%;flex-direction:column;justify-content:center;gap:0;
+  background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);color:#fff}
+.hv .hv__mg svg{width:24px;height:24px;stroke:#fff;stroke-width:2;fill:none}
+.hv .hv__mg b{position:absolute;bottom:-17px;font-size:11.5px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.hv .hv__mg.on{background:#fff}
+.hv .hv__mg.on svg{fill:#1F63E8;stroke:#1F63E8}
