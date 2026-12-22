@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221214">
+<link rel="manifest" href="manifest.webmanifest?v=202612221231">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221214">
-<link rel="stylesheet" href="css/duenos.css?v=202612221214">
+<link rel="stylesheet" href="css/app.css?v=202612221231">
+<link rel="stylesheet" href="css/duenos.css?v=202612221231">
 </head>
 <body>
-<script src="js/splash.js?v=202612221214" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221231" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -93,12 +93,12 @@
   <nav class="nav" aria-label="Secciones">
     <button class="on" data-tab="inicio" aria-label="Mi pileta" title="Mi pileta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7c1.7 0 1.7-1.5 3.3-1.5S7 7 8.7 7s1.6-1.5 3.3-1.5S13.7 7 15.3 7 17 5.5 18.7 5.5 20.3 7 22 7M2 12.5c1.7 0 1.7-1.5 3.3-1.5S7 12.5 8.7 12.5 10.3 11 12 11s1.7 1.5 3.3 1.5S17 11 18.7 11s1.6 1.5 3.3 1.5M2 18c1.7 0 1.7-1.5 3.3-1.5S7 18 8.7 18s1.6-1.5 3.3-1.5S13.7 18 15.3 18 17 16.5 18.7 16.5 20.3 18 22 18"/></svg></button>
     <button data-tab="registros" aria-label="Registros" title="Registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.6 18.4A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3.1L14 9.2V3M6.8 15h10.4"/><circle cx="11" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17.5" r=".6" fill="currentColor"/></svg></button>
-    <button class="jbtn" id="jose" aria-label="Hablar con José Carrizo" title="José Carrizo"><span class="jcir"><img src="img/jose-cabeza-azul-c.png" alt=""></span></button>
+    <button class="jbtn" id="jose" aria-label="Hablar con José Carrizo" title="José Carrizo"><span class="jcir"><img src="img/jose/cara-agente.webp" alt=""></span></button>
     <button data-tab="avisos" aria-label="Avisos" title="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></button>
     <button data-tab="videoteca" aria-label="Videoteca" title="Videoteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></button>
   </nav>
 
-  <div class="globo" id="globo" role="status"><img class="globo__j" src="img/jose-cabeza-azul-c.png" alt="José Carrizo"><div class="globo__c"><span id="globoT"></span><div class="globo__a" id="globoA"></div></div><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="globo" id="globo" role="status"><img class="globo__j" id="globoJ" src="img/jose/cara.webp" alt="José Carrizo"><div class="globo__c"><span id="globoT"></span><div class="globo__a" id="globoA"></div></div><button class="x" id="globoX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
 
 <div class="perfil" id="perfil" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="perfil__v" id="perfilV"></div><div class="perfil__p" id="perfilP"></div></div>
@@ -110,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221214"></script>
+<script src="js/comun.js?v=202612221231"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -206,28 +206,28 @@ function hojaSuscripcion(titulo, texto){
 
 /* ---------- Suscripción: todo lo que incluye, antes de ir a Mercado Pago ---------- */
 var BENEFICIOS = [
-  ['💬', 'José, sin límite', 'Preguntale lo que quieras, cuando quieras. Te guía paso a paso, con cantidades para tus m³.'],
-  ['📸', 'Diagnóstico por foto', 'Le mandás una foto del agua y te dice qué tiene y cómo dejarla cristalina. Sin límite.'],
-  ['🧭', 'El camino de José', 'Aprendé Los 12 pasos del piletero practicando en tu pileta, de a uno, hasta que te salga solo.'],
-  ['🎬', 'Los 12 pasos y la videoteca', 'Todos los videos de José Carrizo e Hijos, y lo que vayamos sumando.'],
-  ['🧪', 'José calcula tu agua', 'Con tu última medición, el clima y lo que le pusiste, sabe cómo está el pH y el cloro hoy.'],
-  ['🔔', 'Avisos que piensan por vos', 'Cuándo medir, cuándo limpiar, si va a llover, si se te acaba el cloro. José te avisa.'],
-  ['📈', 'Todo tu año, guardado', 'Historial completo y gráficos de la química del agua y de los productos.'],
-  ['👨‍👩‍👧', 'Toda la familia', 'Hasta 5 personas cuidando la misma pileta, con todas las funciones.'],
-  ['📲', 'Historias sin límite', 'Compartí cómo quedó tu pileta con la comunidad.']
+  ['b-chat', 'José, sin límite', 'Preguntale lo que quieras, cuando quieras. Te guía paso a paso, con cantidades para tus m³.'],
+  ['b-foto', 'Diagnóstico por foto', 'Le mandás una foto del agua y te dice qué tiene y cómo dejarla cristalina. Sin límite.'],
+  ['b-camino', 'El camino de José', 'Aprendé Los 12 pasos del piletero practicando en tu pileta, de a uno, hasta que te salga solo.'],
+  ['b-video', 'Los 12 pasos y la videoteca', 'Todos los videos de José Carrizo e Hijos, y lo que vayamos sumando.'],
+  ['b-calcula', 'José calcula tu agua', 'Con tu última medición, el clima y lo que le pusiste, sabe cómo está el pH y el cloro hoy.'],
+  ['b-avisos', 'Avisos que piensan por vos', 'Cuándo medir, cuándo limpiar, si va a llover, si se te acaba el cloro. José te avisa.'],
+  ['b-anio', 'Todo tu año, guardado', 'Historial completo y gráficos de la química del agua y de los productos.'],
+  ['b-familia', 'Toda la familia', 'Hasta 5 personas cuidando la misma pileta, con todas las funciones.'],
+  ['b-historias', 'Historias sin límite', 'Compartí cómo quedó tu pileta con la comunidad.']
 ];
 function hojaPlanCompleto(){
   if($('#jpanel').classList.contains('on')) cerrarJose();
   var invNow = inv();
   sheet('<div class="pc">' +
-    '<div class="pc__top"><span class="sug__j pc__j"><img src="' + JOSE_IMG + '" alt=""></span><small class="rg-k">Suscripción Mi pileta</small>' +
+    '<div class="pc__top"><img class="pc__jose" src="' + st('brazos') + '" alt="José Carrizo"><small class="rg-k">Suscripción Mi pileta</small>' +
     '<h2 class="pc__h">José Carrizo<br><span class="et">hace por vos</span></h2>' +
     '<p class="pc__s">Un piletero de más de 30 años en tu bolsillo, por lo que sale una visita.</p></div>' +
     '<div class="pc__precios">' +
       '<div class="pc__p' + (invNow ? '' : ' on') + '"><small>☀️ Temporada</small><b>' + peso(PRECIO.verano) + '</b><span>por mes</span></div>' +
       '<div class="pc__p' + (invNow ? ' on' : '') + '"><small>❄️ Modo invierno</small><b>' + peso(PRECIO.invierno) + '</b><span>la mitad, mientras está tapada</span></div>' +
     '</div>' +
-    '<div class="pc__l">' + BENEFICIOS.map(function(b, i){ return '<div class="pc__i" style="--i:' + i + '"><span class="pc__ic">' + b[0] + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
+    '<div class="pc__l">' + BENEFICIOS.map(function(b, i){ return '<div class="pc__i" style="--i:' + i + '"><span class="pc__ic"><img src="' + st(b[0]) + '" alt="" loading="lazy"></span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
     '<p class="pc__nota">Cuando pasás tu pileta a modo invierno, la suscripción baja sola a ' + peso(PRECIO.invierno) + ' desde el próximo cobro. Cancelás cuando quieras desde Mercado Pago.</p>' +
     '<div class="pc__pago" id="pcPago" hidden><h3>Confirmá tu <em>suscripción</em></h3>' +
       '<div class="pc__res"><span>' + (invNow ? 'Mi pileta · Modo invierno' : 'Mi pileta · José Carrizo') + '</span><b>' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + ' <small>por mes</small></b></div>' +
@@ -271,7 +271,7 @@ function mostrarPago(){
             if(d.plan) PLAN = d.plan; CATALOGO = null;
             cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
             if(navigator.vibrate) navigator.vibrate([20, 60, 20]);
-            setTimeout(function(){ globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6500, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }, 500);
+            setTimeout(function(){ globo({ st: 'festeja', t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6500, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }, 500);
           }).catch(function(e){
             toast(/rejected|rechaz|insufficient|fondos/i.test(e.message) ? 'La tarjeta fue rechazada. Probá con otra o pagá con tu cuenta de Mercado Pago.' : 'No se pudo confirmar: ' + e.message);
             throw e;
@@ -307,7 +307,7 @@ function volverDeMP(){
   var intento = function(n){
     sb.functions.invoke('mp-suscribir', { body: { accion: 'estado' } }).then(function(r){
       var d = r.data || {};
-      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; CATALOGO = null; pintar(); return globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6000, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }
+      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; CATALOGO = null; pintar(); return globo({ st: 'festeja', t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6000, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }
       if(n < 4) return setTimeout(function(){ intento(n + 1); }, 4000);
       toast('Mercado Pago todavía está procesando el pago. En unos minutos se activa solo.');
     });
@@ -400,6 +400,7 @@ function globo(m){
   if(!globoPermitido(m)) return;
   GLOBO = m; if(m.k) DICHOS[m.k] = Date.now();
   $('#globoT').textContent = m.t;
+  var gs = stDe(m), gj = $('#globoJ'); gj.src = gs ? st(gs) : JOSE_IMG; gj.classList.toggle('globo__j--st', !!gs);
   $('#globoA').innerHTML = (m.acc || []).map(function(a, i){ return '<button data-ga="' + i + '">' + esc(a.l) + '</button>'; }).join('');
   $('#globo').classList.add('on'); $('#jose').classList.add('habla');
   clearTimeout(globoT); globoT = setTimeout(cerrarGlobo, m.dur || (m.p >= 100 ? 12000 : (m.acc && m.acc.length) ? 6000 : 3500));
@@ -934,10 +935,10 @@ function pintarCamino(){
   if(!PILETA || !PILETA.id){ c.innerHTML = ''; return; }
   var e = etapaActual(), n = hechas(), tot = CAMINO.length;
   var barra = '<div class="cm-seg">' + CAMINO.map(function(x){ var h = AVANCE[x.id] && AVANCE[x.id].practicado; return '<i class="' + (h ? 'h' : e && x.id === e.id ? 'a' : '') + '"></i>'; }).join('') + '</div>';
-  if(!e){ c.innerHTML = '<button class="cm cm--fin" data-cm="todo"><div class="cm-h"><b>El camino de José</b><small>' + tot + '/' + tot + '</small></div>' + barra + '<p class="cm-t">🏆 Completaste el camino. ¡Ya sos tu propio piletero!</p></button>'; return; }
+  if(!e){ c.innerHTML = '<button class="cm cm--fin" data-cm="todo"><div class="cm-h"><b>El camino de José</b><small>' + tot + '/' + tot + '</small></div>' + barra + '<div class="cm-et"><img class="cm-jose" src="' + st('trofeo') + '" alt=""><p class="cm-t">Completaste el camino. ¡Ya sos tu propio piletero!</p></div></button>'; return; }
   var libre = etapaLibre(e);
   c.innerHTML = '<div class="cm' + (libre ? '' : ' cm--bloq') + '"><div class="cm-h"><b>El camino de José</b><button class="cm-todo" data-cm="todo">' + n + '/' + tot + ' · ver todo</button></div>' + barra +
-    '<button class="cm-et" data-cm="' + esc(e.id) + '"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><span class="cm-et__b"><small>' + (n === 0 ? 'Empezá acá' : 'Te toca hoy') + '</small><b>' + esc(e.titulo) + '</b><span>' + esc(e.texto) + '</span></span></button>' +
+    '<button class="cm-et" data-cm="' + esc(e.id) + '"><img class="cm-jose" src="' + st(n === 0 ? 'saluda' : 'camina') + '" alt=""><span class="cm-et__b"><small>' + (n === 0 ? 'Empezá acá' : 'Te toca hoy') + '</small><b>' + esc(e.titulo) + '</b><span>' + esc(e.texto) + '</span></span></button>' +
     (libre ? '<div class="cm-bts">' + (e.clase_orden != null ? '<button class="btn btn--sm btn--ghost" data-cmv="' + esc(e.id) + '">▶ Ver el paso</button>' : '') + '<button class="btn btn--sm btn--brand" data-cmok="' + esc(e.id) + '">✓ Lo practiqué</button></div>'
       : '<button class="cm-lock" data-cmsus>🔒 Seguí el camino con la suscripción</button>') + '</div>';
 }
@@ -945,7 +946,8 @@ function verEtapa(id){
   var e = CAMINO.filter(function(x){ return x.id === id; })[0]; if(!e) return;
   if(!etapaLibre(e)) return hojaCaminoSus();
   var hecha = AVANCE[e.id] && AVANCE[e.id].practicado;
-  sheet('<div class="cm-hoja"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><small class="rg-k">El camino de José · ' + (e.orden + 1) + ' de ' + CAMINO.length + '</small><h2>' + esc(e.titulo) + '</h2>' +
+  var STE = { inicio: 'saluda', p01: 'brazos', p02: 'sacahojas', p03: 'piensa', p04: 'ok', p05: 'camina', p06: 'guino', p07: 'pulgar', p08: 'barre', p09: 'ok', p10: 'soplador', p11: 'b-calcula', p12: 'cloro', fin: 'trofeo' };
+  sheet('<div class="cm-hoja"><img class="cm-hoja__jose" src="' + st(STE[e.id] || 'brazos') + '" alt=""><small class="rg-k">El camino de José · ' + (e.orden + 1) + ' de ' + CAMINO.length + '</small><h2>' + esc(e.titulo) + '</h2>' +
     '<p class="cm-hoja__t">' + esc(e.texto) + '</p>' +
     (e.tip ? '<div class="cm-tip"><b>💡 El secreto de José</b><span>' + esc(e.tip) + '</span></div>' : '') +
     '<div class="cm-tip cm-tip--p"><b>🧰 Tu práctica</b><span>' + esc(e.practica) + '</span></div>' +
@@ -982,7 +984,7 @@ function practicado(id){
     cerrarSheet(); pintarCamino(); if(navigator.vibrate) navigator.vibrate([12, 40, 12]);
     var sig = etapaActual();
     var msg = sig ? '¡Muy bien! 💪 ' + e.titulo.replace(/^Paso \d+ · /, '') + ', hecho. Practicalo unas veces más y cuando quieras seguimos con ' + sig.titulo.replace(' · ', ': ') + '.' : '¡Terminaste el camino! 🏆 Ya sos tu propio piletero.';
-    setTimeout(function(){ globo({ t: msg, p: 99, dur: 5200, libre: true, acc: REG_CAMINO[id] || /p1[12]|fin/.test(id) ? [{ l: 'Anotarlo en Registros', f: formRegistro }] : [] }); }, 500);
+    setTimeout(function(){ globo({ t: msg, st: sig ? 'festeja' : 'trofeo', p: 99, dur: 5200, libre: true, acc: REG_CAMINO[id] || /p1[12]|fin/.test(id) ? [{ l: 'Anotarlo en Registros', f: formRegistro }] : [] }); }, 500);
   }).catch(function(err){ toast('No se pudo guardar: ' + (err.message || err)); });
 }
 document.addEventListener('click', function(ev){
@@ -1060,7 +1062,7 @@ function guardarMedicion(ph, cl){
     if(r.error) throw r.error; REGS.unshift(r.data); cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
     var ep = estadoPh(ph), ec = estadoCl(cl), ok = ep[1] === 'ok' && ec[1] === 'ok';
     toast('Medición anotada');
-    setTimeout(function(){ globo({ t: ok ? '¡Bárbaro! pH ' + n1(ph) + ' y cloro ' + n1(cl) + ': el agua está en su punto 👌' : (ph > 7.6 ? 'El pH te dio ' + n1(ph) + ': bajalo primero con regulador y después el cloro, cada uno en su balde. ' : '') + (cl < 1 ? 'El cloro está bajo: poné cloro granulado al atardecer.' : cl > 3 ? 'El cloro está alto: esperá a que baje antes de meterte.' : ''), p: 99, dur: 5600, libre: true, acc: ok ? [] : [{ l: 'Preguntale a José', f: function(){ abrirJose(); } }] }); }, 600);
+    setTimeout(function(){ globo({ st: ok ? 'pulgar' : (cl < 1 ? 'cloro' : 'alto'), t: ok ? '¡Bárbaro! pH ' + n1(ph) + ' y cloro ' + n1(cl) + ': el agua está en su punto 👌' : (ph > 7.6 ? 'El pH te dio ' + n1(ph) + ': bajalo primero con regulador y después el cloro, cada uno en su balde. ' : '') + (cl < 1 ? 'El cloro está bajo: poné cloro granulado al atardecer.' : cl > 3 ? 'El cloro está alto: esperá a que baje antes de meterte.' : ''), p: 99, dur: 5600, libre: true, acc: ok ? [] : [{ l: 'Preguntale a José', f: function(){ abrirJose(); } }] }); }, 600);
   }).catch(function(e){ toast('No se pudo guardar: ' + (e.message || e)); });
 }
 document.addEventListener('click', function(ev){
@@ -1217,7 +1219,7 @@ function pintarRegistros(){
         '<span class="rg-mv">' + (prods || '') + (acc ? '<small>' + esc(acc) + '</small>' : '') + (!prods && !acc && r.nota ? '<small>' + esc(r.nota) + '</small>' : '') + '</span>' +
         '<span class="rg-num"><b class="' + (r.ph != null && (r.ph < 7.2 || r.ph > 7.6) ? 'txt-mal' : '') + '">' + (r.ph != null ? fmt(r.ph, 1) : '·') + '</b></span>' +
         '<span class="rg-num"><b class="' + (r.cloro != null && (r.cloro < 1 || r.cloro > 3) ? 'txt-mal' : '') + '">' + (r.cloro != null ? fmt(r.cloro, 1) : '·') + '</b></span></div>';
-    }).join('') + '</div>' : '<div class="rg-vacio"><p>Todavía no hay registros en este período. Cada vez que limpiás, medís o le ponés algo a la pileta, anotalo: en un mes vas a tener tus números.</p><button class="btn btn--sm btn--brand" data-avreg>Registrar lo que hice hoy</button></div>') +
+    }).join('') + '</div>' : '<div class="rg-vacio"><img class="rg-jose" src="' + st('pulgar') + '" alt=""><p>Todavía no hay registros en este período. Cada vez que limpiás, medís o le ponés algo a la pileta, anotalo: en un mes vas a tener tus números.</p><button class="btn btn--sm btn--brand" data-avreg>Registrar lo que hice hoy</button></div>') +
     (!pago ? '<button class="rg-lock" id="rgSus">🔒 Con la suscripción ves todo tu historial, no solo el último mes</button>' : '') + '</div>';
   h += '<p class="rg-pie">Valores de referencia: pH 7,2 a 7,6 · cloro libre 1 a 3 ppm. Las dosis son orientativas: confirmalas con la etiqueta. Nunca mezcles cloro con regulador de pH.</p>';
   c.innerHTML = h;
@@ -1425,7 +1427,11 @@ function cargarLikes(lista){
 try { VISTAS = JSON.parse(localStorage.getItem('dp_vistas') || '{}'); } catch(e){}
 function guardarVistas(){ try { localStorage.setItem('dp_vistas', JSON.stringify(VISTAS)); } catch(e){} }
 var MAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M12 5v14M5 12h14"/></svg>';
-var JOSE_IMG = 'img/jose-cabeza-azul-c.png';
+var JOSE_IMG = 'img/jose/cara.webp';
+// Stickers de José (fotos de José ilustradas): se usan en la suscripción, el camino y las burbujitas
+function st(n){ return 'img/jose/' + n + '.webp'; }
+var ST_K = [[/^(hola|nuevo)/, 'saluda'], [/^(av|avp)/, 'b-avisos'], [/^limp/, 'barre'], [/^inv/, 'invierno'], [/^(ph|est|medhoy|med)/, 'b-calcula'], [/^cl/, 'cloro'], [/^foto/, 'b-foto'], [/^prod/, 'cloro'], [/^bien/, 'festeja'], [/^clima/, 'piensa'], [/^camino/, 'camina'], [/^muestra/, 'piensa']];
+function stDe(m){ if(m.st) return m.st; if(/mezcl/i.test(m.t || '')) return 'alto'; var k = m.k || ''; for(var i = 0; i < ST_K.length; i++) if(ST_K[i][0].test(k)) return ST_K[i][1]; return /^tip/.test(k) ? 'ok' : null; }
 function historiasVisibles(){ return HIST.filter(function(h){ return !(h.solo_gratis && PLAN.plan !== 'gratis'); }); }
 function grupos(){   // una burbuja por persona; José primero
   var g = [], idx = {};

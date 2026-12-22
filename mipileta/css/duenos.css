@@ -878,7 +878,7 @@ body.jose-on .voz{bottom:auto;top:calc(env(safe-area-inset-top) + 16px)}
 .lin--r{border-top-color:#0B1F4D}
 
 /* ---------- Hoja de la suscripción ---------- */
-.sheet--plan .sheet__p{max-height:96vh;background:linear-gradient(180deg,#0B1F4D 0,#12306F 300px,var(--bg) 300px);background-attachment:local}
+.sheet--plan .sheet__p{max-height:96vh;background:linear-gradient(180deg,#0B1F4D 0,#12306F 390px,var(--bg) 390px);background-attachment:local}
 .sheet--plan .grab{background:rgba(255,255,255,.4)}
 .pc__top{color:#fff;text-align:center;padding:6px 4px 18px}
 .pc__j{width:64px;height:64px;margin:0 auto 10px;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
@@ -914,3 +914,19 @@ body.jose-on .voz{bottom:auto;top:calc(env(safe-area-inset-top) + 16px)}
 .pc__demo{display:flex;flex-direction:column;gap:6px;padding:14px}
 .pc__demo span{font-size:12px;color:var(--muted);font-weight:600}
 .pc__demo i{display:block;height:44px;border-radius:12px;border:1px solid #DCE4F0;margin-bottom:6px}
+
+/* ---------- José en persona (stickers) ---------- */
+.jcir{overflow:visible}
+.jcir img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.sug__j{overflow:hidden}
+.sug__j img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;border-radius:50%}
+.globo__j{width:34px;height:34px;padding:0;object-fit:cover;object-position:50% 15%}
+.globo__j--st{width:62px;height:62px;border-radius:0;box-shadow:none;background:none;object-fit:contain;margin:-22px 0 -6px -6px;filter:drop-shadow(0 6px 10px rgba(7,27,69,.25))}
+.pc__ic{width:58px;height:58px;background:none;border-radius:0}
+.pc__ic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(7,27,69,.15))}
+.pc__jose{display:block;height:150px;margin:-4px auto 4px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.35))}
+.cm-jose{flex-shrink:0;width:78px;height:92px;object-fit:contain;object-position:bottom;margin:-14px -4px -10px -6px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.cm--fin .cm-et{align-items:center}
+.cm-hoja__jose{display:block;height:150px;margin:0 auto 6px;filter:drop-shadow(0 12px 18px rgba(7,27,69,.25))}
+.cm-hoja{text-align:left}
+.rg-jose{display:block;height:110px;margin:0 auto 4px}
