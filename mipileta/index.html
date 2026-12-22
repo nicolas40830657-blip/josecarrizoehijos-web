@@ -8,17 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221231">
+<link rel="manifest" href="manifest.webmanifest?v=202612221239">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221231">
-<link rel="stylesheet" href="css/duenos.css?v=202612221231">
+<link rel="stylesheet" href="css/app.css?v=202612221239">
+<link rel="stylesheet" href="css/duenos.css?v=202612221239">
 </head>
 <body>
-<script src="js/splash.js?v=202612221231" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221239" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -110,7 +111,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221231"></script>
+<script src="js/comun.js?v=202612221239"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -652,15 +653,26 @@ function respuestaDemo(t, foto){
 /* ---------- Modo invierno ---------- */
 function cambiarModo(){
   if(!PILETA || !PILETA.id) return formPileta(true);
-  var a = inv() ? 'verano' : 'invierno';
-  sheet('<h2>' + (a === 'invierno' ? 'Poner mi pileta en <em>modo invierno</em>' : 'Volver al <em>modo verano</em>') + '</h2>' +
-    '<p class="sub">' + (a === 'invierno'
-      ? 'A partir de hoy José te avisa una pasada por semana y te acompaña con la invernada. Tenés las mismas funciones.'
-      : 'José vuelve a seguirte la pileta como en temporada: mediciones, limpiezas y avisos.') + '</p>' +
-    '<div class="note">' + (a === 'invierno'
-      ? 'Con suscripción pagás <b>' + peso(PRECIO.invierno) + '</b> por mes en vez de ' + peso(PRECIO.verano) + ', desde el próximo cobro.'
-      : 'Con suscripción vuelve a ' + peso(PRECIO.verano) + ' por mes desde el próximo cobro.') + '</div>' +
-    '<div class="btns"><button class="btn btn--brand" id="okModo">' + (a === 'invierno' ? 'Pasar a invierno desde hoy' : 'Volver a verano') + '</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
+  var a = inv() ? 'verano' : 'invierno', pago = esPago();
+  var items = a === 'invierno' ? [
+      ['invierno', 'Una pasada por semana', 'Te aviso cuándo mirar el nivel, vaciar el skimmer y echarle un ojo a la cobertura.'],
+      ['b-calcula', 'Los productos de invierno', 'Te digo qué ponerle para invernarla y cada cuánto medir, sin gastar de más.'],
+      ['piensa', 'El clima te lo miro yo', 'Si viene una helada, viento fuerte o mucha lluvia, te aviso antes.'],
+      ['b-chat', 'Todo lo demás, igual', 'Me seguís preguntando lo que quieras, con foto incluida.']
+    ] : [
+      ['verano', 'Volvemos a la temporada', 'Te aviso cuándo limpiar, medir y qué ponerle, como siempre.'],
+      ['b-calcula', 'Cloro y pH al día', 'Con el calor el cloro se gasta rápido: te digo cuándo medir y cuánto poner.'],
+      ['barre', 'La puesta a punto', 'Si estuvo tapada, te guío para dejarla cristalina de nuevo.']
+    ];
+  sheet('<div class="pc pc--' + a + '">' +
+    '<div class="pc__top"><img class="pc__jose" src="' + st(a === 'invierno' ? 'invierno' : 'verano') + '" alt="José Carrizo"><small class="rg-k">' + (a === 'invierno' ? 'Modo invierno' : 'Modo verano') + '</small>' +
+    '<h2 class="pc__h">' + (a === 'invierno' ? 'Tapala tranquilo,<br><span class="et">yo la sigo</span>' : '¡Arrancamos<br><span class="et">la temporada!</span>') + '</h2>' +
+    '<p class="pc__s">' + (a === 'invierno' ? 'Aunque no la uses, la pileta se cuida en invierno. Yo te aviso lo justo para que en primavera la destapes y esté lista.' : 'Sacamos la cobertura y la dejamos cristalina para el primer chapuzón.') + '</p></div>' +
+    (pago ? '<div class="pc__precios pc__precios--uno"><div class="pc__p on"><small>' + (a === 'invierno' ? '❄️ En invierno pagás la mitad' : '☀️ En temporada') + '</small><b>' + peso(a === 'invierno' ? PRECIO.invierno : PRECIO.verano) + '</b><span>por mes, desde el próximo cobro' + (a === 'invierno' ? ' (en vez de ' + peso(PRECIO.verano) + ')' : '') + '</span></div></div>' : '') +
+    '<div class="pc__l">' + items.map(function(b, k){ return '<div class="pc__i" style="--i:' + k + '"><span class="pc__ic"><img src="' + st(b[0]) + '" alt="" loading="lazy"></span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
+    '<p class="pc__nota">' + (a === 'invierno' ? 'Cuando quieras volver a la temporada, lo cambiás con el mismo botón.' : 'Podés volver al modo invierno cuando quieras.') + '</p>' +
+    '<div class="pc__bts"><button class="btn pc__mp" id="okModo">' + (a === 'invierno' ? 'Pasar a modo invierno' : 'Volver al modo verano') + '</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div></div>');
+  $('#sheet').classList.add('sheet--plan');
   $('#okModo').onclick = function(){
     var cambio = { modo: a, modo_desde: hoy() };
     var pr = DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update(cambio).eq('id', PILETA.id);
@@ -1756,7 +1768,9 @@ function pintarAvisos(){
   var dl = u ? Math.max(0, dias(u.fecha)) : null, nivel = dl == null ? 'nada' : dl <= 3 ? 'ok' : dl <= 6 ? 'warn' : 'mal';
   $('#avHero').className = 'av-hero av-hero--' + nivel;
   var et = function(t){ return '<span class="et">' + t + '</span>'; };
-  $('#avHero').innerHTML = '<h2 class="av-t">' + (dl == null ? 'Anotá tu<br>' + et('primera') + '<br>limpieza.'
+  // José reacciona a los días sin limpiar (se cambia por los stickers nuevos cuando estén: dias-0 … dias-7)
+  var stD = dl == null ? 'piensa' : dl === 0 ? 'festeja' : dl <= 2 ? 'pulgar' : dl <= 4 ? 'piensa' : dl <= 6 ? 'barre' : 'verde';
+  $('#avHero').innerHTML = '<img class="av-jose" src="' + st(stD) + '" alt="">' + '<h2 class="av-t">' + (dl == null ? 'Anotá tu<br>' + et('primera') + '<br>limpieza.'
       : dl === 0 ? 'Limpiaste<br>la pileta<br>' + et('hoy') + ' 🙌'
       : 'Hace ' + et(dl + (dl === 1 ? ' día' : ' días')) + '<br>que no la<br>limpiás.') + '</h2>' +
     (nivel === 'mal' ? '<p class="av-ya">Ya toca limpiarla.</p>' : nivel === 'warn' ? '<p class="av-ya">Se viene la limpieza.</p>' : '') +
