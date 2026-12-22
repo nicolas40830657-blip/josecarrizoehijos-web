@@ -1300,3 +1300,12 @@ video.hv__img{object-fit:cover;background:#000}
 .cookies button{flex:0 0 auto;height:32px;padding:0 14px;border-radius:999px;background:#fff;color:#071B45;font-weight:700;font-size:13px}
 .legales{text-align:center;font-size:12.5px;margin:14px 0 0}
 .legales a{color:var(--muted);text-decoration:underline;margin:0 6px}
+/* Compartir tu pileta */
+.comp{text-align:center}
+.comp__prev{width:min(62vw,250px);aspect-ratio:9/16;margin:6px auto 14px;border-radius:20px;overflow:hidden;background:#0B2A66;display:grid;place-items:center;box-shadow:0 20px 40px -22px rgba(7,27,69,.7)}
+.comp__prev img,.comp__prev video{width:100%;height:100%;object-fit:cover;display:block}
+.comp__cargando{color:#BFD6F7;font-size:13px;padding:16px}
+.comp__bts{display:flex;flex-direction:column;gap:8px}
+.comp__bts .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.comp__bts .btn svg{width:18px;height:18px}
+.hv__pie button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}

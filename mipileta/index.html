@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221600">
+<link rel="manifest" href="manifest.webmanifest?v=202612221606">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221600">
-<link rel="stylesheet" href="css/duenos.css?v=202612221600">
+<link rel="stylesheet" href="css/app.css?v=202612221606">
+<link rel="stylesheet" href="css/duenos.css?v=202612221606">
 </head>
 <body>
-<script src="js/splash.js?v=202612221600" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221606" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221600"></script>
+<script src="js/comun.js?v=202612221606"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -184,7 +184,7 @@ function pintar(){
 
   // Foto grande
   var pie = '<div class="hero__pie"><div><b>' + esc(p.nombre) + '</b><small>' + [p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', p.forma ? cap(p.forma) : ''].filter(Boolean).join(' · ') + '</small></div>' +
-    '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
+    '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir tu pileta">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
   $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta" fetchpriority="high" decoding="async"' + (urlCache[p.foto] ? ' src="' + esc(urlCache[p.foto]) + '"' : '') + '>' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') +
     '<div class="hero__est"><h1 id="titulo">Tu pileta está <em class="' + w[1] + '">' + w[0] + '</em></h1><button class="ahora" id="ahora" aria-label="El clima de hoy" aria-expanded="false"></button><div class="hoyh" id="hoyH"></div></div>' + pie;
   pintarAhora(); pintarCamino();
@@ -2284,7 +2284,7 @@ function verHistoria(){
     '<div class="hv__top"><span class="hv__av' + (jose ? ' jose' : '') + '"><img src="' + (jose ? JOSE_IMG : '') + '" id="hvAv" alt=""></span><b>' + esc(jose ? 'José Carrizo' : (h.autor || 'Dueño')) + '</b><small>' + horasDesde(h.creada) + '</small>' +
     '<button class="hv__x" data-hx="1" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     (HV.mia ? '<div class="hv__quien" id="hvQuien" hidden></div>' : !jose && LIKES[h.id] && LIKES[h.id].jose ? '<span class="hv__ok"><img src="' + st('dias-1') + '" alt="">A José le gustó 💙</span>' : '') +
-    '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') +
+    '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hcomp="' + esc(h.id) + '">' + IC_COMP + 'Compartir</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') +
       '</div>' + (HV.mia ? '' : '<button class="hv__mg' + (LIKES[h.id] && LIKES[h.id].mio ? ' on' : '') + '" data-hlike="' + esc(h.id) + '"' + (HV.mia ? ' disabled' : '') + ' aria-label="Me gusta">' + CORAZON + (jose ? '' : '<b>' + ((LIKES[h.id] && LIKES[h.id].total) || 0) + '</b>') + '</button>') + '</div>';
   var rkfs = $$('#hv [data-rkf]').filter(function(im){ return im.dataset.rkf; });
   if(rkfs.length) urlsHist(rkfs.map(function(im){ return im.dataset.rkf; })).then(function(l){ rkfs.forEach(function(im, k){ if(l[k]) im.src = l[k]; }); });
@@ -2319,6 +2319,7 @@ $('#hv').addEventListener('click', function(e){
     return;
   }
   if(e.target.closest('[data-hnueva]')){ cancelAnimationFrame(HV.raf); return nuevaHistoria(); }
+  if((b = e.target.closest('[data-hcomp]'))){ var hc = HV.lista.find(function(z){ return z.id === b.dataset.hcomp; }); cancelAnimationFrame(HV.raf); if(hc) compartirHistoria(hc); return; }
   if((b = e.target.closest('[data-hrep]'))){
     var id = b.dataset.hrep; cancelAnimationFrame(HV.raf);
     (DEMO ? Promise.resolve({}) : sb.from('dp_reportes').insert({ historia: id })).then(function(){ toast('Gracias, José la va a revisar'); irHistoria(1); });
@@ -2398,6 +2399,119 @@ function puedeSubirHistoria(){
   return true;
 }
 // Desde una foto de la pileta (portada, antes o después): se abre el editor con el nombre de la pileta
+/* ---------- Compartir tu pileta: imagen vertical (1080×1920) con la tarjeta de la pileta y la marca de agua ----------
+   El botón de compartir abre un menú con la imagen lista: compartir (WhatsApp, Instagram…), descargar o subirla a tus
+   historias de Mi pileta. Tus historias también se pueden compartir afuera con el logo de José Carrizo e Hijos. */
+var URL_APP = 'https://mipileta.josecarrizoehijos.ar';
+function cargarImg(src){ return new Promise(function(ok, no){ var i = new Image(); if(!/^(data|blob):/.test(src)) i.crossOrigin = 'anonymous'; i.onload = function(){ ok(i); }; i.onerror = no; i.src = src; }); }
+function svgImg(svg, w){ return cargarImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + w + '" '))); }
+function rr(x, X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+function cubrir(x, img, X, Y, W, H){ var k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, X + (W - w) / 2, Y + (H - h) / 2, w, h); }
+var FT = '"Inter Tight", Inter, system-ui, sans-serif';
+function pastillaTxt(x, txt, X, Y, px){   // la palabra en pastilla blanca, itálica y girada, como en la app
+  x.save(); x.font = 'italic 500 ' + px + 'px ' + FT; var w = x.measureText(txt).width + px * .5, h = px * 1.12;
+  x.translate(X, Y); x.rotate(-2 * Math.PI / 180); x.fillStyle = '#fff'; rr(x, 0, -h * .82, w, h, px * .26); x.fill();
+  x.fillStyle = '#0B1F4D'; x.fillText(txt, px * .25, 0); x.restore(); return w;
+}
+function marcaDeAgua(x, W){   // el logo blanco arriba, al centro
+  return cargarImg('img/logo-blanco.png').then(function(lg){ var w = 330, h = w * lg.height / lg.width; x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18; x.globalAlpha = .96; x.drawImage(lg, (W - w) / 2, 92, w, h); x.restore(); }).catch(function(){});
+}
+function lienzo(){ var c = document.createElement('canvas'); c.width = 1080; c.height = 1920; return c; }
+function aBlob(c){ return new Promise(function(ok){ c.toBlob(ok, 'image/jpeg', .9); }); }
+function fuentesListas(){ return document.fonts && document.fonts.load ? Promise.all(['700 64px "Inter Tight"', 'italic 500 64px "Inter Tight"', '600 32px Inter'].map(function(f){ return document.fonts.load(f).catch(function(){}); })) : Promise.resolve(); }
+function imagenPileta(ruta){
+  var p = PILETA || {}, c = lienzo(), x = c.getContext('2d'), W = 1080, H = 1920;
+  var g = x.createLinearGradient(0, 0, W * .6, H); g.addColorStop(0, '#041437'); g.addColorStop(.55, '#0B2F6B'); g.addColorStop(1, '#1F63E8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  var gl = x.createRadialGradient(W * .85, H * .1, 0, W * .85, H * .1, 700); gl.addColorStop(0, 'rgba(140,200,255,.45)'); gl.addColorStop(1, 'rgba(140,200,255,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
+  return fuentesListas().then(function(){ return marcaDeAgua(x, W); })
+    .then(function(){ return ruta ? urlsFotos([ruta]).then(function(l){ return l[0] ? cargarImg(l[0]) : null; }).catch(function(){ return null; }) : null; })
+    .then(function(foto){
+      var X = 64, Y = 300, CW = W - 128, CH = 1240, R = 64;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 60; x.shadowOffsetY = 24; rr(x, X, Y, CW, CH, R); x.fillStyle = '#0B2A66'; x.fill(); x.restore();
+      x.save(); rr(x, X, Y, CW, CH, R); x.clip();
+      if(foto) cubrir(x, foto, X, Y, CW, CH); else { var g2 = x.createLinearGradient(0, Y, 0, Y + CH); g2.addColorStop(0, '#8CC8FF'); g2.addColorStop(1, '#1F63E8'); x.fillStyle = g2; x.fillRect(X, Y, CW, CH); }
+      var s1 = x.createLinearGradient(0, Y, 0, Y + 420); s1.addColorStop(0, 'rgba(4,20,55,.62)'); s1.addColorStop(1, 'rgba(4,20,55,0)'); x.fillStyle = s1; x.fillRect(X, Y, CW, 420);
+      var s2 = x.createLinearGradient(0, Y + CH - 380, 0, Y + CH); s2.addColorStop(0, 'rgba(4,20,55,0)'); s2.addColorStop(1, 'rgba(4,20,55,.78)'); x.fillStyle = s2; x.fillRect(X, Y + CH - 380, CW, 380);
+      x.restore();
+      // Título: "Tu pileta está [cristalina]"
+      var w = palabra()[0];
+      x.fillStyle = '#fff'; x.font = '700 76px ' + FT; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 16;
+      x.fillText('Tu pileta está', X + 52, Y + 128); x.shadowBlur = 0;
+      pastillaTxt(x, w, X + 46, Y + 222, 78);
+      // Nombre y datos
+      x.fillStyle = '#fff'; x.font = '700 66px ' + FT; x.fillText(String(p.nombre || 'Mi pileta').slice(0, 26), X + 52, Y + CH - 120);
+      x.font = '500 34px Inter, system-ui, sans-serif'; x.fillStyle = 'rgba(255,255,255,.9)';
+      x.fillText([p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', lugarPileta().ciudad].filter(Boolean).join(' · '), X + 54, Y + CH - 62);
+      // Clima de ahora, en un chip de vidrio
+      var clima = AHORA ? tipoClima(AHORA.c) : null;
+      return (clima ? svgImg(ICL[!AHORA.dia && (clima[0] === 'sol' || clima[0] === 'parcial') ? 'luna' : clima[0]], 64) : Promise.resolve(null)).then(function(ic){
+        if(clima){
+          var txt = (AHORA.temp != null ? AHORA.temp + '°  ' : '') + clima[1]; x.font = '600 40px Inter, system-ui, sans-serif'; var tw = x.measureText(txt).width;
+          rr(x, X + 46, Y + 268, tw + 130, 84, 42); x.fillStyle = 'rgba(255,255,255,.22)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; x.stroke();
+          if(ic) x.drawImage(ic, X + 62, Y + 278, 64, 64); x.fillStyle = '#fff'; x.fillText(txt, X + 138, Y + 324);
+        }
+        return cargarImg(JOSE_IMG).catch(function(){ return null; });
+      });
+    }).then(function(cara){
+      // Pie: "La cuido con José Carrizo"
+      var y = 1660; if(cara){ x.save(); x.beginPath(); x.arc(150, y, 62, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); x.drawImage(cara, 88, y - 62, 124, 124); x.restore(); }
+      x.fillStyle = '#fff'; x.font = '700 50px ' + FT; x.fillText('La cuido con José Carrizo', 240, y - 6);
+      x.font = '500 32px Inter, system-ui, sans-serif'; x.fillStyle = '#BFD6F7'; x.fillText('Tu piletero digital · ' + URL_APP.replace('https://', ''), 240, y + 44);
+      return aBlob(c);
+    });
+}
+// Tu historia de Mi pileta, para compartir afuera: la foto con su texto y sticker, y el logo arriba
+function imagenHistoria(h){
+  var es = h.estilo || {}, c = lienzo(), x = c.getContext('2d'), W = 1080, H = 1920;
+  x.fillStyle = '#071B45'; x.fillRect(0, 0, W, H);
+  return fuentesListas().then(function(){ return urlsHist([h.foto]); }).then(function(l){ return cargarImg(l[0]); }).then(function(img){
+    cubrir(x, img, 0, 0, W, H);
+    var s = x.createLinearGradient(0, 0, 0, 380); s.addColorStop(0, 'rgba(0,0,0,.45)'); s.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = s; x.fillRect(0, 0, W, 380);
+    if(h.texto){ x.font = '600 58px ' + FT; var lineas = partirTexto(x, h.texto, 860), lh = 74, ty = H * (+es.ty || 40) / 100 - (lineas.length - 1) * lh / 2, tx = W * (+es.tx || 50) / 100, te = es.te || 'azul';
+      lineas.forEach(function(t, k){ var w = x.measureText(t).width + 44; if(te !== 'claro'){ rr(x, tx - w / 2, ty + k * lh - 54, w, 70, 14); x.fillStyle = te === 'blanco' ? '#fff' : '#0B2A66'; x.fill(); }
+        x.fillStyle = te === 'blanco' ? '#0B1F4D' : '#fff'; if(te === 'claro'){ x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 14; } x.textAlign = 'center'; x.fillText(t, tx, ty + k * lh); x.shadowBlur = 0; x.textAlign = 'left'; }); }
+    if(h.sticker){ x.font = '700 40px Inter, system-ui, sans-serif'; var sw = x.measureText(h.sticker).width + 70, sx = W * (+es.sx || 50) / 100 - sw / 2, sy = H * (+es.sy || 78) / 100 - 40;
+      x.save(); x.translate(sx + sw / 2, sy + 40); x.rotate(-2 * Math.PI / 180); rr(x, -sw / 2, -40, sw, 80, 40); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 20; x.fill(); x.shadowBlur = 0; x.fillStyle = '#0B1F4D'; x.textAlign = 'center'; x.fillText(h.sticker, 0, 14); x.restore(); }
+    x.font = '600 30px Inter, system-ui, sans-serif'; x.fillStyle = 'rgba(255,255,255,.9)'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 10;
+    x.fillText(URL_APP.replace('https://', ''), W / 2, H - 70); x.shadowBlur = 0; x.textAlign = 'left';
+    return marcaDeAgua(x, W);
+  }).then(function(){ return aBlob(c); });
+}
+function partirTexto(x, t, max){ var ps = String(t).split(' '), L = [], a = ''; ps.forEach(function(p){ var b = a ? a + ' ' + p : p; if(x.measureText(b).width > max && a){ L.push(a); a = p; } else a = b; }); if(a) L.push(a); return L.slice(0, 4); }
+// El menú: la imagen y las tres opciones
+function hojaCompartir(prom, opc){
+  opc = opc || {};
+  sheet('<div class="comp"><h2>Compartí tu <em>pileta</em></h2><p class="sub">' + (opc.sub || 'Lista para tus historias de WhatsApp o Instagram.') + '</p>' +
+    '<div class="comp__prev" id="compPrev"><span class="comp__cargando">Armando tu imagen…</span></div>' +
+    '<div class="comp__bts"><button class="btn btn--brand" data-cshare disabled>' + IC_COMP + 'Compartir en WhatsApp, Instagram…</button>' +
+    '<button class="btn btn--ghost" data-cdesc disabled>⬇️ Descargar la imagen</button>' +
+    (opc.historia ? '<button class="btn btn--ghost" data-chist>' + MAS + 'Subir a mis historias de Mi pileta</button>' : '') + '</div></div>');
+  var archivo = null, url = null, sh = $('#sheetBody .comp');
+  prom.then(function(f){ archivo = f; url = URL.createObjectURL(f); var pv = $('#compPrev'); if(!pv) return; pv.innerHTML = f.type.indexOf('video') === 0 ? '<video src="' + url + '" playsinline muted autoplay loop></video>' : '<img src="' + url + '" alt="La imagen para compartir">'; $$('[data-cshare],[data-cdesc]', sh).forEach(function(b){ b.disabled = false; }); })
+    .catch(function(){ var pv = $('#compPrev'); if(pv) pv.innerHTML = '<span class="comp__cargando">No pudimos armar la imagen. Probá de nuevo.</span>'; });
+  sh.onclick = function(e){
+    if(e.target.closest('[data-chist]')){ cerrarSheet(); return opc.historia(); }
+    if(!archivo) return;
+    if(e.target.closest('[data-cdesc]')){ var a = document.createElement('a'); a.href = url; a.download = archivo.name; document.body.appendChild(a); a.click(); a.remove(); return toast('Imagen descargada'); }
+    if(e.target.closest('[data-cshare]')){
+      var datos = { files: [archivo], text: 'Mi pileta, cuidada con José Carrizo 💧 ' + URL_APP };
+      if(navigator.canShare && navigator.canShare({ files: [archivo] })) return navigator.share(datos).catch(function(){});
+      if(navigator.share) return navigator.share({ title: 'Mi pileta', text: datos.text, url: URL_APP }).catch(function(){});
+      var a2 = document.createElement('a'); a2.href = url; a2.download = archivo.name; document.body.appendChild(a2); a2.click(); a2.remove(); toast('Tu celular no deja compartir directo: la descargamos para que la subas');
+    }
+  };
+}
+var IC_COMP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+function compartirPileta(ruta){
+  hojaCompartir(imagenPileta(ruta).then(function(b){ return new File([b], 'mi-pileta.jpg', { type: 'image/jpeg' }); }), { historia: function(){ compartirFoto(ruta); } });
+}
+function compartirHistoria(h){
+  cerrarHistorias();
+  var es = h.estilo || {};
+  var prom = es.video ? urlsHist([h.foto]).then(function(l){ return fetch(l[0]); }).then(function(r){ return r.blob(); }).then(function(b){ return new File([b], 'mi-historia.' + ((b.type.split('/')[1] || 'mp4').replace('quicktime', 'mov')), { type: b.type || 'video/mp4' }); })
+    : imagenHistoria(h).then(function(b){ return new File([b], 'mi-historia.jpg', { type: 'image/jpeg' }); });
+  hojaCompartir(prom, { sub: es.video ? 'Tu video, para subirlo a WhatsApp o Instagram.' : 'Con el logo de José Carrizo e Hijos, para WhatsApp o Instagram.' });
+}
 function compartirFoto(ruta){
   if(!puedeSubirHistoria()) return;
   toast('Preparando tu historia…');
@@ -2983,7 +3097,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('#p
 /* ---------- Eventos ---------- */
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
-  var cp = e.target.closest('[data-comp]'); if(cp) return compartirFoto(cp.dataset.comp);
+  var cp = e.target.closest('[data-comp]'); if(cp) return compartirPileta(cp.dataset.comp);
   if(e.target.closest('#camBtn,#camBtn2')) return cambiarPortada();
   var sbt = e.target.closest('#suscribir') || e.target.closest('[data-jsus]');
   if(sbt){

@@ -1,7 +1,7 @@
 // Mi pileta: notificaciones y caché de imágenes (el html, css y js siempre se piden nuevos)
-var FOTOS = 'mp-fotos-v1', IMGS = 'mp-img-v1';
+var FOTOS = 'mp-fotos-v2', IMGS = 'mp-img-v1';
 self.addEventListener('install', function(){ self.skipWaiting(); });
-self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k === 'mp-fotos-v1'; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 
 // Fotos de Supabase (pileta, limpiezas, historias): cada archivo tiene su nombre único y no cambia,
 // así que se guardan por su ruta (sin el token de la firma) y la próxima vez salen del celular al instante.
@@ -14,7 +14,8 @@ self.addEventListener('fetch', function(e){
     e.respondWith(caches.open(FOTOS).then(function(c){
       return c.match(clave).then(function(hit){
         if(hit) return hit;
-        return fetch(r).then(function(res){ if(res.ok) c.put(clave, res.clone()); return res; });
+        // siempre con CORS, así la app también puede dibujar la foto (por ejemplo, en la imagen para compartir)
+        return fetch(r.url, { mode: 'cors', credentials: 'omit' }).then(function(res){ if(res.ok) c.put(clave, res.clone()); return res; });
       });
     }));
     return;
