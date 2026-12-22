@@ -1,6 +1,34 @@
-// Mi pileta: solo notificaciones (no guarda nada en caché, así siempre ves la última versión)
+// Mi pileta: notificaciones y caché de imágenes (el html, css y js siempre se piden nuevos)
+var FOTOS = 'mp-fotos-v1', IMGS = 'mp-img-v1';
 self.addEventListener('install', function(){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
+
+// Fotos de Supabase (pileta, limpiezas, historias): cada archivo tiene su nombre único y no cambia,
+// así que se guardan por su ruta (sin el token de la firma) y la próxima vez salen del celular al instante.
+// Stickers e imágenes de la app: se muestran del celular y se actualizan en segundo plano.
+self.addEventListener('fetch', function(e){
+  var r = e.request; if(r.method !== 'GET') return;
+  var u = new URL(r.url);
+  if(/\/storage\/v1\/object\/(sign|public)\//.test(u.pathname)){
+    var clave = u.origin + u.pathname;
+    e.respondWith(caches.open(FOTOS).then(function(c){
+      return c.match(clave).then(function(hit){
+        if(hit) return hit;
+        return fetch(r).then(function(res){ if(res.ok) c.put(clave, res.clone()); return res; });
+      });
+    }));
+    return;
+  }
+  if(u.origin === self.location.origin && /\/img\//.test(u.pathname)){
+    e.respondWith(caches.open(IMGS).then(function(c){
+      return c.match(r, { ignoreSearch: true }).then(function(hit){
+        var red = fetch(r).then(function(res){ if(res.ok) c.put(r, res.clone()); return res; }).catch(function(){ return hit; });
+        return hit || red;
+      });
+    }));
+  }
+});
+
 self.addEventListener('push', function(e){
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch(x){ d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'José Carrizo', {

@@ -6,7 +6,9 @@
   var ds = s.dataset || {};
   var LOGO = ds.logo || 'img/logo-blanco.png';
   var EQUIPO = ds.equipo || 'img/equipo-cut.webp';
-  var MIN = +ds.min || 1800, MAX = 4500, t0 = Date.now();
+  // Si ya entraste antes (hay datos guardados), la bienvenida dura poco: la app se muestra al instante
+  var vuelve = false; try { vuelve = !!localStorage.getItem('dp_datos'); } catch (e) {}
+  var MIN = vuelve ? 650 : (+ds.min || 1800), MAX = vuelve ? 2500 : 4500, t0 = Date.now();
 
   var fuente = document.createElement('link');
   fuente.rel = 'stylesheet';

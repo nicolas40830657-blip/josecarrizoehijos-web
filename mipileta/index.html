@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221530">
+<link rel="manifest" href="manifest.webmanifest?v=202612221537">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221530">
-<link rel="stylesheet" href="css/duenos.css?v=202612221530">
+<link rel="stylesheet" href="css/app.css?v=202612221537">
+<link rel="stylesheet" href="css/duenos.css?v=202612221537">
 </head>
 <body>
-<script src="js/splash.js?v=202612221530" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221537" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221530"></script>
+<script src="js/comun.js?v=202612221537"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -169,10 +169,10 @@ function pintar(){
   // Foto grande
   var pie = '<div class="hero__pie"><div><b>' + esc(p.nombre) + '</b><small>' + [p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³' : '', p.tipo ? cap(p.tipo) : '', p.forma ? cap(p.forma) : ''].filter(Boolean).join(' · ') + '</small></div>' +
     '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
-  $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta">' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') +
+  $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta" fetchpriority="high" decoding="async"' + (urlCache[p.foto] ? ' src="' + esc(urlCache[p.foto]) + '"' : '') + '>' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') +
     '<div class="hero__est"><h1 id="titulo">Tu pileta está <em class="' + w[1] + '">' + w[0] + '</em></h1><button class="ahora" id="ahora" aria-label="El clima de hoy" aria-expanded="false"></button><div class="hoyh" id="hoyH"></div></div>' + pie;
   pintarAhora(); pintarCamino();
-  if(p.foto) urlsFotos([p.foto]).then(function(l){ var i = $('#heroImg'); if(i && l[0]) i.src = l[0]; });
+  if(p.foto) urlsFotos([p.foto]).then(function(l){ var i = $('#heroImg'); if(i && l[0] && i.getAttribute('src') !== l[0]) i.src = l[0]; });
   requestAnimationFrame(ajustarHero);
 
   // Agua
@@ -784,6 +784,8 @@ var PUEDE_GRABAR = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMe
 // Primero el dictado del celular (gratis, como la gota de la app del equipo). Si en este celular no arranca, se graba y se pasa a texto con "transcribir".
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition, SR_FALLA = false;
 try { SR_FALLA = localStorage.getItem('dp_sr_falla') === '1'; } catch(e){}
+// El dictado del celular no anduvo: si hay transcripción en el servidor, la próxima vez graba; si no, teclado ya.
+function srCaido(){ srFalla(); if(PUEDE_GRABAR && VOZ_SRV !== false && !SIN_VOZ) return toast('Probá de nuevo: uso otra forma de escucharte 🎙️'); dictarConTeclado(); }
 function srFalla(){ SR_FALLA = true; try { localStorage.setItem('dp_sr_falla', '1'); } catch(e){} }
 function hojaMicro(){
   sheet('<h2>Activá el <em>micrófono</em></h2><p class="sub">Para hablarle a José, la app necesita permiso para usar el micrófono y el dictado.</p>' +
@@ -807,15 +809,16 @@ function srEmpezar(boton){
       if(g.error === 'not-allowed' || g.error === 'audio-capture') return hojaMicro();
       if(g.error === 'service-not-allowed' || (!g.arranco && g.error !== 'aborted' && !(g.soltado && Date.now() - g.t0 < 900))){
         // El dictado no anda en este celular: la próxima vez se graba el audio
-        if(PUEDE_GRABAR){ srFalla(); return toast('El dictado de este celular no arrancó. Mantené apretado de nuevo y probamos de otra forma 🎙️'); }
-        return hojaMicro();
+        srFalla();
+        if(PUEDE_GRABAR && VOZ_SRV !== false && !SIN_VOZ) return toast('El dictado de este celular no arrancó. Mantené apretado de nuevo y probamos de otra forma 🎙️');
+        return dictarConTeclado();
       }
       if(!g.soltado) return;
       if(!g.oido) return toast('No te escuché bien. Probá de nuevo, más cerca del celular.');
       if(g.alTexto) g.alTexto(g.oido);
     };
     r.start();
-  } catch(e){ vozFin(g); if(PUEDE_GRABAR){ srFalla(); toast('Probá de nuevo: uso otra forma de escucharte 🎙️'); } else hojaMicro(); }
+  } catch(e){ vozFin(g); srCaido(); }
 }
 function vozAviso(t){
   var v = $('#voz'); if(!v){ v = document.createElement('div'); v.id = 'voz'; v.className = 'voz'; document.body.appendChild(v); }
@@ -825,6 +828,16 @@ function vozAviso(t){
 // Plan C: si el celular no deja dictar ni hay transcripción en el servidor (por ejemplo, iPhone con la app instalada),
 // se abre el chat con el teclado: el micrófono del teclado siempre funciona.
 var SIN_VOZ = false; try { SIN_VOZ = localStorage.getItem('dp_sin_voz') === '1'; } catch(e){}
+// ¿Hay transcripción en el servidor? Se pregunta una vez por día (dp_voz_srv) y con eso se elige cómo escuchar:
+// 1) el dictado del celular, salvo en iPhone con la app instalada (ahí el iPhone no lo deja);
+// 2) grabar y transcribir en el servidor, si hay clave; 3) el micrófono del teclado, que siempre funciona.
+var VOZ_SRV = null; try { var vs = JSON.parse(localStorage.getItem('dp_voz_srv') || 'null'); if(vs && Date.now() - vs.t < 864e5) VOZ_SRV = vs.ok; } catch(e){}
+function revisarVozServidor(){
+  if(DEMO || VOZ_SRV !== null) return;
+  sb.functions.invoke('transcribir', { body: { accion: 'estado' } }).then(function(r){ if(r.data && typeof r.data.ok === 'boolean'){ VOZ_SRV = r.data.ok; SIN_VOZ = !r.data.ok;
+    try { localStorage.setItem('dp_voz_srv', JSON.stringify({ ok: VOZ_SRV, t: Date.now() })); localStorage.setItem('dp_sin_voz', SIN_VOZ ? '1' : '0'); } catch(e){} } }).catch(function(){});
+}
+function iosInstalada(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true); }
 function dictarConTeclado(){
   vozAviso(''); abrirJose();
   setTimeout(function(){ var t = $('#jT'); if(!t) return; t.placeholder = 'Tocá el 🎤 del teclado y hablale a José'; t.focus(); }, 750);
@@ -832,8 +845,9 @@ function dictarConTeclado(){
 }
 function vozEmpezar(boton){
   if(VOZ) return;
-  if(SIN_VOZ && (SR_FALLA || !SR)) return dictarConTeclado();
-  if(SR && !SR_FALLA) return srEmpezar(boton);
+  var dictadoOk = SR && !SR_FALLA && !iosInstalada();
+  if(dictadoOk) return srEmpezar(boton);
+  if(VOZ_SRV === false || SIN_VOZ || !PUEDE_GRABAR) return dictarConTeclado();
   if(!PUEDE_GRABAR){ toast('Este celular no deja grabar desde la app. Escribile a José.'); return; }
   var g = VOZ = { partes: [], soltado: false, t0: 0, boton: boton };
   boton.classList.add('oyendo'); document.body.classList.add('hablando');
@@ -865,7 +879,7 @@ function vozSoltar(alTexto){
     // Si el dictado quedó colgado (pasa en algunos iPhone), se corta solo y la próxima vez se graba
     setTimeout(function(){ if(VOZ !== g) return; try { g.rec.abort(); } catch(e){} g.rec.onend = null; vozFin(g);
       if(g.oido && g.alTexto) return g.alTexto(g.oido);
-      if(PUEDE_GRABAR){ srFalla(); toast('El dictado de este celular no arrancó. Mantené apretado de nuevo y probamos de otra forma 🎙️'); } else hojaMicro(); }, g.arranco ? 4000 : 2500);
+      srCaido(); }, g.arranco ? 4000 : 2500);
     return; }
   if(!g.rec) return;   // todavía pidiendo permiso
   new Promise(function(ok){
@@ -1189,7 +1203,7 @@ $('#perfil').addEventListener('click', function(e){
     }).catch(function(e){ toast('No se pudo subir: ' + (e.message || e)); });
   }, 600);
   if(e.target.closest('[data-pfed]')){ cerrarCuenta(); return formPileta(false); }
-  if(e.target.closest('[data-pfsalir]')){ if(DEMO) return location.href = 'https://www.josecarrizoehijos.ar/'; return sb.auth.signOut().then(function(){ location.reload(); }); }
+  if(e.target.closest('[data-pfsalir]')){ if(DEMO) return location.href = 'https://www.josecarrizoehijos.ar/'; ['dp_datos', 'dp_urls', 'dp_chat', 'dp_chats', 'dp_avmem', 'dp_guia'].forEach(function(k){ try { localStorage.removeItem(k); } catch(x){} }); return sb.auth.signOut().then(function(){ location.reload(); }); }
   if((b = e.target.closest('[data-tengo]'))){ var kk = b.dataset.tengo, ll = equipoTengo().slice(); if(ll.indexOf(kk) < 0) ll.push(kk); PILETA.equipo = Object.assign({}, PILETA.equipo, { items: ll });
     if(!DEMO) sb.from('dp_piletas').update({ equipo: PILETA.equipo }).eq('id', PILETA.id); toast('Anotado en tu equipo'); return verCuenta(true); }
   if((b = e.target.closest('[data-eq]'))){
@@ -1781,10 +1795,30 @@ function pintarTareas(){
   if(TAB === 'avisos') pintarActivos();
   $('#tareas').innerHTML = t.join('') || '<div class="sg sg--sug"><img class="sg__j" src="' + st('pulgar2') + '" alt=""><div class="sg__b"><small>Todo al día</small><b>Disfrutá la pileta</b><span class="sg__s">Si dejás algo prendido, pedime que te avise.</span><div class="sg__acc"><button class="sg__ok" id="nuevoRec2">+ Recordatorio</button></div></div></div>';
 }
+/* ---------- Sonido de los avisos: la "campanita de José" ----------
+   Es lo único que suena en la app. Se arma con el audio del navegador (sin archivos): dos notas suaves que suben,
+   como una gota. Los celulares solo dejan sonar después de que tocaste la pantalla una vez, por eso se prepara en el primer toque. */
+var AUDIO = null;
+function prepararAudio(){ try { if(!AUDIO) AUDIO = new (window.AudioContext || window.webkitAudioContext)(); if(AUDIO.state === 'suspended') AUDIO.resume(); } catch(e){} }
+document.addEventListener('pointerdown', prepararAudio, { once: true, passive: true });
+function sonarAviso(){
+  try {
+    prepararAudio(); if(!AUDIO) return; var t = AUDIO.currentTime + .02;
+    [[880, 0, .5], [1318.5, .16, .7], [1760, .34, .9]].forEach(function(n){
+      var o = AUDIO.createOscillator(), g = AUDIO.createGain(), o2 = AUDIO.createOscillator(), g2 = AUDIO.createGain();
+      o.type = 'sine'; o.frequency.value = n[0]; o2.type = 'sine'; o2.frequency.value = n[0] * 2.01;   // un armónico suave le da brillo de campanita
+      g.gain.setValueAtTime(0, t + n[1]); g.gain.linearRampToValueAtTime(.22, t + n[1] + .012); g.gain.exponentialRampToValueAtTime(.0008, t + n[1] + n[2]);
+      g2.gain.setValueAtTime(0, t + n[1]); g2.gain.linearRampToValueAtTime(.05, t + n[1] + .01); g2.gain.exponentialRampToValueAtTime(.0005, t + n[1] + n[2] * .6);
+      o.connect(g).connect(AUDIO.destination); o2.connect(g2).connect(AUDIO.destination);
+      o.start(t + n[1]); o2.start(t + n[1]); o.stop(t + n[1] + n[2] + .05); o2.stop(t + n[1] + n[2] + .05);
+    });
+  } catch(e){}
+}
 function revisarAvisos(){
   AVISOS.forEach(function(a){
     if(a.hecho || AVISADOS[a.id] || new Date(a.cuando) > Date.now()) return;
     AVISADOS[a.id] = 1;
+    sonarAviso();
     globoOff = false; globo(mensajes().find(function(x){ return x.k === 'av' + a.id; }));
     try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
   });
@@ -2158,8 +2192,9 @@ var urlHist = {};
 function urlsHist(paths){
   paths = paths.filter(Boolean); if(!paths.length) return Promise.resolve([]);
   if(DEMO) return Promise.resolve(paths);
+  paths.forEach(function(p){ if(!urlHist[p]){ var g = urlGuardada('h:' + p); if(g) urlHist[p] = g; } });
   var faltan = paths.filter(function(p){ return !urlHist[p]; });
-  return (faltan.length ? sb.storage.from('dp-historias').createSignedUrls(faltan, 3600).then(function(r){ (r.data || []).forEach(function(x){ if(x.signedUrl) urlHist[x.path] = x.signedUrl; }); }) : Promise.resolve())
+  return (faltan.length ? sb.storage.from('dp-historias').createSignedUrls(faltan, 7 * 86400).then(function(r){ var nv = []; (r.data || []).forEach(function(x){ if(x.signedUrl){ urlHist[x.path] = x.signedUrl; nv.push(['h:' + x.path, x.signedUrl]); } }); guardarUrls(nv); }) : Promise.resolve())
     .then(function(){ return paths.map(function(p){ return urlHist[p]; }).filter(Boolean); });
 }
 function horasDesde(f){ var h = Math.round((Date.now() - new Date(f)) / 36e5); return h < 1 ? 'recién' : h < 24 ? h + ' h' : Math.round(h / 24) + ' d'; }
@@ -3000,13 +3035,26 @@ function cargar(){
       sb.from('dp_registros').select('*').eq('pileta', PILETA.id).order('fecha', { ascending: false }).order('creado', { ascending: false }).limit(400),
       sb.from('dp_avisos').select('*').eq('pileta', PILETA.id).eq('hecho', false).gte('cuando', hace30.toISOString()).order('cuando').limit(10),
       sb.from('dp_historias').select('*').gt('vence', new Date().toISOString()).order('creada', { ascending: false }).limit(60)
-    ]).then(function(r2){ REGS = r2[0].data || []; AVISOS = r2[1].data || []; HIST = r2[2].data || []; return cargarCamino(); });
+    ]).then(function(r2){ REGS = r2[0].data || []; AVISOS = r2[1].data || []; HIST = r2[2].data || []; guardarDatos(); return cargarCamino(); });
   });
+}
+// Lo último que viste queda guardado en el celular: al abrir la app se muestra al instante y después se actualiza
+function guardarDatos(){
+  try { localStorage.setItem('dp_datos', JSON.stringify({ uid: USR.id, t: Date.now(), pileta: PILETA, plan: PLAN, nombre: NOMBRE, regs: REGS.slice(0, 80), avisos: AVISOS, hist: HIST.slice(0, 40) })); } catch(e){}
+}
+function arrancarConGuardado(user){
+  try {
+    var d = JSON.parse(localStorage.getItem('dp_datos') || 'null');
+    if(!d || d.uid !== user.id || !d.pileta || Date.now() - d.t > 30 * 864e5) return false;
+    USR = user; PILETA = d.pileta; PLAN = d.plan || PLAN; NOMBRE = d.nombre || ''; REGS = d.regs || []; AVISOS = d.avisos || []; HIST = d.hist || [];
+    mostrar(); return true;
+  } catch(e){ return false; }
 }
 function atajos(){ volverDeMP(); if(!PILETA || !PILETA.id) return; if(/[?&]jose=1/.test(location.search)) abrirJose(); else if(/[?&]registrar=1/.test(location.search)) formRegistro(); }
 function entrar(user){
   USR = user;
   if(notisEstado() === 'activas') setTimeout(function(){ guardarSuscripcion().catch(function(){}); }, 1500);
+  setTimeout(revisarVozServidor, 2500);
   sb.rpc('dp_aceptar_invitaciones').then(function(r){ if(r.data > 0) setTimeout(function(){ toast('¡Ya estás conectado a la pileta de tu familia!'); }, 2500); }, function(){}).then(cargar).then(function(){ mostrar(); arrancarGlobos(); atajos(); })
     .catch(function(e){ toast('No se pudo cargar: ' + (e.message || e)); });
 }
@@ -3047,7 +3095,7 @@ if(DEMO){
   cargarCamino(); mostrar(); arrancarGlobos(); atajos();
 } else {
   sb.auth.getSession().then(function(r){
-    if(r.data.session) entrar(r.data.session.user);
+    if(r.data.session){ arrancarConGuardado(r.data.session.user); entrar(r.data.session.user); }
     else pantallaIngreso({ titulo: 'Mi <em>pileta</em>', modo: 'registro',
       texto: 'Gestioná tu pileta desde tu casa con José Carrizo, un asistente entrenado por pileteros con más de 30 años. Registrate gratis.',
       alEntrar: entrar });

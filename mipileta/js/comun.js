@@ -61,14 +61,22 @@ function achicar(file, max){
     img.src = url;
   });
 }
+// Enlaces firmados de las fotos: duran 7 días y se guardan en el celular, así la foto de la pileta aparece al instante
+// (el service worker además guarda la imagen). Se renuevan cuando les quedan menos de 2 días.
 var urlCache = {};
+var URLS_GUARD = {}; try { URLS_GUARD = JSON.parse(localStorage.getItem('dp_urls') || '{}'); } catch(e){}
+function urlGuardada(p){ var x = URLS_GUARD[p]; return x && x[1] > Date.now() + 2 * 864e5 ? x[0] : null; }
+function guardarUrls(lista){ var ahora = Date.now(); lista.forEach(function(x){ URLS_GUARD[x[0]] = [x[1], ahora + 7 * 864e5]; });
+  var ks = Object.keys(URLS_GUARD); if(ks.length > 300) ks.sort(function(a, b){ return URLS_GUARD[a][1] - URLS_GUARD[b][1]; }).slice(0, ks.length - 300).forEach(function(k){ delete URLS_GUARD[k]; });
+  try { localStorage.setItem('dp_urls', JSON.stringify(URLS_GUARD)); } catch(e){} }
 function urlsFotos(paths){
   paths = (paths || []).filter(Boolean);
   if(!paths.length) return Promise.resolve([]);
   if(DEMO) return Promise.resolve(paths.map(function(p){ return urlCache[p] || p; }));
+  paths.forEach(function(p){ if(!urlCache[p]){ var g = urlGuardada(p); if(g) urlCache[p] = g; } });
   var faltan = paths.filter(function(p){ return !urlCache[p]; });
-  var pr = faltan.length ? sb.storage.from(BUCKET).createSignedUrls(faltan, 3600).then(function(r){
-    (r.data || []).forEach(function(x){ if(x.signedUrl) urlCache[x.path] = x.signedUrl; });
+  var pr = faltan.length ? sb.storage.from(BUCKET).createSignedUrls(faltan, 7 * 86400).then(function(r){
+    var nuevas = []; (r.data || []).forEach(function(x){ if(x.signedUrl){ urlCache[x.path] = x.signedUrl; nuevas.push([x.path, x.signedUrl]); } }); guardarUrls(nuevas);
   }) : Promise.resolve();
   return pr.then(function(){ return paths.map(function(p){ return urlCache[p]; }).filter(Boolean); });
 }
