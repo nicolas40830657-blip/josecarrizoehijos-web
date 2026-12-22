@@ -3,23 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Mi pileta · José Carrizo</title>
-<meta name="description" content="Gestioná tu pileta desde tu casa con José Carrizo, un asistente entrenado por pileteros con más de 30 años en Mar del Plata.">
+<title>Mi pileta · José Carrizo, tu piletero digital</title>
+<meta name="description" content="Tu pileta cristalina todo el año: José Carrizo te guía paso a paso, te avisa a tiempo y te dice qué ponerle. Pileteros en Mar del Plata hace más de 30 años. Registrate gratis.">
+<link rel="canonical" href="https://mipileta.josecarrizoehijos.ar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="José Carrizo e Hijos">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://mipileta.josecarrizoehijos.ar/">
+<meta property="og:title" content="Mi pileta · José Carrizo hace por vos">
+<meta property="og:description" content="Tu piletero digital: guías paso a paso, avisos a tiempo y qué ponerle a tu pileta. Registrate gratis.">
+<meta property="og:image" content="https://mipileta.josecarrizoehijos.ar/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="José Carrizo de brazos cruzados junto al texto Mi pileta, José Carrizo hace por vos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mi pileta · José Carrizo hace por vos">
+<meta name="twitter:description" content="Tu piletero digital: guías paso a paso, avisos a tiempo y qué ponerle a tu pileta.">
+<meta name="twitter:image" content="https://mipileta.josecarrizoehijos.ar/img/og.jpg">
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221541">
+<link rel="manifest" href="manifest.webmanifest?v=202612221556">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221541">
-<link rel="stylesheet" href="css/duenos.css?v=202612221541">
+<link rel="stylesheet" href="css/app.css?v=202612221556">
+<link rel="stylesheet" href="css/duenos.css?v=202612221556">
 </head>
 <body>
-<script src="js/splash.js?v=202612221541" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221556" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -58,6 +73,7 @@
 
 
       <p class="muted" style="text-align:center;font-size:12.5px;margin-top:26px">Mi pileta · hecho por <a href="https://www.josecarrizoehijos.ar/" style="text-decoration:underline">José Carrizo e Hijos</a>, pileteros en Mar del Plata hace más de 30 años</p>
+      <p class="legales"><a href="privacidad.html">Privacidad</a>·<a href="terminos.html">Términos y condiciones</a></p>
     </section>
 
     <!-- ============ REGISTROS ============ -->
@@ -113,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221541"></script>
+<script src="js/comun.js?v=202612221556"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -536,7 +552,7 @@ function abrirJose(opc){
       '<button class="jose-h__b" data-jhist aria-label="Conversaciones anteriores">' + IC_J.hist + '</button><button class="jose-h__b" data-jnuevo aria-label="Nuevo chat">' + IC_J.nuevo + '</button></div>' +
     '<div class="jguia" id="jguia"></div><div class="jcuerpo"><div class="jchat" id="jchat"></div><button class="jbajar" id="jBajar" aria-label="Ir al final">' + IC_J.bajar + '</button><div class="jhist" id="jhist"></div></div>' +
     '<div class="desl jrap" id="jrap"></div>' +
-    '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send"><button type="button" class="jmic" id="jMic" aria-label="Mantené apretado para hablarle a José"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>' +
+    '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send" maxlength="1500"><button type="button" class="jmic" id="jMic" aria-label="Mantené apretado para hablarle a José"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>' +
     '<p class="jq" id="jq"></p>');
   // El techo del chat queda justo debajo del logo y tu cuenta (se ven detrás); si bajaste, arriba de todo
   var tb = $('.top__bar').getBoundingClientRect(), techo = tb.bottom > 0 && TAB !== 'videoteca' ? tb.bottom + 10 : 0;
@@ -994,8 +1010,9 @@ function formPileta(nueva){
     '<label class="f"><span>Profundidad promedio (m)</span><input name="prof" inputmode="decimal" value="' + (p.prof || '') + '"></label>' +
     '<p class="m3" id="m3">' + (p.m3 ? 'Tu pileta tiene <b>' + (+p.m3).toLocaleString('es-AR') + ' m³</b>' : 'Completá las medidas y calculamos los m³') + '</p>' +
     '<span class="f"><span>Material</span></span><div class="opc">' + r('tipo', 'hormigón', 'Hormigón') + r('tipo', 'fibra', 'Fibra') + r('tipo', 'lona', 'Lona') + r('tipo', 'otro', 'Otro') + '</div>' +
-    '<div class="btns"><button class="btn btn--brand">' + (nueva ? 'Empezar' : 'Guardar') + '</button></div></form>');
+    '<p class="err" id="pErr"></p><div class="btns"><button class="btn btn--brand">' + (nueva ? 'Empezar' : 'Guardar') + '</button></div></form>');
   var f = $('#fP');
+  f.titular.maxLength = 40; f.nombre.maxLength = 40;
   var num = function(x){ var n = parseFloat(String(x).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; };
   var calc = function(){
     var l = num(f.largo.value), a = num(f.ancho.value), h = num(f.prof.value), fo = (f.forma.value || 'rectangular');
@@ -1008,6 +1025,13 @@ function formPileta(nueva){
     e.preventDefault();
     var d = { titular: f.titular.value.trim() || null, nombre: f.nombre.value.trim() || 'Mi pileta', forma: f.forma.value || null, tipo: f.tipo.value || null,
       largo: num(f.largo.value), ancho: num(f.ancho.value), prof: num(f.prof.value), m3: calc() };
+    // Medidas razonables para una pileta de casa (si están fuera de rango, seguro hay un error al tipear)
+    var mal = function(campo, txt){ $('#pErr').textContent = txt; f[campo].focus(); };
+    if(f.largo.value && (!d.largo || d.largo < 1 || d.largo > 50)) return mal('largo', 'Revisá el largo: en metros, entre 1 y 50 (por ejemplo 8).');
+    if(f.ancho.value && (!d.ancho || d.ancho < .5 || d.ancho > 30)) return mal('ancho', 'Revisá el ancho: en metros, entre 0,5 y 30 (por ejemplo 4).');
+    if(f.prof.value && (!d.prof || d.prof < .2 || d.prof > 4)) return mal('prof', 'Revisá la profundidad: en metros, entre 0,2 y 4 (por ejemplo 1,4).');
+    if(d.m3 && d.m3 > 1500) return mal('largo', 'Con esas medidas da más de 1.500 m³. ¿Pusiste centímetros en vez de metros?');
+    $('#pErr').textContent = '';
     var pr = DEMO ? Promise.resolve({ data: Object.assign({}, PILETA || { id: 'demo', modo: 'verano', modo_desde: hoy() }, d) })
       : PILETA && PILETA.id ? sb.from('dp_piletas').update(d).eq('id', PILETA.id).select().single()
       : sb.from('dp_piletas').insert(d).select().single();
@@ -1028,9 +1052,9 @@ function formRegistro(){
   sheet('<h2>¿Qué le hiciste <em>hoy</em>?</h2><p class="sub">Anotalo y José te va siguiendo la pileta.</p><form id="fR">' +
     '<div class="opc">' + Object.keys(ACCIONES).filter(function(k){ return k !== 'diagnostico'; }).map(function(k){ return '<label><input type="checkbox" name="acc" value="' + k + '"><span>' + ACCIONES[k] + '</span></label>'; }).join('') + '</div>' +
     '<div class="row2"><label class="f"><span>pH</span><input name="ph" inputmode="decimal" placeholder="7,4"></label><label class="f"><span>Cloro (ppm)</span><input name="cloro" inputmode="decimal" placeholder="1,5"></label></div>' +
-    '<label class="f"><span>Productos que pusiste</span><input name="prod" placeholder="Ej.: 200 g de cloro granulado, 2 pastillas"></label>' +
+    '<label class="f"><span>Productos que pusiste</span><input name="prod" maxlength="200" placeholder="Ej.: 200 g de cloro granulado, 2 pastillas"></label>' +
     '<div class="rg-chips" id="rgChips">' + PRODS.map(function(q, i){ return '<button type="button" data-qp="' + i + '">' + fotoProd(q.n, 26) + '<span>' + esc(q.corto) + '</span><small>+' + q.paso + ' ' + q.u + '</small></button>'; }).join('') + '</div>' +
-    '<label class="f"><span>Nota</span><textarea name="nota" placeholder="¿Algo para recordar?"></textarea></label>' +
+    '<label class="f"><span>Nota</span><textarea name="nota" maxlength="600" placeholder="¿Algo para recordar?"></textarea></label>' +
     '<div class="row2"><button type="button" class="btn btn--ghost btn--sm" data-foto="antes" style="width:100%">' + IC.cam + 'Foto antes</button><button type="button" class="btn btn--ghost btn--sm" data-foto="despues" style="width:100%">' + IC.cam + 'Foto después</button></div>' +
     '<p class="err" id="rErr"></p><div class="btns"><button class="btn btn--brand">Guardar</button></div></form>');
   // Fotos: gratis 1 antes y 1 después; con la suscripción, hasta 3 de cada una
@@ -1117,7 +1141,7 @@ var BASICOS = ['Cloro granulado', 'Regulador de pH', 'Pastillas multiacción', '
 function iniciales(){ return (NOMBRE || (USR && USR.email) || 'Yo').charAt(0).toUpperCase(); }
 function pintarAvatar(el){
   el.textContent = iniciales();
-  if(PILETA && PILETA.avatar) urlsFotos([PILETA.avatar]).then(function(l){ if(l[0]) el.innerHTML = '<img src="' + l[0] + '" alt="">'; });
+  if(PILETA && PILETA.avatar) urlsFotos([PILETA.avatar]).then(function(l){ if(l[0]) el.innerHTML = '<img src="' + l[0] + '" alt="Tu foto de perfil">'; });
 }
 function equipoTengo(){ return (PILETA.equipo && PILETA.equipo.items) || []; }
 // Tarjetita de rachas en Tu cuenta: semanas seguidas cuidándola, días con la app, registros y camino
@@ -1155,7 +1179,8 @@ function verCuenta(yaAbierta){
     '<div class="sec-h"><h2>Avisos en el celular</h2></div><div class="card notis">' + filaNotis() + '</div>' +
     '<div class="sec-h"><h2>Ranking del mes</h2></div><div class="card notis"><img src="' + st('trofeo') + '" alt=""><div><b>' + (p.ranking_ok ? 'Participás ✅' : 'No participás') + '</b><p>Cada mes José muestra las 3 piletas mejor cuidadas: tu nombre, tu zona y fotos de tus limpiezas, para todos los usuarios.</p>' +
       '<button class="pill' + (p.ranking_ok ? '' : ' pill--brand') + '" data-rkok>' + (p.ranking_ok ? 'Dejar de participar' : 'Quiero participar') + '</button></div></div>' +
-    '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
+    '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>' +
+    '<p class="legales"><a href="privacidad.html">Privacidad</a>·<a href="terminos.html">Términos y condiciones</a>·<a href="' + wa('2235405578', 'Hola! Quiero dar de baja mi cuenta de Mi pileta.') + '" target="_blank" rel="noopener">Borrar mi cuenta</a></p>';
   pintarAvatar($('#pfAv'));
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var c = $('.pf__cab'); if(c && l[0]){ c.style.setProperty('--foto', 'url("' + new URL(l[0], location.href).href + '")'); c.classList.add('con-foto'); } });
   if(yaAbierta) return;
@@ -1940,7 +1965,7 @@ function formRecordatorio(ini){
   var min = function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? (x / 1440) + (x === 1440 ? ' día' : ' días') : (x / 60) + ' h'; };
   sheet('<h2>Avisame <em>en un rato</em></h2><p class="sub">José te avisa cuando se termina el tiempo.</p>' +
     '<span class="f"><span>¿De qué te aviso?</span></span><div class="pres" id="preT">' + PRESETS.map(function(p, i){ return '<button type="button" data-i="' + i + '"' + (i === i0 ? ' class="on"' : '') + '>' + p.ic + ' ' + p.t + '</button>'; }).join('') + '</div>' +
-    '<label class="f"><span>O escribilo</span><input id="recT" placeholder="Ej.: dar vuelta el robot"></label>' +
+    '<label class="f"><span>O escribilo</span><input id="recT" maxlength="80" placeholder="Ej.: dar vuelta el robot"></label>' +
     '<span class="f"><span>¿En cuánto?</span></span><div class="pres" id="preM"></div>' +
     '<div class="btns"><button class="btn btn--brand" id="recOk">Avisame</button></div>');
   var pintarM = function(lista){ $('#preM').innerHTML = lista.concat([15]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; })
@@ -1951,7 +1976,7 @@ function formRecordatorio(ini){
   $('#preM').onclick = function(e){ var b = e.target.closest('[data-m]'); if(!b) return; sel.m = +b.dataset.m; $$('#preM button').forEach(function(x){ x.classList.toggle('on', x === b); }); };
   $('#recOk').onclick = function(){
     if(!esPago() && AVISOS.filter(function(a){ return !a.hecho; }).length >= 1) return hojaSuscripcion('Avisos con José', 'En el plan gratis tenés 1 recordatorio a la vez. Con la suscripción, todos los que quieras: le pedís a José "avisame que apague la bomba en 2 horas", él te los programa, se acuerda de los que usás y te los ofrece cuando limpiás.');
-    var titulo = $('#recT').value.trim() || sel.t;
+    var titulo = ($('#recT').value.trim().replace(/\s+/g, ' ') || sel.t).slice(0, 80);
     var d = { pileta: PILETA.id, titulo: titulo, cuando: new Date(Date.now() + sel.m * 6e4).toISOString() };
     if(notisEstado() === 'preguntar') activarNotis(true);
     var pr = DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), hecho: false }, d) }) : sb.from('dp_avisos').insert(d).select().single();
@@ -1990,7 +2015,7 @@ function pintarPlan(){
   if(pl === 'gratis'){
     var ben = ['José sin límite', 'Fotos ilimitadas', 'Guías paso a paso', 'Los 12 pasos', 'Avisos del clima'];
     $('#plan').className = 'plan plan--promo';
-    $('#plan').innerHTML = '<div class="plan__bg" style="background-image:url(img/clima/h-algo.webp)"></div><img class="plan__j" src="' + st('brazos') + '" alt="">' +
+    $('#plan').innerHTML = '<div class="plan__bg" style="background-image:url(img/clima/plan-bg.webp)"></div><img class="plan__j" src="' + st('brazos') + '" alt="">' +
       '<div class="plan__c"><span class="plan__tag">Plan gratis</span><h3>José Carrizo<br><span class="et">hace por vos</span></h3>' +
       '<p class="plan__p"><b>' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + '</b> por mes' + (inv() ? ' en invierno' : '') + '<small>Lo mismo que una visita de mantenimiento</small></p>' +
       '<div class="plan__chips">' + ben.map(function(x){ return '<span>' + OK + x + '</span>'; }).join('') + '</div>' +
@@ -2154,7 +2179,7 @@ function htmlGanador(g, mes){
   return '<div class="hv__loc hv__loc--rk hv__gan hv__gan--' + g.puesto + '"><img class="hv__gan-st" src="' + st(stk) + '" onerror="this.onerror=null;this.src=\'' + st(resp) + '\'" alt="">' +
     '<small>Ranking de ' + esc(mes || 'este mes') + '</small><h2><span class="hv__gan-n">' + g.puesto + '°</span> <span class="et">' + esc(g.nombre || '') + '</span></h2>' +
     '<p class="hv__gan-z">📍 ' + esc(g.ciudad || '') + ' · ' + (g.dias || 0) + ' días cuidándola' + (g.med ? ' · ' + g.med + ' mediciones' : '') + '</p>' +
-    (f.length ? '<div class="hv__col hv__col--' + f.length + '">' + f.map(function(x){ return '<img data-rkf="' + esc(x) + '" alt="">'; }).join('') + '</div>' : '') +
+    (f.length ? '<div class="hv__col hv__col--' + f.length + '">' + f.map(function(x, k){ return '<img data-rkf="' + esc(x) + '" alt="Pileta de ' + esc(g.nombre || '') + ', foto ' + (k + 1) + '" loading="lazy">'; }).join('') + '</div>' : '') +
     '<p class="hv__cons"><img src="' + JOSE_IMG + '" alt=""><span>' + fr + '</span></p></div>';
 }
 function cuerpoLocal(h){
@@ -2247,7 +2272,7 @@ function verHistoria(){
   var rk = es.ranking;
   var cuerpo = h.local ? cuerpoLocal(h)
     : rk ? '<div class="hv__loc hv__loc--rk"><img class="hv__loc-j" src="' + st('trofeo') + '" alt=""><small>Ranking del mes</small><h2>Las piletas<br><span class="et">mejor cuidadas</span></h2><div class="hv__rk">' +
-        rk.map(function(x, k){ return '<span class="hv__rki"><img data-rkf="' + esc(x.foto || '') + '" alt=""><i>' + ['🥇', '🥈', '🥉'][k] + '</i><b>' + esc(x.nombre || '') + '</b><small>' + (x.ciudad ? '📍 ' + esc(x.ciudad) + ' · ' : '') + (x.dias || 0) + ' días cuidándola</small></span>'; }).join('') + '</div><p>¡Felicitaciones! Registrá tus limpiezas y el mes que viene podés ser vos 💙</p></div>'
+        rk.map(function(x, k){ return '<span class="hv__rki"><img data-rkf="' + esc(x.foto || '') + '" alt="Pileta de ' + esc(x.nombre || '') + '"><i>' + ['🥇', '🥈', '🥉'][k] + '</i><b>' + esc(x.nombre || '') + '</b><small>' + (x.ciudad ? '📍 ' + esc(x.ciudad) + ' · ' : '') + (x.dias || 0) + ' días cuidándola</small></span>'; }).join('') + '</div><p>¡Felicitaciones! Registrá tus limpiezas y el mes que viene podés ser vos 💙</p></div>'
     : es.ganador ? htmlGanador(es.ganador, es.mes)
     : jose && !h.foto
     ? '<div class="hv__promo"><span class="jc"><img src="' + JOSE_IMG + '" alt=""></span><h2>' + esc(h.texto || '') + '</h2>' + (h.sticker ? '<p>' + esc(h.sticker) + '</p>' : '') +
@@ -3102,6 +3127,17 @@ if(DEMO){
       alEntrar: entrar });
   });
 }
+// Aviso de almacenamiento: la app no usa cookies de publicidad ni de seguimiento; solo guarda en el celular lo que necesita
+(function(){
+  var ya = false; try { ya = !!localStorage.getItem('dp_cookies'); } catch(e){}
+  if(ya) return;
+  setTimeout(function(){
+    var c = document.createElement('div'); c.className = 'cookies'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Aviso de privacidad');
+    c.innerHTML = '<span>Mi pileta guarda datos en tu celular solo para funcionar (tu sesión y lo último que viste). No usamos cookies de publicidad. <a href="privacidad.html">Más info</a></span><button type="button">Entendido</button>';
+    c.querySelector('button').onclick = function(){ try { localStorage.setItem('dp_cookies', '1'); } catch(e){} c.remove(); };
+    document.body.appendChild(c);
+  }, 2600);
+})();
 </script>
 </body>
 </html>

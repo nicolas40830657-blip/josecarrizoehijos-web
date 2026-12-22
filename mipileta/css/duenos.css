@@ -1283,3 +1283,20 @@ video.hv__img{object-fit:cover;background:#000}
 .jprop__c{background:#FFF7EA!important}
 .jprop__b{display:flex;gap:8px;margin-top:10px}.jprop__b .btn{flex:1}
 .jprop--ok{border-color:#BFE8D3;background:#F3FBF7}.jprop--ok>small{color:#0B6B4F}
+/* Contraste (22/12): naranjas un poco más oscuros para que se lean bien */
+.sg--ya .sg__b>small{color:#9A4A00}
+.sg--ya .sg__ok{background:#B45309}
+.av-hero--warn .av-n,.av-hero--warn .av-ya{color:#9C4407!important}
+.av-hero--warn .av-t .et{background:#9C4407}
+/* Ingreso: campo trampa para robots (invisible) y aviso legal */
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden;opacity:0}
+.gate__legal{font-size:12.5px;color:var(--muted);margin:2px 0 6px;line-height:1.4}
+.gate__legal a{color:var(--brand);text-decoration:underline}
+.f span small{font-weight:500;color:var(--muted)}
+/* Aviso de almacenamiento (cookies) */
+.cookies{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:140;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+  background:rgba(7,27,69,.94);color:#E3EEFF;font-size:12.5px;line-height:1.35;box-shadow:0 14px 30px -14px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cookies a{color:#8CC8FF;text-decoration:underline}
+.cookies button{flex:0 0 auto;height:32px;padding:0 14px;border-radius:999px;background:#fff;color:#071B45;font-weight:700;font-size:13px}
+.legales{text-align:center;font-size:12.5px;margin:14px 0 0}
+.legales a{color:var(--muted);text-decoration:underline;margin:0 6px}

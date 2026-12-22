@@ -1,6 +1,32 @@
-# Mi pileta: que el celular pregunte siempre si hay una versión nueva de la app
+# Mi pileta (mipileta.josecarrizoehijos.ar)
+
+# Siempre por HTTPS
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
 <IfModule mod_headers.c>
+  # Que el navegador recuerde usar siempre HTTPS (1 año)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Seguridad básica
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(self)"
+  # Que el celular pregunte siempre si hay una versión nueva de la app
   <FilesMatch "\.(html|css|js|webmanifest)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
+  # Imágenes de la app: una semana en caché
+  <FilesMatch "\.(webp|png|jpg|jpeg|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+# Compresión de texto
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml
 </IfModule>
