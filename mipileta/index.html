@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612212206">
+<link rel="manifest" href="manifest.webmanifest?v=202612212213">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612212206">
-<link rel="stylesheet" href="css/duenos.css?v=202612212206">
+<link rel="stylesheet" href="css/app.css?v=202612212213">
+<link rel="stylesheet" href="css/duenos.css?v=202612212213">
 </head>
 <body>
-<script src="js/splash.js?v=202612212206" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612212213" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -106,7 +106,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612212206"></script>
+<script src="js/comun.js?v=202612212213"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -380,6 +380,42 @@ function preguntar(texto, foto){
 /* ---------- Hablarle a José: mantener apretado, grabar y pasar a texto (función transcribir, Whisper) ---------- */
 var VOZ = null, VOZ_SIN_CLAVE = false;
 var PUEDE_GRABAR = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+// Primero el dictado del celular (gratis, como la gota de la app del equipo). Si en este celular no arranca, se graba y se pasa a texto con "transcribir".
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, SR_FALLA = false;
+try { SR_FALLA = localStorage.getItem('dp_sr_falla') === '1'; } catch(e){}
+function srFalla(){ SR_FALLA = true; try { localStorage.setItem('dp_sr_falla', '1'); } catch(e){} }
+function hojaMicro(){
+  sheet('<h2>Activá el <em>micrófono</em></h2><p class="sub">Para hablarle a José, la app necesita permiso para usar el micrófono y el dictado.</p>' +
+    '<ol class="pasos"><li><b>iPhone:</b> Ajustes › General › Teclado › <b>Activar dictado</b>, y Siri prendido.</li>' +
+    '<li><b>iPhone:</b> Ajustes › Apps › Safari › Micrófono › <b>Preguntar</b> o <b>Permitir</b>. Si la app está instalada y lo negaste, abrí mipileta.josecarrizoehijos.ar en Safari, permitilo ahí y volvé a agregar el ícono.</li>' +
+    '<li><b>Android:</b> tocá el candado 🔒 al lado de la dirección › Permisos › <b>Micrófono › Permitir</b>.</li></ol>' +
+    '<p class="muted" style="font-size:13px">Mientras tanto, podés escribirle o usar el micrófono del teclado.</p>');
+}
+function srEmpezar(boton){
+  var g = VOZ = { sr: true, boton: boton, oido: '', arranco: false, soltado: false, alTexto: null };
+  boton.classList.add('oyendo'); document.body.classList.add('hablando');
+  if(navigator.vibrate) navigator.vibrate(12);
+  vozAviso('<i class="voz__p"></i>Te escucho… soltá cuando termines');
+  try {
+    var r = g.rec = new SR(); r.lang = 'es-AR'; r.interimResults = true; r.continuous = true;
+    r.onstart = function(){ g.arranco = true; if(g.soltado) try { r.stop(); } catch(e){} };
+    r.onresult = function(ev){ g.arranco = true; var t = ''; for(var i = 0; i < ev.results.length; i++) t += ' ' + ev.results[i][0].transcript; g.oido = t.replace(/\s+/g, ' ').trim(); if(g.oido) vozAviso('<i class="voz__p"></i>' + esc(g.oido.length > 60 ? '…' + g.oido.slice(-60) : g.oido)); };
+    r.onerror = function(ev){ g.error = ev.error; };
+    r.onend = function(){
+      vozFin(g);
+      if(g.error === 'not-allowed' || g.error === 'audio-capture') return hojaMicro();
+      if(g.error === 'service-not-allowed' || (!g.arranco && g.error !== 'aborted')){
+        // El dictado no anda en este celular: la próxima vez se graba el audio
+        if(PUEDE_GRABAR){ srFalla(); return toast('El dictado de este celular no arrancó. Mantené apretado de nuevo y probamos de otra forma 🎙️'); }
+        return hojaMicro();
+      }
+      if(!g.soltado) return;
+      if(!g.oido) return toast('No te escuché bien. Probá de nuevo, más cerca del celular.');
+      if(g.alTexto) g.alTexto(g.oido);
+    };
+    r.start();
+  } catch(e){ vozFin(g); if(PUEDE_GRABAR){ srFalla(); toast('Probá de nuevo: uso otra forma de escucharte 🎙️'); } else hojaMicro(); }
+}
 function vozAviso(t){
   var v = $('#voz'); if(!v){ v = document.createElement('div'); v.id = 'voz'; v.className = 'voz'; document.body.appendChild(v); }
   if(!t){ v.classList.remove('on'); return; }
@@ -387,6 +423,7 @@ function vozAviso(t){
 }
 function vozEmpezar(boton){
   if(VOZ) return;
+  if(SR && !SR_FALLA) return srEmpezar(boton);
   if(!PUEDE_GRABAR){ toast('Este celular no deja grabar desde la app. Escribile a José.'); return; }
   var g = VOZ = { partes: [], soltado: false, t0: 0, boton: boton };
   boton.classList.add('oyendo'); document.body.classList.add('hablando');
@@ -401,7 +438,7 @@ function vozEmpezar(boton){
     g.rec.ondataavailable = function(e){ if(e.data && e.data.size) g.partes.push(e.data); };
     g.rec.start(250); g.t0 = Date.now();
   }).catch(function(){
-    vozFin(g);
+    vozFin(g); hojaMicro(); return;
     sheet('<h2>Activá el <em>micrófono</em></h2><p class="sub">Para hablarle a José, la app necesita permiso para usar el micrófono.</p>' +
       '<ol class="pasos"><li><b>iPhone:</b> Ajustes › Apps › Safari › Micrófono › <b>Preguntar</b> o <b>Permitir</b>. Si la app está instalada y lo negaste, abrí mipileta.josecarrizoehijos.ar en Safari, permitilo ahí y volvé a agregar el ícono.</li>' +
       '<li><b>Android:</b> tocá el candado 🔒 al lado de la dirección › Permisos › <b>Micrófono › Permitir</b>.</li></ol>' +
@@ -414,6 +451,12 @@ function vozFin(g){
 }
 function vozSoltar(alTexto){
   var g = VOZ; if(!g) return; g.soltado = true;
+  if(g.sr){ g.alTexto = alTexto; if(g.oido) vozAviso('<i class="voz__p voz__p--gira"></i>' + esc(g.oido.length > 60 ? '…' + g.oido.slice(-60) : g.oido)); try { g.rec.stop(); } catch(e){}
+    // Si el dictado quedó colgado (pasa en algunos iPhone), se corta solo y la próxima vez se graba
+    setTimeout(function(){ if(VOZ !== g) return; try { g.rec.abort(); } catch(e){} g.rec.onend = null; vozFin(g);
+      if(g.oido && g.alTexto) return g.alTexto(g.oido);
+      if(PUEDE_GRABAR){ srFalla(); toast('El dictado de este celular no arrancó. Mantené apretado de nuevo y probamos de otra forma 🎙️'); } else hojaMicro(); }, g.arranco ? 4000 : 2500);
+    return; }
   if(!g.rec) return;   // todavía pidiendo permiso
   new Promise(function(ok){
     g.rec.onstop = function(){ g.st.getTracks().forEach(function(x){ x.stop(); }); ok(Date.now() - g.t0 < 600 ? null : new Blob(g.partes, { type: g.tipo })); };
@@ -435,7 +478,7 @@ function vozSoltar(alTexto){
     alTexto(txt);
   }).catch(function(e){
     vozFin(g);
-    if(e.message === 'falta_clave'){ VOZ_SIN_CLAVE = true; return toast('La voz de José está por llegar 🛠️ Por ahora escribile.'); }
+    if(e.message === 'falta_clave'){ VOZ_SIN_CLAVE = true; SR_FALLA = false; try { localStorage.removeItem('dp_sr_falla'); } catch(x){} return toast(SR ? 'No te pude escuchar 😕 Probá de nuevo o escribile a José.' : 'La voz de José está por llegar 🛠️ Por ahora escribile.'); }
     toast(e.message === 'red' ? 'Se cortó la conexión. Probá de nuevo.' : e.message);
   });
 }
