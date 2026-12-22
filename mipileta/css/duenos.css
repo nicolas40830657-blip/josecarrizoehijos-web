@@ -838,3 +838,41 @@ body.jose-on .voz{bottom:auto;top:calc(env(safe-area-inset-top) + 16px)}
 .cm-li.a{background:#fff;border-color:#1F63E8;box-shadow:0 8px 20px -14px rgba(31,99,232,.7)}.cm-li.a i{background:#1F63E8;color:#fff}
 .cm-li.b{opacity:.55}
 .cm-li em{font-style:normal}
+
+/* ---------- José calcula el agua ---------- */
+.gl__hoy{stroke:#0B1F4D;stroke-width:.8;stroke-dasharray:1 2;opacity:.5}
+.gl__hoyt{font-weight:700;fill:#0B1F4D}
+.gl__pl{stroke-width:2.4;stroke-linecap:round;stroke-dasharray:4 3;filter:drop-shadow(0 0 3px currentColor)}
+.gl__pl--f{opacity:.45}
+.gl__parea{opacity:.09}
+.gl__ah{stroke:#fff;stroke-width:1.6}
+.rg-ley{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 0;font-size:11px;color:var(--muted)}
+.rg-ley span{display:flex;align-items:center;gap:6px}
+.lin{display:inline-block;width:18px;height:0;border-top:2px solid #1F63E8}
+.lin--p{border-top:2.4px dashed #E08A1E}
+.rg-medir{width:100%;margin-top:12px}
+.tk--est{background:linear-gradient(180deg,#F7FAFF,#fff)}
+.aest{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid #E2E9F4;text-align:left}
+.aest .sug__j{width:34px;height:34px;flex-shrink:0}
+.aest span:nth-child(2){flex:1;min-width:0}
+.aest small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.aest b{display:block;font-size:14px;font-weight:600}
+.aest b i{font-style:normal;font-family:ui-monospace,Menlo,monospace}
+.aest em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--brand-mid);padding:6px 10px;border-radius:999px;background:#EEF5FF}
+.c-ok{color:#0E9F6E}.c-warn{color:#C2700A}.c-mal{color:#D92D20}
+.mq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.mq__c{border:1px solid #E2E9F4;border-radius:18px;padding:12px 10px;text-align:center}
+.mq__c small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mq__c>div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}
+.mq__c button{width:38px;height:38px;border-radius:50%;background:#EEF5FF;color:var(--brand-mid);font-size:22px;font-weight:600;line-height:1}
+.mq__c b{font-family:ui-monospace,Menlo,monospace;font-size:28px;font-weight:600;letter-spacing:-.04em}
+.mq__c .pill{font-style:normal}
+.jreg{align-self:flex-start;display:flex;flex-direction:column;gap:6px;max-width:82%;padding:12px 14px;border-radius:18px;background:#EAF8F1;border:1px solid #BFE8D3}
+.jreg span{font-size:13px;color:#0B6B4F;font-weight:600}
+.jreg b{font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.btn>svg{width:20px;height:20px;flex-shrink:0}
+#aguaEst{grid-column:1/-1}
+.rg-card--est{border-color:#CFE0FA;background:linear-gradient(180deg,#F5F9FF,#fff 60%)}
+.rg-est__t{margin:-2px 0 10px;font-size:14px;line-height:1.45}
+.rg-est__t b{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.lin--r{border-top-color:#0B1F4D}

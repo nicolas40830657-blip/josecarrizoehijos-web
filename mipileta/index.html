@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612212250">
+<link rel="manifest" href="manifest.webmanifest?v=202612212301">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612212250">
-<link rel="stylesheet" href="css/duenos.css?v=202612212250">
+<link rel="stylesheet" href="css/app.css?v=202612212301">
+<link rel="stylesheet" href="css/duenos.css?v=202612212301">
 </head>
 <body>
-<script src="js/splash.js?v=202612212250" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612212301" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -110,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612212250"></script>
+<script src="js/comun.js?v=202612212301"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -179,8 +179,9 @@ function pintar(){
       (est ? '<span class="pill pill--' + est[1] + '">' + est[0] + '</span>' : '<span class="pill">Sin medir</span>') + '</div>';
   };
   $('#agua').innerHTML = tarjeta('pH', m && m.ph, '', m && estadoPh(m.ph), 6.6, 8.2) + tarjeta('Cloro', m && m.cloro, 'ppm', m && estadoCl(m.cloro), -0.6, 4.6) +
-    '<div class="agua__pie"><span>Ideal: pH 7,2 a 7,6 · cloro 1 a 3 ppm</span></div>';
+    '<div class="agua__pie"><span>Ideal: pH 7,2 a 7,6 · cloro 1 a 3 ppm</span></div><div id="aguaEst"></div>';
   $('#medFecha').textContent = m ? 'Medido ' + hace(m.fecha) : '';
+  pintarAguaEstimada();
 
   // Última limpieza (deslizando hacia la derecha se ven las anteriores)
   pintarLimpiezas();
@@ -240,8 +241,16 @@ function mensajes(){
     if(c && c[1] === 'warn') L.push({ k: 'cl', p: 74, t: cuando + ' el cloro te dio ' + n1(m.cloro) + ' ppm. ' + (m.cloro < 1 ? 'Está bajo: poné cloro al atardecer, sin sol.' : 'Está alto: esperá a que baje antes de meterte.'),
       acc: m.cloro < 1 ? [{ l: 'Recordame a las 19', f: function(){ recordarA('Poner cloro', 19); } }] : [] });
   }
+  var EQ = esPago() && typeof estimarQuimica === 'function' ? estimarQuimica(0) : null;
+  if(EQ && EQ.diasMed >= 1 && !inv()){
+    var qa = EQ.ahora, malCl = qa.cl < 1, malPh = qa.ph > 7.7 || qa.ph < 7.1;
+    if(malCl || malPh) L.push({ k: 'est' + hoy(), p: 79, t: 'Che, calculo que ' + (malCl ? 'el cloro ya anda por ≈' + n1(Math.round(qa.cl * 10) / 10) + ' ppm' : 'el pH ya subió a ≈' + n1(Math.round(qa.ph * 10) / 10)) + ': lo mediste ' + hace(EQ.desde) + (climaDe(hoy()).max >= 28 ? ' y viene haciendo calor ☀️' : '') + '. ¿Lo medís y me pasás cuánto te dio?',
+      acc: [{ l: 'Pasarte la medición', f: hojaMedicion }, { l: 'Recordame a las 19', f: function(){ recordarA('Medir pH y cloro', 19); } }] });
+  }
+  if(esPago() && u && u.fecha === hoy() && u.ph == null && u.cloro == null && (u.acciones || []).some(function(a){ return a !== 'diagnostico'; }))
+    L.push({ k: 'medhoy', p: 66, t: '¡Bien la limpieza de hoy! 💪 ¿La mediste? Pasame el pH y el cloro y lo anoto yo.', acc: [{ l: 'Pasarte la medición', f: hojaMedicion }, { l: 'Mandar foto del kit', f: function(){ abrirJose({ foto: true }); } }] });
   if(!inv() && (!m || dias(m.fecha) >= 4)) L.push({ k: 'med', p: 60, t: m ? 'Hace ' + dias(m.fecha) + ' días que no medís el agua. ¿Medimos hoy?' : 'Todavía no me pasaste el pH y el cloro. ¿Los medís?',
-    acc: [{ l: 'Cargar medición', f: formRegistro }, { l: 'Recordame mañana', f: function(){ recordarA('Medir pH y cloro', 10, 1); } }] });
+    acc: [{ l: 'Cargar medición', f: hojaMedicion }, { l: 'Recordame mañana', f: function(){ recordarA('Medir pH y cloro', 10, 1); } }] });
   L.push({ k: 'foto', p: !REGS.length || (m && ((estadoPh(m.ph) || [])[1] === 'warn' || (estadoCl(m.cloro) || [])[1] === 'warn')) ? 72 : 45, t: '¿Me mandás una foto de tu pileta tal como está? 📸 Te digo qué le pasa y qué necesitás.', acc: [{ l: 'Mandar foto', f: function(){ abrirJose({ foto: true }); } }, { l: 'Preguntarle algo', f: function(){ abrirJose(); } }] });
   if(u && (u.productos || []).length){
     var pr = u.productos.map(function(x){ return [x.cantidad, x.unidad, x.nombre].filter(Boolean).join(' '); }).join(' y ');
@@ -352,6 +361,7 @@ function abrirJose(opc){
 function pintarChat(){
   var c = $('#jchat'); if(!c) return;
   c.innerHTML = CHAT.map(function(m){
+    if(m.rol === 'reg') return '<div class="jreg"><span>¿Lo anoto en Registros?</span><b>pH ' + n1(m.ph) + ' · cloro ' + n1(m.cl) + ' ppm</b><button class="btn btn--sm btn--brand" data-janota="' + m.ph + '|' + m.cl + '">Anotalo</button></div>';
     if(m.rol === 'sus') return '<div class="jsus"><b>' + esc(m.texto) + '</b><span>Con la suscripción José te acompaña casi sin límite, con diagnóstico por foto, Los 12 pasos del piletero y la videoteca 💙</span><button class="btn btn--sm" data-jsus style="background:#fff;color:var(--ink)">Suscribirme · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes</button></div>';
     return '<div class="jm' + (m.rol === 'usuario' ? ' jm--yo' : '') + '">' + (m.foto ? '<img src="' + m.foto + '" alt="Foto de tu pileta">' : '') + (m.texto ? '<span>' + md(m.texto) + '</span>' : '') + '</div>';
   }).join('') + (JOSE_OCUPADO ? '<div class="jm jm--esc"><i></i><i></i><i></i></div>' : '');
@@ -378,7 +388,10 @@ function preguntar(texto, foto){
     if(r.error && !d.limite){ var ctx = r.error.context; return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function(x){ throw new Error(x && x.error === 'sin_clave' ? 'clave' : 'red'); }); }
     if(d.quedan) QUEDAN = d.quedan;
     if(d.limite){ CHAT.push({ rol: 'sus', texto: d.que === 'fotos' ? 'Ya usaste tu diagnóstico por foto gratis de este mes 📸' : 'Ya usaste tus 5 consultas gratis de este mes 😉' }); return pintarChat(); }
-    CHAT.push({ rol: 'jose', texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' }); pintarChat();
+    CHAT.push({ rol: 'jose', texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' });
+    var mp = String(texto).toLowerCase().replace(/,/g, '.').match(/ph[^\d]{0,12}(\d(?:\.\d{1,2})?)/), mc = String(texto).toLowerCase().replace(/,/g, '.').match(/cloro[^\d]{0,12}(\d{1,2}(?:\.\d{1,2})?)/);
+    if(esPago() && mp && mc && +mp[1] >= 6 && +mp[1] <= 9 && +mc[1] <= 10 && PILETA && PILETA.id) CHAT.push({ rol: 'reg', ph: +mp[1], cl: +mc[1] });
+    pintarChat();
     if(foto && d.texto) guardarDiagnostico(foto.blob, d.texto);
   }).catch(function(e){
     JOSE_OCUPADO = false;
@@ -864,6 +877,82 @@ document.addEventListener('click', function(ev){
   if((b = ev.target.closest('[data-cm]'))) return b.dataset.cm === 'todo' ? verCaminoTodo() : verEtapa(b.dataset.cm);
 });
 
+/* ---------- José estima cómo está el agua ahora (orientativo) ----------
+   Parte de la última medición y simula día por día: el cloro se gasta según el calor, el sol y la lluvia,
+   el pH sube de a poco, y se suman los productos que registraste (granulado, pastillas en la boya, regulador). */
+function climaDe(f){ var l = (DIAS_PASADOS || []).concat(DIAS_CLIMA || []); return l.filter(function(d){ return d.f === f; })[0] || { max: 26, uv: 7, prob: 10, mm: 0 }; }
+function sumarDias(f, n){ var d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); }
+function estimarQuimica(adelante){
+  var rph = REGS.filter(function(r){ return r.ph != null; })[0], rcl = REGS.filter(function(r){ return r.cloro != null; })[0];
+  if(!rph && !rcl) return null;
+  var f0 = [rph && rph.fecha, rcl && rcl.fecha].filter(Boolean).sort().pop();
+  if(dias(f0) > 30) return null;
+  var m3 = +(PILETA && PILETA.m3) || 45, ph = rph ? +rph.ph : 7.5, cl = rcl ? +rcl.cloro : 1.5, boya = [];
+  var hasta = sumarDias(hoy(), adelante || 0), serie = [], f = f0;
+  var aplicar = function(fecha){
+    REGS.filter(function(r){ return r.fecha === fecha; }).forEach(function(r){ (r.productos || []).forEach(function(p){
+      var q = prodDe(p.nombre); if(!q || !p.cantidad) return; var b = base(p.cantidad, p.unidad);
+      if(q.img === 'cloro-granulado' && b[1] === 'g'){ cl += b[0] * .7 / m3; ph += b[0] / m3 * .002; }
+      else if(q.img === 'pastillas-pote'){ for(var i = 0; i < (b[1] === 'g' ? Math.max(1, Math.round(b[0] / 200)) : b[0]); i++) boya.push(7); }
+      else if(q.img === 'regulador-ph5' && b[1] === 'ml'){ ph -= b[0] * .01 / m3; }
+    }); });
+  };
+  serie.push({ f: f0, ph: ph, cl: cl, real: true }); var ph0 = ph, cl0 = cl; aplicar(f0); if(ph !== ph0 || cl !== cl0) serie.push({ f: f0, ph: ph, cl: cl });
+  for(var n = 0; f < hasta && n < 60; n++){
+    f = sumarDias(f, 1); var c = climaDe(f);
+    var k = .22 + Math.max(0, (c.max || 26) - 22) * .025 + ((c.uv || 0) >= 8 ? .08 : 0);
+    cl = cl * (1 - Math.min(.7, k));
+    if((c.mm || 0) >= 5 || (c.prob || 0) >= 75){ cl *= .9; ph -= .03; }
+    ph += .035 + Math.max(0, (c.max || 26) - 25) * .004;
+    boya = boya.map(function(d){ cl += 200 * .9 / 7 / m3 * .6; return d - 1; }).filter(function(d){ return d > 0; });
+    if(f > f0) aplicar(f);
+    ph = Math.max(6.8, Math.min(8.4, ph)); cl = Math.max(0, Math.min(6, cl));
+    serie.push({ f: f, ph: ph, cl: cl, futuro: f > hoy() });
+  }
+  var ahora = serie.filter(function(x){ return x.f <= hoy(); }).pop();
+  return { serie: serie, ahora: ahora, desde: f0, diasMed: dias(f0), m3: m3 };
+}
+function nivelPh(v){ return v >= 7.2 && v <= 7.6 ? 'ok' : v >= 7.0 && v <= 7.8 ? 'warn' : 'mal'; }
+function nivelCl(v){ return v >= 1 && v <= 3 ? 'ok' : v >= .5 && v <= 5 ? 'warn' : 'mal'; }
+var COL_NIV = { ok: '#0E9F6E', warn: '#E08A1E', mal: '#D92D20' };
+function pintarAguaEstimada(){
+  var el = $('#aguaEst'); if(!el) return;
+  var e = esPago() ? estimarQuimica(0) : null;
+  if(!e || e.diasMed < 1){ el.innerHTML = ''; return; }
+  var a = e.ahora, np = nivelPh(a.ph), nc = nivelCl(a.cl);
+  el.innerHTML = '<button class="aest" data-tabir="registros"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><span><small>JOSÉ CALCULA QUE AHORA</small><b>pH <i class="c-' + np + '">≈' + fmt(a.ph, 1) + '</i> · cloro <i class="c-' + nc + '">≈' + fmt(a.cl, 1) + '</i> ppm</b></span><em>Medir</em></button>';
+}
+// Medición rápida: pH y cloro con botones + y −, arrancando de lo que José estima
+function hojaMedicion(){
+  if(!PILETA || !PILETA.id) return formPileta(true);
+  var e = estimarQuimica(0), ph = e ? Math.round(e.ahora.ph * 10) / 10 : 7.4, cl = e ? Math.round(e.ahora.cl * 10) / 10 : 1.5;
+  sheet('<h2>¿Cuánto te <em>dio</em>?</h2><p class="sub">' + (e ? 'Arranqué con lo que calculo que tiene tu pileta. Ajustalo con lo que te marcó el kit.' : 'Pasame lo que te marcó el kit.') + '</p>' +
+    '<div class="mq"><div class="mq__c"><small>pH</small><div><button data-mq="ph|-0.1">−</button><b id="mqPh">' + fmt(ph, 1) + '</b><button data-mq="ph|0.1">+</button></div><span id="mqPhE"></span></div>' +
+    '<div class="mq__c"><small>Cloro libre · ppm</small><div><button data-mq="cl|-0.5">−</button><b id="mqCl">' + fmt(cl, 1) + '</b><button data-mq="cl|0.5">+</button></div><span id="mqClE"></span></div></div>' +
+    '<div class="btns"><button class="btn btn--brand" id="mqOk">Anotar la medición</button><button class="btn btn--ghost" id="mqFoto">' + IC.cam + 'Mandale la foto del kit a José</button></div>');
+  var v = { ph: ph, cl: cl };
+  var pinta = function(){ $('#mqPh').textContent = fmt(v.ph, 1); $('#mqCl').textContent = fmt(v.cl, 1);
+    var ep = estadoPh(v.ph), ec = estadoCl(v.cl); $('#mqPhE').innerHTML = '<i class="pill pill--' + ep[1] + '">' + ep[0] + '</i>'; $('#mqClE').innerHTML = '<i class="pill pill--' + ec[1] + '">' + ec[0] + '</i>'; };
+  pinta();
+  $$('[data-mq]').forEach(function(b){ b.onclick = function(){ var x = b.dataset.mq.split('|'); v[x[0]] = Math.round((v[x[0]] + +x[1]) * 10) / 10; v.ph = Math.max(6, Math.min(8.6, v.ph)); v.cl = Math.max(0, Math.min(10, v.cl)); pinta(); if(navigator.vibrate) navigator.vibrate(6); }; });
+  $('#mqFoto').onclick = function(){ cerrarSheet(); abrirJose({ foto: true }); };
+  $('#mqOk').onclick = function(){ guardarMedicion(v.ph, v.cl); };
+}
+function guardarMedicion(ph, cl){
+  var d = { pileta: PILETA.id, fecha: hoy(), acciones: [], ph: ph, cloro: cl, productos: [], fotos_antes: [], fotos_despues: [] };
+  (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), creado: new Date().toISOString() }, d) }) : sb.from('dp_registros').insert(d).select().single()).then(function(r){
+    if(r.error) throw r.error; REGS.unshift(r.data); cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
+    var ep = estadoPh(ph), ec = estadoCl(cl), ok = ep[1] === 'ok' && ec[1] === 'ok';
+    toast('Medición anotada');
+    setTimeout(function(){ globo({ t: ok ? '¡Bárbaro! pH ' + n1(ph) + ' y cloro ' + n1(cl) + ': el agua está en su punto 👌' : (ph > 7.6 ? 'El pH te dio ' + n1(ph) + ': bajalo primero con regulador y después el cloro, cada uno en su balde. ' : '') + (cl < 1 ? 'El cloro está bajo: poné cloro granulado al atardecer.' : cl > 3 ? 'El cloro está alto: esperá a que baje antes de meterte.' : ''), p: 99, dur: 5600, libre: true, acc: ok ? [] : [{ l: 'Preguntale a José', f: function(){ abrirJose(); } }] }); }, 600);
+  }).catch(function(e){ toast('No se pudo guardar: ' + (e.message || e)); });
+}
+document.addEventListener('click', function(ev){
+  if(ev.target.closest('[data-medir]')) return hojaMedicion();
+  var t = ev.target.closest('[data-tabir]'); if(t) return tab(t.dataset.tabir);
+  var a = ev.target.closest('[data-janota]'); if(a){ var x = a.dataset.janota.split('|'); a.disabled = true; a.textContent = '✓ Anotado'; return guardarMedicion(+x[0], +x[1]); }
+});
+
 /* ---------- Registros: química del agua, productos y libro de aplicaciones (estilo tablero) ---------- */
 var WEB_IMG = 'https://jxdvrwjkcluskdaeockt.supabase.co/storage/v1/object/public/web/tienda-';
 var PRODS = [
@@ -904,7 +993,7 @@ function serie(campo, desde){ return REGS.filter(function(r){ return r[campo] !=
 // Gráfico de línea fino, con banda ideal y último valor (como un gráfico de cotización)
 function grafLinea(datos, o){
   var W = 340, H = o.h || 120, pl = 6, pr = 44, pt = 10, pb = 18, iw = W - pl - pr, ih = H - pt - pb;
-  var t0 = new Date(o.desde + 'T12:00').getTime(), t1 = new Date(hoy() + 'T12:00').getTime(), sp = Math.max(1, t1 - t0);
+  var t0 = new Date(o.desde + 'T12:00').getTime(), t1 = new Date((o.hasta || hoy()) + 'T12:00').getTime(), sp = Math.max(1, t1 - t0);
   var X = function(f){ return pl + (new Date(f + 'T12:00').getTime() - t0) / sp * iw; }, Y = function(v){ return pt + (1 - (v - o.min) / (o.max - o.min)) * ih; };
   var cl = function(v){ return Math.max(o.min, Math.min(o.max, v)); };
   var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="gl" preserveAspectRatio="none">';
@@ -917,9 +1006,19 @@ function grafLinea(datos, o){
       '<polyline points="' + pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" class="gl__l" style="stroke:' + o.color + '"/>';
     datos.forEach(function(d, i){ var fuera = d.v < o.bandaMin || d.v > o.bandaMax; g += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="' + (i === datos.length - 1 ? 3.4 : 2.2) + '" class="gl__p' + (fuera ? ' gl__p--mal' : '') + '" style="' + (fuera ? '' : 'fill:' + o.color) + '"/>'; });
     var u = pts[pts.length - 1], uv = datos[datos.length - 1].v, ufuera = uv < o.bandaMin || uv > o.bandaMax;
-    g += '<line x1="' + u[0].toFixed(1) + '" x2="' + (pl + iw) + '" y1="' + u[1].toFixed(1) + '" y2="' + u[1].toFixed(1) + '" class="gl__guia"/>' +
+    if(!o.proy) g += '<line x1="' + u[0].toFixed(1) + '" x2="' + (pl + iw) + '" y1="' + u[1].toFixed(1) + '" y2="' + u[1].toFixed(1) + '" class="gl__guia"/>' +
       '<rect x="' + (pl + iw + 2) + '" y="' + (u[1] - 8) + '" width="' + (pr - 4) + '" height="16" rx="4" class="gl__tag' + (ufuera ? ' gl__tag--mal' : '') + '" style="' + (ufuera ? '' : 'fill:' + o.color) + '"/><text x="' + (pl + iw + pr / 2) + '" y="' + (u[1] + 3.8) + '" class="gl__tagt" text-anchor="middle">' + fmt(uv, o.tagDec != null ? o.tagDec : o.dec) + '</text>';
-  } else g += '<text x="' + (pl + iw / 2) + '" y="' + (pt + ih / 2) + '" class="gl__vacio" text-anchor="middle">Sin mediciones en este período</text>';
+  } else if(!o.proy) g += '<text x="' + (pl + iw / 2) + '" y="' + (pt + ih / 2) + '" class="gl__vacio" text-anchor="middle">Sin mediciones en este período</text>';
+  if(o.proy && o.proy.length > 1){
+    // Proyección de José: línea punteada que se va poniendo naranja o roja cuando se sale del rango
+    var xh = X(hoy()), pp = o.proy.map(function(d){ return [X(d.f), Y(cl(d.v)), o.niv(d.v), d]; });
+    g += '<line x1="' + xh.toFixed(1) + '" x2="' + xh.toFixed(1) + '" y1="' + pt + '" y2="' + (pt + ih) + '" class="gl__hoy"/><text x="' + xh.toFixed(1) + '" y="' + (pt - 2) + '" class="gl__eje gl__hoyt" text-anchor="middle">HOY</text>';
+    g += '<path d="M' + pp.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') + ' L' + pp[pp.length - 1][0].toFixed(1) + ' ' + (pt + ih) + ' L' + pp[0][0].toFixed(1) + ' ' + (pt + ih) + 'Z" class="gl__parea" style="fill:' + COL_NIV[pp[pp.length - 1][2]] + '"/>';
+    for(var k = 1; k < pp.length; k++) g += '<line x1="' + pp[k - 1][0].toFixed(1) + '" y1="' + pp[k - 1][1].toFixed(1) + '" x2="' + pp[k][0].toFixed(1) + '" y2="' + pp[k][1].toFixed(1) + '" class="gl__pl' + (pp[k][3].futuro ? ' gl__pl--f' : '') + '" style="stroke:' + COL_NIV[pp[k][2]] + '"/>';
+    var ah = pp.filter(function(p){ return !p[3].futuro; }).pop();
+    if(ah){ g += '<circle cx="' + ah[0].toFixed(1) + '" cy="' + ah[1].toFixed(1) + '" r="4.2" class="gl__ah" style="fill:' + COL_NIV[ah[2]] + '"/>' +
+      '<rect x="' + (pl + iw + 2) + '" y="' + (ah[1] - 8) + '" width="' + (pr - 4) + '" height="16" rx="4" style="fill:' + COL_NIV[ah[2]] + '"/><text x="' + (pl + iw + pr / 2) + '" y="' + (ah[1] + 3.8) + '" class="gl__tagt" text-anchor="middle">≈' + fmt(ah[3].v, o.tagDec) + '</text>'; }
+  }
   return g + '</svg>';
 }
 // Barras de consumo semanal de cloro (g), últimas 8 semanas
@@ -943,24 +1042,42 @@ function pintarRegistros(){
   var clOk = (function(){ var x = cls.filter(function(r){ return r.fecha >= desde; }); return x.length ? Math.round(x.filter(function(r){ return r.cloro >= 1 && r.cloro <= 3; }).length / x.length * 100) : null; })();
   var dA = ultA ? Math.max(0, dias(ultA.fecha)) : null;
   var phU = phs[0], phA = phs[1], clU = cls[0], clA = cls[1];
-  var estPh = phU ? (phU.ph < 7.2 ? 'BAJO' : phU.ph > 7.6 ? 'ALTO' : 'OK') : '—', estCl = clU ? (clU.cloro < 1 ? 'BAJO' : clU.cloro > 3 ? 'ALTO' : 'OK') : '—';
+  var EST = pago ? estimarQuimica(3) : null, ea = EST && EST.diasMed >= 1 ? EST.ahora : null;
+  var vPh = ea ? ea.ph : phU && +phU.ph, vCl = ea ? ea.cl : clU && +clU.cloro;
+  var estPh = vPh != null ? (vPh < 7.2 ? 'BAJO' : vPh > 7.6 ? 'ALTO' : 'OK') : '—', estCl = vCl != null ? (vCl < 1 ? 'BAJO' : vCl > 3 ? 'ALTO' : 'OK') : '—';
   var h = '';
   // Cabecera
   h += '<div class="rg-top"><div><small class="rg-k">Registros · ' + esc(PILETA.nombre || 'Tu pileta') + '</small><h1 class="rg-h">Química<br>de tu <span class="et">pileta</span></h1></div><button class="btn btn--brand btn--sm" data-avreg>+ Registrar</button></div>';
   // Ticker
   h += '<div class="rg-tk">' +
-    '<div class="tk"><small>pH</small><b class="tk--' + estPh.toLowerCase() + '">' + (phU ? fmt(phU.ph, 2) : '—') + '</b>' + delta(phU && phU.ph, phA && phA.ph, 2) + '<i class="tk__e tk__e--' + estPh.toLowerCase() + '">' + estPh + '</i></div>' +
-    '<div class="tk"><small>CLORO ppm</small><b class="tk--' + estCl.toLowerCase() + '">' + (clU ? fmt(clU.cloro, 2) : '—') + '</b>' + delta(clU && clU.cloro, clA && clA.cloro, 2) + '<i class="tk__e tk__e--' + estCl.toLowerCase() + '">' + estCl + '</i></div>' +
+    (ea ? '<div class="tk tk--est"><small>pH · AHORA</small><b class="tk--' + estPh.toLowerCase() + '">≈' + fmt(ea.ph, 2) + '</b><em class="dl">medido ' + (phU ? fmt(phU.ph, 2) : '—') + ' · ' + EST.diasMed + 'd</em><i class="tk__e tk__e--' + estPh.toLowerCase() + '">' + estPh + '</i></div>' +
+      '<div class="tk tk--est"><small>CLORO · AHORA</small><b class="tk--' + estCl.toLowerCase() + '">≈' + fmt(ea.cl, 2) + '</b><em class="dl">medido ' + (clU ? fmt(clU.cloro, 2) : '—') + ' · ' + EST.diasMed + 'd</em><i class="tk__e tk__e--' + estCl.toLowerCase() + '">' + estCl + '</i></div>'
+    : '<div class="tk"><small>pH</small><b class="tk--' + estPh.toLowerCase() + '">' + (phU ? fmt(phU.ph, 2) : '—') + '</b>' + delta(phU && phU.ph, phA && phA.ph, 2) + '<i class="tk__e tk__e--' + estPh.toLowerCase() + '">' + estPh + '</i></div>' +
+      '<div class="tk"><small>CLORO ppm</small><b class="tk--' + estCl.toLowerCase() + '">' + (clU ? fmt(clU.cloro, 2) : '—') + '</b>' + delta(clU && clU.cloro, clA && clA.cloro, 2) + '<i class="tk__e tk__e--' + estCl.toLowerCase() + '">' + estCl + '</i></div>') +
     '<div class="tk"><small>ÚLT. DOSIS</small><b>' + (dA == null ? '—' : dA === 0 ? 'HOY' : dA + '<u>d</u>') + '</b><em class="dl">' + (ultA ? esc(cap(ultA.p.nombre)) : 'sin datos') + '</em></div>' +
     '<div class="tk"><small>CLORO · 30d</small><b>' + (cl30 >= 1000 ? fmt(cl30 / 1000, 2) + '<u>kg</u>' : Math.round(cl30) + '<u>g</u>') + '</b><em class="dl">' + a30 + ' aplicaciones</em></div>' +
     '<div class="tk"><small>EN RANGO</small><b>' + (phOk == null ? '—' : phOk + '<u>%</u>') + '</b><em class="dl">pH · cloro ' + (clOk == null ? '—' : clOk + '%') + '</em></div>' +
     '<div class="tk"><small>REG. · 30d</small><b>' + r30.length + '</b><em class="dl">' + REGS.length + ' en total</em></div>' +
   '</div>';
+  // Cómo está el agua hoy, según José (zoom: desde la última medición hasta dentro de 3 días)
+  if(EST){
+    var dz = sumarDias(EST.desde, -2), hz = sumarDias(hoy(), 3), a = EST.ahora, nc = nivelCl(a.cl), np = nivelPh(a.ph);
+    var frase = (EST.diasMed === 0 ? 'Mediste hoy.' : 'Mediste ' + hace(EST.desde) + '.') + ' Con ' + (climaDe(hoy()).max >= 28 ? 'el calor' : 'el clima') + ' y lo que le pusiste, calculo que ahora tiene <b class="c-' + nc + '">cloro ≈' + fmt(a.cl, 1) + ' ppm</b> y <b class="c-' + np + '">pH ≈' + fmt(a.ph, 1) + '</b>.' +
+      (nc !== 'ok' || np !== 'ok' ? ' Medila para confirmar y te digo qué ponerle.' : ' Viene bien.');
+    var fut = EST.serie.filter(function(x){ return x.futuro; }), clF = fut.length ? fut[fut.length - 1].cl : a.cl;
+    h += '<div class="rg-card rg-card--est"><div class="rg-card__h"><h2>Tu agua hoy, según José</h2><small class="rg-k">estimado</small></div><p class="rg-est__t">' + frase + (clF < 1 && a.cl >= 1 ? ' Si no le ponés nada, en ' + (fut.filter(function(x){ return x.cl >= 1; }).length + 1) + ' días el cloro queda bajo.' : '') + '</p>' +
+      '<div class="rg-g"><div class="rg-g__l"><b>Cloro libre</b><span>ideal 1 – 3 ppm</span></div>' + grafLinea(serie('cloro', dz), { desde: dz, hasta: hz, proy: EST.serie.map(function(x){ return { f: x.f, v: x.cl, futuro: x.futuro }; }), niv: nivelCl, min: 0, max: 5, bandaMin: 1, bandaMax: 3, ticks: [0, 1, 3, 5], dec: 0, tagDec: 1, color: '#0E9F6E', h: 140 }) + '</div>' +
+      '<div class="rg-g"><div class="rg-g__l"><b>pH</b><span>ideal 7,2 – 7,6</span></div>' + grafLinea(serie('ph', dz), { desde: dz, hasta: hz, proy: EST.serie.map(function(x){ return { f: x.f, v: x.ph, futuro: x.futuro }; }), niv: nivelPh, min: 6.8, max: 8.2, bandaMin: 7.2, bandaMax: 7.6, ticks: [7.0, 7.2, 7.6, 8.0], dec: 1, tagDec: 2, color: '#1F63E8', h: 100 }) + '</div>' +
+      '<div class="rg-ley"><span><i class="lin lin--r"></i>Medido</span><span><i class="lin lin--p"></i>José calcula, con el clima y lo que pusiste</span></div>' +
+      '<button class="btn btn--sm btn--brand rg-medir" data-medir>🧪 Pasar la medición de hoy</button></div>';
+  }
   // Gráficos
   h += '<div class="rg-card"><div class="rg-card__h"><h2>Estado del agua</h2><div class="rg-seg">' + [[30, '1M'], [90, '3M'], [365, '1A']].map(function(x){ return '<button data-rgr="' + x[0] + '" class="' + (RG_RANGO === x[0] ? 'on' : '') + (!pago && x[0] > 30 ? ' lock' : '') + '">' + x[1] + (!pago && x[0] > 30 ? ' 🔒' : '') + '</button>'; }).join('') + '</div></div>' +
     '<div class="rg-g"><div class="rg-g__l"><b>pH</b><span>ideal 7,2 – 7,6</span></div>' + grafLinea(serie('ph', desde), { desde: desde, min: 6.6, max: 8.2, bandaMin: 7.2, bandaMax: 7.6, ticks: [6.8, 7.2, 7.6, 8.0], dec: 1, tagDec: 2, color: '#1F63E8', h: 116 }) + '</div>' +
     '<div class="rg-g"><div class="rg-g__l"><b>Cloro libre</b><span>ideal 1 – 3 ppm</span></div>' + grafLinea(serie('cloro', desde), { desde: desde, min: 0, max: 4, bandaMin: 1, bandaMax: 3, ticks: [0, 1, 2, 3, 4], dec: 0, tagDec: 1, color: '#0E9F6E', h: 116 }) + '</div>' +
-    (med.length < 2 ? '<p class="rg-nota">Medí pH y cloro 2 veces por semana y acá vas a ver cómo evoluciona el agua.</p>' : '') + '</div>';
+    (!pago && med.length ? '<button class="rg-lock" id="rgSusEst">🔒 Con la suscripción José calcula cómo está tu agua hoy, con el clima y lo que le pusiste</button>' : '') +
+    (med.length < 2 ? '<p class="rg-nota">Medí pH y cloro 2 veces por semana y acá vas a ver cómo evoluciona el agua.</p>' : '') +
+    (EST ? '' : '<button class="btn btn--sm btn--ghost rg-medir" data-medir>🧪 Pasar una medición</button>') + '</div>';
   // Cartera de productos
   var cart = cartera();
   h += '<div class="rg-card"><div class="rg-card__h"><h2>Productos en casa</h2><button class="pill" id="stNuevo2">+ Cargar</button></div>' +
@@ -992,6 +1109,7 @@ function pintarRegistros(){
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-rgr]');
   if(b){ var r = +b.dataset.rgr; if(r > 30 && !esPago()) return hojaSuscripcion('Todo tu historial', 'Con la suscripción ves la evolución del agua y de los productos de todo el año, no solo el último mes.'); RG_RANGO = r; return pintarRegistros(); }
+  if(e.target.closest('#rgSusEst')) return hojaSuscripcion('José calcula tu agua', 'Con lo último que mediste, el clima de tu zona y los productos que pusiste, José calcula cómo está el pH y el cloro hoy, y te avisa cuándo medir.');
   if(e.target.closest('#rgSus')) return hojaSuscripcion('Todo tu historial', 'Con la suscripción ves la evolución del agua y de los productos de todo el año, no solo el último mes.');
 });
 
@@ -1585,7 +1703,7 @@ function alertasJose(){
    CLIMA de la semana donde está la pileta (Open-Meteo: gratis, sin clave, combina los mejores modelos)
    Para todos: el pronóstico. Con la suscripción: lo que José te aconseja para cada día y los avisos.
    ========================================================================== */
-var HORAS_CLIMA = null, DIAS_CLIMA = null, LUGAR = { lat: -38.0, lon: -57.55, ciudad: 'Mar del Plata' };
+var HORAS_CLIMA = null, DIAS_CLIMA = null, DIAS_PASADOS = null, LUGAR = { lat: -38.0, lon: -57.55, ciudad: 'Mar del Plata' };
 function lugarPileta(){ return PILETA && PILETA.lat != null ? { lat: +PILETA.lat, lon: +PILETA.lon, ciudad: PILETA.ciudad || 'Tu ubicación' } : LUGAR; }
 // Código del tiempo (WMO) → tipo de ícono y nombre
 function tipoClima(c){ return c === 0 ? ['sol', 'Despejado'] : c <= 2 ? ['parcial', 'Algo nublado'] : c === 3 ? ['nube', 'Nublado'] : c <= 48 ? ['niebla', 'Niebla']
@@ -1605,18 +1723,21 @@ function nombreDia(f, i){ return i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DN[new 
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && PILETA) traerClima(); });
 function traerClima(){
   var L = lugarPileta(), k = 'dp_clima_' + L.lat + '_' + L.lon;
-  try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if(c && Date.now() - c.t < 30 * 6e4 && c.d[0] && c.d[0].f >= hoy() && c.a){ DIAS_CLIMA = c.d; HORAS_CLIMA = c.h; AHORA = c.a; armarAlertasClima(); pintarClima(); return; } } catch(e){}
+  try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if(c && Date.now() - c.t < 30 * 6e4 && c.d[0] && c.d[0].f >= hoy() && c.a && c.p){ DIAS_CLIMA = c.d; DIAS_PASADOS = c.p; HORAS_CLIMA = c.h; AHORA = c.a; armarAlertasClima(); pintarClima(); return; } } catch(e){}
   if(DEMO){ DIAS_CLIMA = [[0, 31, 18, 5, 0, 20, 9], [2, 29, 19, 10, 0, 35, 8], [61, 22, 16, 80, 12, 30, 3], [80, 21, 14, 65, 6, 45, 4], [3, 23, 15, 20, 0, 50, 5], [1, 27, 16, 5, 0, 15, 8], [0, 30, 18, 0, 0, 12, 9]]
       .map(function(x, i){ var d = new Date(); d.setDate(d.getDate() + i); return { f: ymd(d), c: x[0], max: x[1], min: x[2], prob: x[3], mm: x[4], viento: x[5], uv: x[6] }; });
+    DIAS_PASADOS = [];for(var i = 14; i >= 1; i--){ var dd = new Date(); dd.setDate(dd.getDate() - i); DIAS_PASADOS.push({ f: ymd(dd), c: i % 6 === 0 ? 61 : 1, max: 24 + (i * 7) % 9, min: 15, prob: i % 6 === 0 ? 80 : 10, mm: i % 6 === 0 ? 8 : 0, viento: 20, uv: 8 }); }
     var h0 = new Date().getHours(); HORAS_CLIMA = [0, 0, 1, 1, 2, 2, 3, 3, 61, 61, 3, 2].map(function(c, i){ var h = (h0 + i) % 24; return { h: h, c: c, t: 30 - Math.abs(15 - h) / 2 | 0, prob: c > 50 ? 70 : 5, dia: h >= 7 && h < 20 }; });
     AHORA = { c: ESCENAS_DEMO[0].c, dia: ESCENAS_DEMO[0].dia, temp: 27 }; armarAlertasClima(); pintarClima(); return; }
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + L.lat + '&longitude=' + L.lon + '&current=weather_code,is_day,temperature_2m&hourly=weather_code,temperature_2m,precipitation_probability,is_day&forecast_hours=13&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=7')
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + L.lat + '&longitude=' + L.lon + '&current=weather_code,is_day,temperature_2m&hourly=weather_code,temperature_2m,precipitation_probability,is_day&forecast_hours=13&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=7&past_days=14')
     .then(function(r){ return r.json(); }).then(function(j){
       var d = j.daily; if(!d) return;
       DIAS_CLIMA = d.time.map(function(f, i){ return { f: f, c: d.weather_code[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), prob: d.precipitation_probability_max[i] || 0, mm: d.precipitation_sum[i] || 0, viento: Math.round(d.wind_speed_10m_max[i] || 0), uv: Math.round(d.uv_index_max[i] || 0) }; });
+      DIAS_PASADOS = DIAS_CLIMA.filter(function(x){ return x.f < hoy(); }); DIAS_CLIMA = DIAS_CLIMA.filter(function(x){ return x.f >= hoy(); });
       if(j.current) AHORA = { c: j.current.weather_code, dia: j.current.is_day, temp: Math.round(j.current.temperature_2m) };
       var hh = j.hourly; if(hh) HORAS_CLIMA = hh.time.map(function(f, i){ return { h: +f.slice(11, 13), c: hh.weather_code[i], t: Math.round(hh.temperature_2m[i]), prob: hh.precipitation_probability[i] || 0, dia: hh.is_day[i] }; });
-      try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: DIAS_CLIMA, h: HORAS_CLIMA, a: AHORA })); } catch(e){}
+      try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: DIAS_CLIMA, p: DIAS_PASADOS, h: HORAS_CLIMA, a: AHORA })); } catch(e){}
+      if(TAB === 'registros') pintarRegistros(); pintarAguaEstimada();
       armarAlertasClima(); pintarClima(); if(TAB === 'avisos') pintarAvisos();
     }).catch(function(){});
 }
