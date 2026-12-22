@@ -1256,3 +1256,20 @@ video.hv__img{object-fit:cover;background:#000}
 .notis .pill.pill--brand{background:var(--brand);color:#fff}
 
 :root{--brand:#1F63E8}
+/* Ranking: historia de cada ganador */
+.hv__gan{justify-content:flex-end}
+.hv__gan-st{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);height:30%;max-width:78%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.hv__gan h2{font-size:44px}
+.hv__gan-n{font-size:1.2em;color:#F5C542}
+.hv__gan--2 .hv__gan-n{color:#D9E2EE}.hv__gan--3 .hv__gan-n{color:#E0A26B}
+.hv__gan--2{background:radial-gradient(120% 70% at 50% 0%,#B8C6DA 0%,transparent 55%),linear-gradient(180deg,#2B3A52,#071B45)}
+.hv__gan--3{background:radial-gradient(120% 70% at 50% 0%,#E0A26B 0%,transparent 55%),linear-gradient(180deg,#5A3216,#071B45)}
+.hv__gan-z{font-size:14px!important;font-weight:600;margin:0 0 10px!important}
+.hv__col{display:grid;gap:6px;margin-bottom:12px;grid-template-columns:repeat(2,1fr)}
+.hv__col img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:rgba(255,255,255,.12)}
+.hv__col--1{grid-template-columns:1fr}.hv__col--1 img{aspect-ratio:16/9}
+.hv__col--3 img:first-child{grid-column:span 2;aspect-ratio:16/8}
+.hv__gan-st{height:23%}
+.hv__col img{aspect-ratio:16/11}
+.hv__col--3 img:first-child{aspect-ratio:16/7}
+.hv__gan h2{font-size:40px;margin-top:4px}

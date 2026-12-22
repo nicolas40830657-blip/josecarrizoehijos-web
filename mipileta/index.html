@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221502">
+<link rel="manifest" href="manifest.webmanifest?v=202612221510">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221502">
-<link rel="stylesheet" href="css/duenos.css?v=202612221502">
+<link rel="stylesheet" href="css/app.css?v=202612221510">
+<link rel="stylesheet" href="css/duenos.css?v=202612221510">
 </head>
 <body>
-<script src="js/splash.js?v=202612221502" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221510" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221502"></script>
+<script src="js/comun.js?v=202612221510"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1127,6 +1127,8 @@ function verCuenta(yaAbierta){
     '<div class="sec-h"><h2>Productos para tener en casa</h2></div><div class="desl">' + BASICOS.map(function(b){ return '<div class="prod"><span class="prod__ic">' + IC2.frasco + '</span><b>' + b + '</b></div>'; }).join('') + '</div>' +
       '<a class="btn btn--wa btn--sm" style="width:100%;margin-top:4px" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Quería consultar por productos para mi pileta.') + '">Consultar a José Carrizo e Hijos por WhatsApp</a>' +
     '<div class="sec-h"><h2>Avisos en el celular</h2></div><div class="card notis">' + filaNotis() + '</div>' +
+    '<div class="sec-h"><h2>Ranking del mes</h2></div><div class="card notis"><img src="' + st('trofeo') + '" alt=""><div><b>' + (p.ranking_ok ? 'Participás ✅' : 'No participás') + '</b><p>Cada mes José muestra las 3 piletas mejor cuidadas: tu nombre, tu zona y fotos de tus limpiezas, para todos los usuarios.</p>' +
+      '<button class="pill' + (p.ranking_ok ? '' : ' pill--brand') + '" data-rkok>' + (p.ranking_ok ? 'Dejar de participar' : 'Quiero participar') + '</button></div></div>' +
     '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
   pintarAvatar($('#pfAv'));
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var c = $('.pf__cab'); if(c && l[0]){ c.style.setProperty('--foto', 'url("' + new URL(l[0], location.href).href + '")'); c.classList.add('con-foto'); } });
@@ -2048,6 +2050,17 @@ function historiasDeJose(){
   }
   return L;
 }
+// Historia de cada ganador del ranking: sticker de festejo, puesto, nombre, zona y fotos de su mes
+function htmlGanador(g, mes){
+  var stk = ['rk-1', 'rk-2', 'rk-3'][g.puesto - 1] || 'trofeo', resp = ['trofeo', 'festeja', 'pulgar2'][g.puesto - 1] || 'trofeo';
+  var fr = ['¡Así se cuida una pileta! Constancia pura 👏', '¡Qué mes! Se nota la dedicación 💪', '¡Bien ahí! Un podio bien ganado 🙌'][g.puesto - 1];
+  var f = (g.fotos || []).slice(0, 4);
+  return '<div class="hv__loc hv__loc--rk hv__gan hv__gan--' + g.puesto + '"><img class="hv__gan-st" src="' + st(stk) + '" onerror="this.onerror=null;this.src=\'' + st(resp) + '\'" alt="">' +
+    '<small>Ranking de ' + esc(mes || 'este mes') + '</small><h2><span class="hv__gan-n">' + g.puesto + '°</span> <span class="et">' + esc(g.nombre || '') + '</span></h2>' +
+    '<p class="hv__gan-z">📍 ' + esc(g.ciudad || '') + ' · ' + (g.dias || 0) + ' días cuidándola' + (g.med ? ' · ' + g.med + ' mediciones' : '') + '</p>' +
+    (f.length ? '<div class="hv__col hv__col--' + f.length + '">' + f.map(function(x){ return '<img data-rkf="' + esc(x) + '" alt="">'; }).join('') + '</div>' : '') +
+    '<p class="hv__cons"><img src="' + JOSE_IMG + '" alt=""><span>' + fr + '</span></p></div>';
+}
 function cuerpoLocal(h){
   if(h.local === 'hola') return '<div class="hv__loc"><img class="hv__loc-j" src="' + st('saluda') + '" alt=""><small>José Carrizo</small><h2>¡Bienvenido a<br><span class="et">Mi pileta</span>!</h2><p>Acá te voy a contar promos, las piletas mejor cuidadas del mes y cómo viene el clima para tu pileta.</p><button class="btn" data-hcta="jose">Hablarme</button></div>';
   if(h.local === 'guia') return '<div class="hv__loc hv__loc--verde"><img class="hv__loc-j" src="' + st('dias-7') + '" alt=""><small>Guía de José</small><h2>¿Se te puso<br><span class="et">verde</span>?</h2><p>Te guío paso a paso, con las dosis para tu pileta. Los primeros pasos son gratis.</p><button class="btn" data-hcta="guia">Empezar la guía</button></div>';
@@ -2137,7 +2150,8 @@ function verHistoria(){
   var rk = es.ranking;
   var cuerpo = h.local ? cuerpoLocal(h)
     : rk ? '<div class="hv__loc hv__loc--rk"><img class="hv__loc-j" src="' + st('trofeo') + '" alt=""><small>Ranking del mes</small><h2>Las piletas<br><span class="et">mejor cuidadas</span></h2><div class="hv__rk">' +
-        rk.map(function(x, k){ return '<span class="hv__rki"><img data-rkf="' + esc(x.foto || '') + '" alt=""><i>' + ['🥇', '🥈', '🥉'][k] + '</i><b>' + esc(x.nombre || '') + '</b><small>' + (x.dias || 0) + ' días cuidándola</small></span>'; }).join('') + '</div><p>¡Felicitaciones! Registrá tus limpiezas y el mes que viene podés ser vos 💙</p></div>'
+        rk.map(function(x, k){ return '<span class="hv__rki"><img data-rkf="' + esc(x.foto || '') + '" alt=""><i>' + ['🥇', '🥈', '🥉'][k] + '</i><b>' + esc(x.nombre || '') + '</b><small>' + (x.ciudad ? '📍 ' + esc(x.ciudad) + ' · ' : '') + (x.dias || 0) + ' días cuidándola</small></span>'; }).join('') + '</div><p>¡Felicitaciones! Registrá tus limpiezas y el mes que viene podés ser vos 💙</p></div>'
+    : es.ganador ? htmlGanador(es.ganador, es.mes)
     : jose && !h.foto
     ? '<div class="hv__promo"><span class="jc"><img src="' + JOSE_IMG + '" alt=""></span><h2>' + esc(h.texto || '') + '</h2>' + (h.sticker ? '<p>' + esc(h.sticker) + '</p>' : '') +
       (PLAN.plan === 'gratis' ? '<button class="btn" data-hsus="1">Quiero suscribirme</button>' : '') + '</div>'
@@ -2150,7 +2164,8 @@ function verHistoria(){
     (HV.mia ? '<div class="hv__quien" id="hvQuien" hidden></div>' : !jose && LIKES[h.id] && LIKES[h.id].jose ? '<span class="hv__ok"><img src="' + st('dias-1') + '" alt="">A José le gustó 💙</span>' : '') +
     '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') +
       '</div>' + (HV.mia ? '' : '<button class="hv__mg' + (LIKES[h.id] && LIKES[h.id].mio ? ' on' : '') + '" data-hlike="' + esc(h.id) + '"' + (HV.mia ? ' disabled' : '') + ' aria-label="Me gusta">' + CORAZON + (jose ? '' : '<b>' + ((LIKES[h.id] && LIKES[h.id].total) || 0) + '</b>') + '</button>') + '</div>';
-  if(rk) urlsHist(rk.map(function(x){ return x.foto; })).then(function(l){ $$('#hv [data-rkf]').forEach(function(im, k){ if(l[k]) im.src = l[k]; }); });
+  var rkfs = $$('#hv [data-rkf]').filter(function(im){ return im.dataset.rkf; });
+  if(rkfs.length) urlsHist(rkfs.map(function(im){ return im.dataset.rkf; })).then(function(l){ rkfs.forEach(function(im, k){ if(l[k]) im.src = l[k]; }); });
   if(h.foto && !rk && !h.local && !es.video) urlsHist([h.foto]).then(function(l){ var im = $('#hvImg'), av = $('#hvAv'); if(im && l[0]){ im.src = l[0]; if(av && !jose) av.src = l[0]; } });
   HV.dur = es.video ? Math.max(3, +es.dur || 15) * 1000 : 5000;
   if(es.video) urlsHist([h.foto]).then(function(l){ var v = $('#hvVid'); if(!v || !l[0]) return; v.src = l[0]; v.muted = false;
@@ -2874,6 +2889,8 @@ document.addEventListener('click', function(e){
   if(e.target.closest('[data-vguia]')) return empezarGuia('verde');
   if(e.target.closest('[data-notiact]')) return activarNotis();
   if(e.target.closest('[data-tourini]')) return verTour(0, TOUR_INICIO);
+  if(e.target.closest('[data-rkok]')){ var nv = !PILETA.ranking_ok;
+    return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ ranking_ok: nv }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.ranking_ok = nv; verCuenta(true); toast(nv ? '¡Listo! Ya estás en el ranking del mes 🏆' : 'Listo, ya no participás'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); }
   if(e.target.closest('[data-notiprueba]')) return probarNotis();
   if(e.target.closest('[data-exsus]')) return hojaSuscripcion('Los extras de José', 'Clarificador, alguicida, gel para el skimmer y floculante: cuándo conviene cada uno y cómo usarlo en tu pileta, sin mezclar nada.');
   if((x = e.target.closest('#v-videoteca [data-vplay]'))){ var pp = x.dataset.vplay.split('|'); return abrirVideo(pp[0], pp[1]); }
