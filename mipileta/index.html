@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612212213">
+<link rel="manifest" href="manifest.webmanifest?v=202612212221">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612212213">
-<link rel="stylesheet" href="css/duenos.css?v=202612212213">
+<link rel="stylesheet" href="css/app.css?v=202612212221">
+<link rel="stylesheet" href="css/duenos.css?v=202612212221">
 </head>
 <body>
-<script src="js/splash.js?v=202612212213" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612212221" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -56,6 +56,9 @@
 
       <p class="muted" style="text-align:center;font-size:12.5px;margin-top:26px">Mi pileta · hecho por <a href="https://www.josecarrizoehijos.ar/" style="text-decoration:underline">José Carrizo e Hijos</a>, pileteros en Mar del Plata hace más de 30 años</p>
     </section>
+
+    <!-- ============ REGISTROS ============ -->
+    <section class="view" id="v-registros"><div id="rgBody"></div></section>
 
     <!-- ============ PRÓXIMAMENTE ============ -->
     <section class="view" id="v-prox"><div class="card prox" id="proxBody"></div></section>
@@ -106,7 +109,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612212213"></script>
+<script src="js/comun.js?v=202612212221"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -586,11 +589,19 @@ function formRegistro(){
     '<div class="opc">' + Object.keys(ACCIONES).filter(function(k){ return k !== 'diagnostico'; }).map(function(k){ return '<label><input type="checkbox" name="acc" value="' + k + '"><span>' + ACCIONES[k] + '</span></label>'; }).join('') + '</div>' +
     '<div class="row2"><label class="f"><span>pH</span><input name="ph" inputmode="decimal" placeholder="7,4"></label><label class="f"><span>Cloro (ppm)</span><input name="cloro" inputmode="decimal" placeholder="1,5"></label></div>' +
     '<label class="f"><span>Productos que pusiste</span><input name="prod" placeholder="Ej.: 200 g de cloro granulado, 2 pastillas"></label>' +
+    '<div class="rg-chips" id="rgChips">' + PRODS.map(function(q, i){ return '<button type="button" data-qp="' + i + '">' + fotoProd(q.n, 26) + '<span>' + esc(q.corto) + '</span><small>+' + q.paso + ' ' + q.u + '</small></button>'; }).join('') + '</div>' +
     '<label class="f"><span>Nota</span><textarea name="nota" placeholder="¿Algo para recordar?"></textarea></label>' +
     '<div class="row2"><button type="button" class="btn btn--ghost btn--sm" data-foto="antes" style="width:100%">' + IC.cam + 'Foto antes</button><button type="button" class="btn btn--ghost btn--sm" data-foto="despues" style="width:100%">' + IC.cam + 'Foto después</button></div>' +
     '<p class="err" id="rErr"></p><div class="btns"><button class="btn btn--brand">Guardar</button></div></form>');
   $$('[data-foto]').forEach(function(b){ b.onclick = function(){ pedirFoto(function(blob){ FOTOS_NUEVAS[b.dataset.foto] = blob; b.innerHTML = '✓ Foto ' + (b.dataset.foto === 'antes' ? 'antes' : 'después'); }); }; });
   var f = $('#fR');
+  $('#rgChips').onclick = function(e){
+    var b = e.target.closest('[data-qp]'); if(!b) return; var q = PRODS[+b.dataset.qp];
+    var l = leerProductos(f.prod.value), x = l.filter(function(p){ return clave(p.nombre) === clave(q.n); })[0];
+    if(x){ x.cantidad = (+x.cantidad || 0) + q.paso; x.unidad = x.unidad || (q.u === 'pastillas' ? null : q.u); } else l.push({ cantidad: q.paso, unidad: q.u === 'pastillas' ? null : q.u, nombre: q.u === 'pastillas' ? 'pastillas multiacción' : q.n.toLowerCase() });
+    f.prod.value = l.map(function(p){ return p.cantidad != null ? (p.unidad ? n1(p.cantidad) + ' ' + p.unidad + ' de ' + p.nombre : n1(p.cantidad) + ' ' + p.nombre) : p.nombre; }).join(', ');
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if(navigator.vibrate) navigator.vibrate(8);
+  };
   f.onsubmit = function(e){
     e.preventDefault();
     var n = function(x){ var v = parseFloat(String(x).replace(',', '.')); return isFinite(v) ? v : null; };
@@ -607,7 +618,7 @@ function formRegistro(){
       return DEMO ? { data: Object.assign({ id: uid(), creado: new Date().toISOString() }, d) } : sb.from('dp_registros').insert(d).select().single();
     }).then(function(r){
       if(r.error) throw r.error;
-      REGS.unshift(r.data); VISIBLES = 3; cerrarSheet(); pintar(); toast('Anotado');
+      REGS.unshift(r.data); VISIBLES = 3; cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros(); toast('Anotado');
       setTimeout(function(){ var m = elegirMensaje(); globo(esPago() && m.p >= 60 ? m : { t: '¡Anotado! 👌', p: 50, dur: 2600, libre: true }); }, 700);
     }).catch(function(e){ $('button.btn--brand', f).disabled = false; $('#rErr').textContent = 'No se pudo guardar: ' + (e.message || e); });
   };
@@ -757,15 +768,147 @@ var TAB = 'inicio';
 function tab(t){
   TAB = t;
   $$('.nav [data-tab]').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === t); });
-  var propia = ['inicio', 'avisos', 'videoteca'].indexOf(t) >= 0;
+  var propia = ['inicio', 'registros', 'avisos', 'videoteca'].indexOf(t) >= 0;
   $$('main .view').forEach(function(v){ v.classList.toggle('on', v.id === (propia ? 'v-' + t : 'v-prox')); });
   document.body.classList.toggle('modo-vt', t === 'videoteca');
   if(t === 'avisos') pintarAvisos();
+  if(t === 'registros') pintarRegistros();
   if(t === 'videoteca') pintarVideoteca();
   if(!propia) $('#proxBody').innerHTML = '<img src="img/icono-192.png" alt="" style="width:84px;height:84px;margin:0 auto 14px;border-radius:22px"><h2 style="font-size:26px;font-weight:500;margin-bottom:8px">' + PROX[t][0] + '</h2><p class="muted" style="margin:0 0 14px">' + PROX[t][1] + '</p><span class="pill">Muy pronto</span>';
   $('#scr').scrollTo(0, 0);
 }
 
+
+/* ---------- Registros: química del agua, productos y libro de aplicaciones (estilo tablero) ---------- */
+var WEB_IMG = 'https://jxdvrwjkcluskdaeockt.supabase.co/storage/v1/object/public/web/tienda-';
+var PRODS = [
+  { n: 'Cloro granulado', corto: 'Cloro', paso: 50, u: 'g', img: 'cloro-granulado', k: /granul|cloro(?!.*pastill)/ },
+  { n: 'Regulador de pH', corto: 'pH −', paso: 100, u: 'ml', img: 'regulador-ph5', k: /ph|regul|acid/ },
+  { n: 'Pastillas multiacción', corto: 'Pastillas', paso: 1, u: 'pastillas', img: 'pastillas-pote', k: /pastill|multiac/ },
+  { n: 'Clarificador', corto: 'Clarificador', paso: 50, u: 'ml', img: 'clarificador', k: /clarif/ },
+  { n: 'Floculante', corto: 'Floculante', paso: 100, u: 'ml', img: 'floculante', k: /flocul/ },
+  { n: 'Alguicida', corto: 'Alguicida', paso: 50, u: 'ml', img: '', k: /alguic/ }
+];
+function prodDe(nombre){ var t = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return PRODS.filter(function(q){ return q.k.test(t); })[0] || null; }
+function fotoProd(nombre, tam){
+  var q = prodDe(nombre), ini = String(nombre || '?').charAt(0).toUpperCase();
+  return '<span class="pf" style="--t:' + (tam || 40) + 'px">' + (q && q.img ? '<img src="' + WEB_IMG + q.img + '.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') + '<i>' + ini + '</i></span>';
+}
+var RG_RANGO = 30;
+function fmt(v, d){ return v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 1 : d).replace('.', ','); }
+function regsEn(diasAtras){ var lim = new Date(); lim.setDate(lim.getDate() - diasAtras); var l = ymd(lim); return REGS.filter(function(r){ return r.fecha >= l; }); }
+// Todas las aplicaciones de productos, una fila por producto
+function aplicaciones(){
+  var A = [];
+  REGS.forEach(function(r){ (r.productos || []).forEach(function(p){ A.push({ fecha: r.fecha, p: p, q: prodDe(p.nombre), ph: r.ph, cl: r.cloro }); }); });
+  return A;
+}
+// Cartera: lo que hay en casa (stock) + lo que se usó alguna vez
+function cartera(){
+  var st = PILETA.equipo && PILETA.equipo.stock ? calcStock() : [], A = aplicaciones(), hace30 = regsEn(30).map(function(r){ return r.id; });
+  var filas = st.map(function(s, i){ return { nombre: s.it.nombre, stk: i, s: s }; });
+  A.forEach(function(a){ if(!filas.some(function(f){ return clave(f.nombre) === clave(a.p.nombre); })) filas.push({ nombre: cap(a.p.nombre), stk: null, s: null }); });
+  return filas.map(function(f){
+    var mias = A.filter(function(a){ return clave(a.p.nombre) === clave(f.nombre); }), ult = mias[0];
+    var c30 = 0, uni = null;
+    REGS.forEach(function(r){ if(hace30.indexOf(r.id) < 0) return; (r.productos || []).forEach(function(p){ if(clave(p.nombre) !== clave(f.nombre) || !p.cantidad) return; var b = base(p.cantidad, p.unidad); c30 += b[0]; uni = b[1]; }); });
+    return { nombre: f.nombre, stk: f.stk, s: f.s, ult: ult, veces: mias.length, c30: c30, uni: (f.s && f.s.uni) || uni };
+  }).sort(function(a, b){ return (b.ult ? b.ult.fecha : '') .localeCompare(a.ult ? a.ult.fecha : ''); });
+}
+function serie(campo, desde){ return REGS.filter(function(r){ return r[campo] != null && r.fecha >= desde; }).map(function(r){ return { f: r.fecha, v: +r[campo] }; }).reverse(); }
+// Gráfico de línea fino, con banda ideal y último valor (como un gráfico de cotización)
+function grafLinea(datos, o){
+  var W = 340, H = o.h || 120, pl = 6, pr = 44, pt = 10, pb = 18, iw = W - pl - pr, ih = H - pt - pb;
+  var t0 = new Date(o.desde + 'T12:00').getTime(), t1 = new Date(hoy() + 'T12:00').getTime(), sp = Math.max(1, t1 - t0);
+  var X = function(f){ return pl + (new Date(f + 'T12:00').getTime() - t0) / sp * iw; }, Y = function(v){ return pt + (1 - (v - o.min) / (o.max - o.min)) * ih; };
+  var cl = function(v){ return Math.max(o.min, Math.min(o.max, v)); };
+  var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="gl" preserveAspectRatio="none">';
+  g += '<rect x="' + pl + '" y="' + Y(o.bandaMax) + '" width="' + iw + '" height="' + (Y(o.bandaMin) - Y(o.bandaMax)) + '" class="gl__banda"/>';
+  o.ticks.forEach(function(t){ g += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" class="gl__grid"/><text x="' + (W - 2) + '" y="' + (Y(t) + 3.5) + '" class="gl__eje" text-anchor="end">' + fmt(t, o.dec) + '</text>'; });
+  var nx = RG_RANGO > 60 ? 4 : 3; for(var i = 0; i <= nx; i++){ var tt = new Date(t0 + sp * i / nx); g += '<text x="' + Math.min(pl + iw - 14, Math.max(pl + 12, pl + iw * i / nx)) + '" y="' + (H - 4) + '" class="gl__eje" text-anchor="middle">' + tt.getDate() + '/' + (tt.getMonth() + 1) + '</text>'; }
+  if(datos.length){
+    var pts = datos.map(function(d){ return [X(d.f), Y(cl(d.v))]; });
+    if(pts.length > 1) g += '<path d="M' + pts.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (pt + ih) + ' L' + pts[0][0].toFixed(1) + ' ' + (pt + ih) + 'Z" class="gl__area" style="fill:' + o.color + '"/>' +
+      '<polyline points="' + pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" class="gl__l" style="stroke:' + o.color + '"/>';
+    datos.forEach(function(d, i){ var fuera = d.v < o.bandaMin || d.v > o.bandaMax; g += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="' + (i === datos.length - 1 ? 3.4 : 2.2) + '" class="gl__p' + (fuera ? ' gl__p--mal' : '') + '" style="' + (fuera ? '' : 'fill:' + o.color) + '"/>'; });
+    var u = pts[pts.length - 1], uv = datos[datos.length - 1].v, ufuera = uv < o.bandaMin || uv > o.bandaMax;
+    g += '<line x1="' + u[0].toFixed(1) + '" x2="' + (pl + iw) + '" y1="' + u[1].toFixed(1) + '" y2="' + u[1].toFixed(1) + '" class="gl__guia"/>' +
+      '<rect x="' + (pl + iw + 2) + '" y="' + (u[1] - 8) + '" width="' + (pr - 4) + '" height="16" rx="4" class="gl__tag' + (ufuera ? ' gl__tag--mal' : '') + '" style="' + (ufuera ? '' : 'fill:' + o.color) + '"/><text x="' + (pl + iw + pr / 2) + '" y="' + (u[1] + 3.8) + '" class="gl__tagt" text-anchor="middle">' + fmt(uv, o.tagDec != null ? o.tagDec : o.dec) + '</text>';
+  } else g += '<text x="' + (pl + iw / 2) + '" y="' + (pt + ih / 2) + '" class="gl__vacio" text-anchor="middle">Sin mediciones en este período</text>';
+  return g + '</svg>';
+}
+// Barras de consumo semanal de cloro (g), últimas 8 semanas
+function grafSemanas(){
+  var sem = [], hoyD = new Date(hoy() + 'T12:00');
+  for(var i = 7; i >= 0; i--){ var a = new Date(hoyD); a.setDate(a.getDate() - i * 7 - 6); var b = new Date(hoyD); b.setDate(b.getDate() - i * 7); sem.push({ a: ymd(a), b: ymd(b), g: 0, n: 0 }); }
+  REGS.forEach(function(r){ (r.productos || []).forEach(function(p){ var q = prodDe(p.nombre); if(!p.cantidad) return; sem.forEach(function(s){ if(r.fecha >= s.a && r.fecha <= s.b){ s.n++; if(q && q.img === 'cloro-granulado'){ var bb = base(p.cantidad, p.unidad); if(bb[1] === 'g') s.g += bb[0]; } } }); }); });
+  var mx = Math.max.apply(null, sem.map(function(s){ return s.g; }).concat([100]));
+  return '<div class="gb">' + sem.map(function(s, i){ return '<div class="gb__c' + (i === 7 ? ' on' : '') + '"><b>' + (s.g ? Math.round(s.g) : '') + '</b><i style="height:' + Math.max(2, s.g / mx * 100) + '%"></i><small>' + (i === 7 ? 'Esta' : 'S-' + (7 - i)) + '</small></div>'; }).join('') + '</div>';
+}
+function delta(a, b, d){ if(a == null || b == null) return ''; var x = a - b; if(Math.abs(x) < 1e-9) return '<em class="dl">= 0</em>'; return '<em class="dl ' + (x > 0 ? 'dl--up' : 'dl--dn') + '">' + (x > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(x), d) + '</em>'; }
+function pintarRegistros(){
+  var c = $('#rgBody'); if(!c) return;
+  if(!PILETA || !PILETA.id){ c.innerHTML = '<div class="card prox"><h2 style="font-size:24px;font-weight:500">Primero contanos de tu pileta</h2><p class="muted">Cargá sus medidas y empezá a registrar.</p><button class="btn btn--brand" onclick="formPileta(true)">Cargar mi pileta</button></div>'; return; }
+  var pago = esPago(), d0 = new Date(); d0.setDate(d0.getDate() - RG_RANGO); var desde = ymd(d0);
+  var med = REGS.filter(function(r){ return r.ph != null || r.cloro != null; }), m0 = med[0], m1 = med[1];
+  var phs = REGS.filter(function(r){ return r.ph != null; }), cls = REGS.filter(function(r){ return r.cloro != null; });
+  var A = aplicaciones(), ultA = A[0], r30 = regsEn(30), a30 = r30.reduce(function(n, r){ return n + (r.productos || []).length; }, 0);
+  var cl30 = 0; r30.forEach(function(r){ (r.productos || []).forEach(function(p){ var q = prodDe(p.nombre); if(q && q.img === 'cloro-granulado' && p.cantidad){ var b = base(p.cantidad, p.unidad); if(b[1] === 'g') cl30 += b[0]; } }); });
+  var phOk = (function(){ var x = phs.filter(function(r){ return r.fecha >= desde; }); return x.length ? Math.round(x.filter(function(r){ return r.ph >= 7.2 && r.ph <= 7.6; }).length / x.length * 100) : null; })();
+  var clOk = (function(){ var x = cls.filter(function(r){ return r.fecha >= desde; }); return x.length ? Math.round(x.filter(function(r){ return r.cloro >= 1 && r.cloro <= 3; }).length / x.length * 100) : null; })();
+  var dA = ultA ? Math.max(0, dias(ultA.fecha)) : null;
+  var phU = phs[0], phA = phs[1], clU = cls[0], clA = cls[1];
+  var estPh = phU ? (phU.ph < 7.2 ? 'BAJO' : phU.ph > 7.6 ? 'ALTO' : 'OK') : '—', estCl = clU ? (clU.cloro < 1 ? 'BAJO' : clU.cloro > 3 ? 'ALTO' : 'OK') : '—';
+  var h = '';
+  // Cabecera
+  h += '<div class="rg-top"><div><small class="rg-k">Registros · ' + esc(PILETA.nombre || 'Tu pileta') + '</small><h1 class="rg-h">Química<br>de tu <span class="et">pileta</span></h1></div><button class="btn btn--brand btn--sm" data-avreg>+ Registrar</button></div>';
+  // Ticker
+  h += '<div class="rg-tk">' +
+    '<div class="tk"><small>pH</small><b class="tk--' + estPh.toLowerCase() + '">' + (phU ? fmt(phU.ph, 2) : '—') + '</b>' + delta(phU && phU.ph, phA && phA.ph, 2) + '<i class="tk__e tk__e--' + estPh.toLowerCase() + '">' + estPh + '</i></div>' +
+    '<div class="tk"><small>CLORO ppm</small><b class="tk--' + estCl.toLowerCase() + '">' + (clU ? fmt(clU.cloro, 2) : '—') + '</b>' + delta(clU && clU.cloro, clA && clA.cloro, 2) + '<i class="tk__e tk__e--' + estCl.toLowerCase() + '">' + estCl + '</i></div>' +
+    '<div class="tk"><small>ÚLT. DOSIS</small><b>' + (dA == null ? '—' : dA === 0 ? 'HOY' : dA + '<u>d</u>') + '</b><em class="dl">' + (ultA ? esc(cap(ultA.p.nombre)) : 'sin datos') + '</em></div>' +
+    '<div class="tk"><small>CLORO · 30d</small><b>' + (cl30 >= 1000 ? fmt(cl30 / 1000, 2) + '<u>kg</u>' : Math.round(cl30) + '<u>g</u>') + '</b><em class="dl">' + a30 + ' aplicaciones</em></div>' +
+    '<div class="tk"><small>EN RANGO</small><b>' + (phOk == null ? '—' : phOk + '<u>%</u>') + '</b><em class="dl">pH · cloro ' + (clOk == null ? '—' : clOk + '%') + '</em></div>' +
+    '<div class="tk"><small>REG. · 30d</small><b>' + r30.length + '</b><em class="dl">' + REGS.length + ' en total</em></div>' +
+  '</div>';
+  // Gráficos
+  h += '<div class="rg-card"><div class="rg-card__h"><h2>Estado del agua</h2><div class="rg-seg">' + [[30, '1M'], [90, '3M'], [365, '1A']].map(function(x){ return '<button data-rgr="' + x[0] + '" class="' + (RG_RANGO === x[0] ? 'on' : '') + (!pago && x[0] > 30 ? ' lock' : '') + '">' + x[1] + (!pago && x[0] > 30 ? ' 🔒' : '') + '</button>'; }).join('') + '</div></div>' +
+    '<div class="rg-g"><div class="rg-g__l"><b>pH</b><span>ideal 7,2 – 7,6</span></div>' + grafLinea(serie('ph', desde), { desde: desde, min: 6.6, max: 8.2, bandaMin: 7.2, bandaMax: 7.6, ticks: [6.8, 7.2, 7.6, 8.0], dec: 1, tagDec: 2, color: '#1F63E8', h: 116 }) + '</div>' +
+    '<div class="rg-g"><div class="rg-g__l"><b>Cloro libre</b><span>ideal 1 – 3 ppm</span></div>' + grafLinea(serie('cloro', desde), { desde: desde, min: 0, max: 4, bandaMin: 1, bandaMax: 3, ticks: [0, 1, 2, 3, 4], dec: 0, tagDec: 1, color: '#0E9F6E', h: 116 }) + '</div>' +
+    (med.length < 2 ? '<p class="rg-nota">Medí pH y cloro 2 veces por semana y acá vas a ver cómo evoluciona el agua.</p>' : '') + '</div>';
+  // Cartera de productos
+  var cart = cartera();
+  h += '<div class="rg-card"><div class="rg-card__h"><h2>Productos en casa</h2><button class="pill" id="stNuevo2">+ Cargar</button></div>' +
+    (cart.length ? '<div class="rg-tb rg-tb--cart"><div class="rg-tr rg-th"><span>Producto</span><span>Stock</span><span>Dura</span><span>Últ.</span></div>' + cart.map(function(f){
+      var s = f.s, pct = s ? Math.round(s.pct * 100) : null, nivel = pct == null ? '' : pct <= 20 ? 'mal' : pct <= 45 ? 'warn' : 'ok';
+      return '<button class="rg-tr" ' + (f.stk != null ? 'data-stk="' + f.stk + '"' : 'id="stNuevo"') + '>' +
+        '<span class="rg-prod">' + fotoProd(f.nombre, 38) + '<span><b>' + esc(f.nombre) + '</b><small>' + (f.c30 ? lindo(f.c30, f.uni) + ' en 30d' : f.veces ? f.veces + ' usos' : 'sin usos') + '</small></span></span>' +
+        '<span class="rg-num">' + (s ? '<b>' + lindo(s.queda, s.uni) + '</b><i class="bar bar--' + nivel + '"><i style="width:' + pct + '%"></i></i>' : '<small class="muted">cargá cuánto tenés</small>') + '</span>' +
+        '<span class="rg-num"><b class="' + (s && s.dias != null && s.dias <= 7 ? 'txt-mal' : '') + '">' + (s && s.dias != null ? s.dias + ' d' : '—') + '</b></span>' +
+        '<span class="rg-num"><b>' + (f.ult ? (dias(f.ult.fecha) <= 0 ? 'hoy' : dias(f.ult.fecha) + ' d') : '—') + '</b><small>' + (f.ult && f.ult.p.cantidad ? lindo(base(f.ult.p.cantidad, f.ult.p.unidad)[0], base(f.ult.p.cantidad, f.ult.p.unidad)[1]) : '') + '</small></span></button>';
+    }).join('') + '</div>' : '<div class="rg-vacio">' + PRODS.slice(0, 4).map(function(q){ return fotoProd(q.n, 44); }).join('') + '<p>Cargá los productos que tenés en casa y José calcula cuánto te dura cada uno y te avisa antes de que se terminen.</p><button class="btn btn--sm btn--brand" id="stNuevo">Cargar productos</button></div>') + '</div>';
+  // Consumo semanal
+  h += '<div class="rg-card"><div class="rg-card__h"><h2>Cloro por semana</h2><small class="rg-k">gramos</small></div>' + grafSemanas() + '</div>';
+  // Libro de aplicaciones
+  var libro = REGS.filter(function(r){ return r.fecha >= desde; });
+  h += '<div class="rg-card"><div class="rg-card__h"><h2>Libro de registros</h2><small class="rg-k">' + libro.length + ' movimientos</small></div>' +
+    (libro.length ? '<div class="rg-tb rg-tb--lib"><div class="rg-tr rg-th"><span>Fecha</span><span>Movimiento</span><span>pH</span><span>Cl</span></div>' + libro.map(function(r){
+      var dd = new Date(r.fecha + 'T12:00'), prods = (r.productos || []).map(function(p){ return '<span class="lp">' + fotoProd(p.nombre, 18) + (p.cantidad != null ? '<b>' + (p.unidad ? lindo(base(p.cantidad, p.unidad)[0], base(p.cantidad, p.unidad)[1]) : n1(p.cantidad)) + '</b> ' : '') + esc(p.nombre) + '</span>'; }).join('');
+      var acc = (r.acciones || []).map(function(a){ return ACCIONES[a] || a; }).join(' · ');
+      return '<div class="rg-tr"><span class="rg-f"><b>' + String(dd.getDate()).padStart(2, '0') + '/' + String(dd.getMonth() + 1).padStart(2, '0') + '</b><small>' + ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][dd.getDay()] + '</small></span>' +
+        '<span class="rg-mv">' + (prods || '') + (acc ? '<small>' + esc(acc) + '</small>' : '') + (!prods && !acc && r.nota ? '<small>' + esc(r.nota) + '</small>' : '') + '</span>' +
+        '<span class="rg-num"><b class="' + (r.ph != null && (r.ph < 7.2 || r.ph > 7.6) ? 'txt-mal' : '') + '">' + (r.ph != null ? fmt(r.ph, 1) : '·') + '</b></span>' +
+        '<span class="rg-num"><b class="' + (r.cloro != null && (r.cloro < 1 || r.cloro > 3) ? 'txt-mal' : '') + '">' + (r.cloro != null ? fmt(r.cloro, 1) : '·') + '</b></span></div>';
+    }).join('') + '</div>' : '<div class="rg-vacio"><p>Todavía no hay registros en este período. Cada vez que limpiás, medís o le ponés algo a la pileta, anotalo: en un mes vas a tener tus números.</p><button class="btn btn--sm btn--brand" data-avreg>Registrar lo que hice hoy</button></div>') +
+    (!pago ? '<button class="rg-lock" id="rgSus">🔒 Con la suscripción ves todo tu historial, no solo el último mes</button>' : '') + '</div>';
+  h += '<p class="rg-pie">Valores de referencia: pH 7,2 a 7,6 · cloro libre 1 a 3 ppm. Las dosis son orientativas: confirmalas con la etiqueta. Nunca mezcles cloro con regulador de pH.</p>';
+  c.innerHTML = h;
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-rgr]');
+  if(b){ var r = +b.dataset.rgr; if(r > 30 && !esPago()) return hojaSuscripcion('Todo tu historial', 'Con la suscripción ves la evolución del agua y de los productos de todo el año, no solo el último mes.'); RG_RANGO = r; return pintarRegistros(); }
+  if(e.target.closest('#rgSus')) return hojaSuscripcion('Todo tu historial', 'Con la suscripción ves la evolución del agua y de los productos de todo el año, no solo el último mes.');
+});
 
 /* ---------- Limpiezas: carrusel hacia atrás en el tiempo ---------- */
 var VISIBLES = 3, obsCarr = null, obsFin = null;
@@ -1473,7 +1616,7 @@ function formStock(i){
     '<div class="btns"><button class="btn btn--brand" id="stOk">Guardar</button>' + (i != null ? '<button class="btn btn--danger" id="stDel">Quitar</button>' : '') + '</div>');
   $('#stSug').onclick = function(e){ var b = e.target.closest('button'); if(b) $('#stN').value = b.textContent; };
   var guardar = function(lista){ PILETA.equipo = Object.assign({}, PILETA.equipo, { stock: lista });
-    (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ equipo: PILETA.equipo }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; cerrarSheet(); pintarAvisos(); toast('Guardado'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); };
+    (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ equipo: PILETA.equipo }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; cerrarSheet(); pintarAvisos(); if(TAB === 'registros') pintarRegistros(); toast('Guardado'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); };
   $('#stOk').onclick = function(){
     var c = parseFloat(String($('#stC').value).replace(',', '.')), n = $('#stN').value.trim();
     if(!n || !(c > 0)) return toast('Completá el producto y la cantidad');
@@ -1677,7 +1820,7 @@ function cargar(){
     if(!PILETA) return;
     var hace30 = new Date(); hace30.setDate(hace30.getDate() - 2);
     return Promise.all([
-      sb.from('dp_registros').select('*').eq('pileta', PILETA.id).order('fecha', { ascending: false }).order('creado', { ascending: false }).limit(30),
+      sb.from('dp_registros').select('*').eq('pileta', PILETA.id).order('fecha', { ascending: false }).order('creado', { ascending: false }).limit(400),
       sb.from('dp_avisos').select('*').eq('pileta', PILETA.id).eq('hecho', false).gte('cuando', hace30.toISOString()).order('cuando').limit(10),
       sb.from('dp_historias').select('*').gt('vence', new Date().toISOString()).order('creada', { ascending: false }).limit(60)
     ]).then(function(r2){ REGS = r2[0].data || []; AVISOS = r2[1].data || []; HIST = r2[2].data || []; });
@@ -1703,6 +1846,14 @@ if(DEMO){
     { id: 'r4', fecha: d(-13), acciones: ['aspiro', 'retrolavo'], ph: 7.5, cloro: 2, productos: [], nota: 'Agua bárbara.', fotos_antes: [], fotos_despues: ['img/demo-pileta.svg'] },
     { id: 'r5', fecha: d(-16), acciones: ['limpio'], ph: 7.2, cloro: 1, productos: [{ nombre: 'clarificador', cantidad: 100, unidad: 'ml' }], fotos_antes: [], fotos_despues: [] },
     { id: 'r6', fecha: d(-21), acciones: ['cepillo', 'skimmer', 'agua'], ph: 7.6, cloro: 1.8, productos: [], fotos_antes: [], fotos_despues: [] });
+  // Más historia para que Registros muestre números (demo)
+  (function(){ var ph = 7.5, cl = 1.6, k = 0;
+    for(var i = 24; i <= 110; i += 3 + (i % 2)){ k++; ph = Math.round((7.4 + Math.sin(i / 7) * .3 + (i % 5 === 0 ? .25 : 0)) * 10) / 10; cl = Math.round((1.7 + Math.cos(i / 5) * .9) * 10) / 10;
+      var pr = [{ nombre: 'cloro granulado', cantidad: 150 + (i % 3) * 50, unidad: 'g' }]; if(i % 4 === 0) pr.push({ nombre: 'regulador de pH', cantidad: 200, unidad: 'ml' }); if(i % 9 === 0) pr.push({ nombre: 'clarificador', cantidad: 100, unidad: 'ml' });
+      REGS.push({ id: 'rx' + k, fecha: d(-i), acciones: i % 2 ? ['limpio', 'hojas'] : ['aspiro', 'skimmer'], ph: ph, cloro: Math.max(.3, cl), productos: pr, fotos_antes: [], fotos_despues: [] }); } })();
+  REGS[1].productos = [{ nombre: 'cloro granulado', cantidad: 250, unidad: 'g' }, { nombre: 'regulador de pH', cantidad: 300, unidad: 'ml' }];
+  REGS[3].productos = [{ nombre: 'cloro granulado', cantidad: 200, unidad: 'g' }];
+  PILETA.equipo.stock = [{ nombre: 'Cloro granulado', cantidad: 5, unidad: 'kg', desde: d(-20) }, { nombre: 'Regulador de pH', cantidad: 5, unidad: 'l', desde: d(-20) }, { nombre: 'Pastillas multiacción', cantidad: 6, unidad: 'pastillas', desde: d(-20) }, { nombre: 'Clarificador', cantidad: 1, unidad: 'l', desde: d(-20) }];
   AVISOS = [{ id: 'a1', titulo: 'Cerrar la canilla', cuando: new Date(Date.now() + 75 * 6e4).toISOString(), hecho: false },
             { id: 'a2', titulo: 'Apagar la bomba', cuando: new Date(Date.now() - 2 * 6e4).toISOString(), hecho: false }];
   USR = { id: 'yo', email: 'demo' };
