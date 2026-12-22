@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221556">
+<link rel="manifest" href="manifest.webmanifest?v=202612221600">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221556">
-<link rel="stylesheet" href="css/duenos.css?v=202612221556">
+<link rel="stylesheet" href="css/app.css?v=202612221600">
+<link rel="stylesheet" href="css/duenos.css?v=202612221600">
 </head>
 <body>
-<script src="js/splash.js?v=202612221556" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221600" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221556"></script>
+<script src="js/comun.js?v=202612221600"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -2052,7 +2052,8 @@ var TOUR_INICIO = [
   { st: 'b-anio', t: 'Último paso', d: 'Instalá la app y activá los avisos, así te llegan aunque tengas el celular guardado.', fin: true }
 ];
 function verTour(i, lista){
-  i = i || 0; lista = lista || TOUR; var TOUR_ = lista, x = lista[i];
+  var TOUR_TODO = TOUR;
+  i = i || 0; lista = lista || TOUR_TODO; var x = lista[i]; if(!x) return;
   if(x.fin){
     var e = notisEstado();
     sheet('<div class="tour"><div class="tour__bar">' + lista.map(function(){ return '<i class="on"></i>'; }).join('') + '</div><img class="tour__j" src="' + st(x.st) + '" alt=""><h2>' + x.t + '</h2><p class="sub">' + x.d + '</p>' +
@@ -2064,12 +2065,11 @@ function verTour(i, lista){
     $('#tourFin').onclick = function(){ cerrarSheet(); };
     return;
   }
-  var TOUR = TOUR_;
-  sheet('<div class="tour"><div class="tour__bar">' + TOUR.map(function(_, k){ return '<i' + (k <= i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
-    '<img class="tour__j" src="' + st(x.st) + '" alt=""><small>' + (i + 1) + ' de ' + TOUR.length + '</small><h2>' + x.t + '</h2><p class="sub">' + x.d + '</p>' +
-    '<div class="btns">' + (x.f ? '<button class="btn btn--brand" id="tourIr">Probarlo</button>' : '') + '<button class="btn ' + (x.f ? 'btn--ghost' : 'btn--brand') + '" id="tourSig">' + (i < TOUR.length - 1 ? 'Siguiente' : 'Terminar') + '</button></div></div>');
+  sheet('<div class="tour"><div class="tour__bar">' + lista.map(function(_, k){ return '<i' + (k <= i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+    '<img class="tour__j" src="' + st(x.st) + '" alt=""><small>' + (i + 1) + ' de ' + lista.length + '</small><h2>' + x.t + '</h2><p class="sub">' + x.d + '</p>' +
+    '<div class="btns">' + (x.f ? '<button class="btn btn--brand" id="tourIr">Probarlo</button>' : '') + '<button class="btn ' + (x.f ? 'btn--ghost' : 'btn--brand') + '" id="tourSig">' + (i < lista.length - 1 ? 'Siguiente' : 'Terminar') + '</button></div></div>');
   if($('#tourIr')) $('#tourIr').onclick = function(){ cerrarSheet(); setTimeout(x.f, 250); };
-  $('#tourSig').onclick = function(){ if(i < TOUR.length - 1) verTour(i + 1, lista); else cerrarSheet(); };
+  $('#tourSig').onclick = function(){ if(i < lista.length - 1) verTour(i + 1, lista); else cerrarSheet(); };
 }
 
 /* ---------- Clima del banner ---------- */
