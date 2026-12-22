@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221257">
+<link rel="manifest" href="manifest.webmanifest?v=202612221300">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221257">
-<link rel="stylesheet" href="css/duenos.css?v=202612221257">
+<link rel="stylesheet" href="css/app.css?v=202612221300">
+<link rel="stylesheet" href="css/duenos.css?v=202612221300">
 </head>
 <body>
-<script src="js/splash.js?v=202612221257" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221300" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221257"></script>
+<script src="js/comun.js?v=202612221300"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -977,8 +977,16 @@ function historiasAbrir(si){
   if(si && navigator.vibrate) navigator.vibrate(8);
 }
 (function(){
-  var scr = $('#scr'), y0 = null, s0 = 0, hecho = false;
-  scr.addEventListener('touchstart', function(e){ if(e.touches.length !== 1 || TAB !== 'inicio' || hayAlgoAbierto()){ y0 = null; return; } y0 = e.touches[0].clientY; s0 = scr.scrollTop; hecho = false; }, { passive: true });
+  var scr = $('#scr'), y0 = null, x0 = 0, s0 = 0, hecho = false, yA = 0;
+  scr.addEventListener('touchstart', function(e){ yA = e.touches[0].clientY; x0 = e.touches[0].clientX; if(e.touches.length !== 1 || TAB !== 'inicio' || hayAlgoAbierto()){ y0 = null; return; } y0 = e.touches[0].clientY; s0 = scr.scrollTop; hecho = false; }, { passive: true });
+  // Sin rebote: arriba de todo no se puede tirar más para abajo, y abajo de todo no se puede tirar más para arriba
+  scr.addEventListener('touchmove', function(e){
+    if(e.touches.length !== 1 || !e.cancelable) return;
+    var y = e.touches[0].clientY, dyA = y - yA, dx = Math.abs(e.touches[0].clientX - x0);
+    if(Math.abs(dyA) < dx) return;   // deslizamiento de costado: lo maneja la fila que corresponda
+    var enTope = scr.scrollTop <= 0 && dyA > 0, enFondo = scr.scrollTop + scr.clientHeight >= scr.scrollHeight - 1 && dyA < 0;
+    if(enTope || enFondo) e.preventDefault();
+  }, { passive: false });
   scr.addEventListener('touchmove', function(e){
     if(y0 == null) return; var dy = e.touches[0].clientY - y0;
     if(!hecho && !HIST_ABIERTAS && s0 <= 2 && scr.scrollTop <= 2 && dy > 45){ hecho = true; historiasAbrir(true); }

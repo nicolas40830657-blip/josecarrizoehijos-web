@@ -511,7 +511,7 @@ body.jose-on .jcir{box-shadow:0 0 0 3px var(--brand-light),0 14px 26px -8px rgba
 /* ---------- App fija: no se hace zoom ni rebota, y la barra no se mueve ---------- */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{position:fixed;inset:0;width:100%}
-.scr{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.scr{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 .wrap,.top{max-width:100%}
 .gate{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain}
 .nav{bottom:calc(max(env(safe-area-inset-bottom),8px) + 6px)}
@@ -955,3 +955,4 @@ body.hist-on .hist-cont>.hist{overflow-x:auto;margin-top:14px!important;padding-
 .tirador{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto -4px;padding:4px 10px;background:none;color:rgba(255,255,255,.7);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .tirador i{display:block;width:28px;height:4px;border-radius:3px;background:rgba(255,255,255,.45)}
 body.hist-on .tirador span{display:none}
+.sheet__p,.perfil__p,.jchat,.jpanel *,.pl{overscroll-behavior:none}
