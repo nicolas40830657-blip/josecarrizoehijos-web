@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221312">
+<link rel="manifest" href="manifest.webmanifest?v=202612221318">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221312">
-<link rel="stylesheet" href="css/duenos.css?v=202612221312">
+<link rel="stylesheet" href="css/app.css?v=202612221318">
+<link rel="stylesheet" href="css/duenos.css?v=202612221318">
 </head>
 <body>
-<script src="js/splash.js?v=202612221312" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221318" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221312"></script>
+<script src="js/comun.js?v=202612221318"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -464,7 +464,9 @@ function nuevoChat(){
     var t = CHAT.filter(function(m){ return m.rol === 'usuario' && m.texto; })[0];
     CHATS.unshift({ id: uid(), titulo: t ? t.texto.slice(0, 60) : 'Foto de la pileta', ts: Date.now(), msgs: CHAT.slice(-60).map(function(m){ return Object.assign({}, m, { foto: m.foto ? 'x' : null }); }) });
   }
-  CHAT = [saludoChat()]; guardarChat(); verHistorialChat(false); pintarChat(); $('#jT') && $('#jT').focus();
+  CHAT = [saludoChat()]; guardarChat(); verHistorialChat(false); pintarChat();
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();   // sin teclado: la idea es hablarle
+  invitarAHablar();
   if(navigator.vibrate) navigator.vibrate(8);
 }
 function verHistorialChat(si){
@@ -531,6 +533,9 @@ function abrirJose(opc){
     '<div class="desl jrap" id="jrap"></div>' +
     '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send"><button type="button" class="jmic" id="jMic" aria-label="Mantené apretado para hablarle a José"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>' +
     '<p class="jq" id="jq"></p>');
+  // El techo del chat queda justo debajo del logo y tu cuenta (se ven detrás); si bajaste, arriba de todo
+  var tb = $('.top__bar').getBoundingClientRect(), techo = tb.bottom > 0 && TAB !== 'videoteca' ? tb.bottom + 10 : 0;
+  pn.style.top = techo ? techo + 'px' : '';
   if(!yaAbierto){
     pn.classList.add('on'); $('#jvelo').classList.add('on'); document.body.classList.add('jose-on');
     // Sale como una burbuja desde el botón de José
@@ -560,6 +565,14 @@ function abrirJose(opc){
   };
   if(opc.foto) setTimeout(mandarFoto, 300);
   mantenerParaHablar($('#jMic'), function(txt){ preguntar(txt); });
+  if(!CHAT.some(function(m){ return m.rol === 'usuario'; })) setTimeout(invitarAHablar, 500);
+}
+// El micrófono late un rato y el cuadro de texto invita a mantenerlo apretado
+function invitarAHablar(){
+  var m = $('#jMic'), t = $('#jT'); if(!m) return;
+  m.classList.remove('invita'); void m.offsetWidth; m.classList.add('invita');
+  if(t){ t.placeholder = 'Mantené apretado 🎙️ y hablá'; setTimeout(function(){ if($('#jT')) $('#jT').placeholder = 'Preguntale a José'; }, 6000); }
+  setTimeout(function(){ m.classList.remove('invita'); }, 6000);
 }
 function regenerar(){
   if(JOSE_OCUPADO) return;
