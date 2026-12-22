@@ -694,3 +694,19 @@ body.invierno .top{filter:saturate(.65)}
 .hh svg{width:20px;height:20px;margin:1px 0}
 .hh b{font-family:var(--ff-title);font-size:13px;font-weight:600;line-height:1}
 .hh em{position:absolute;top:-4px;right:-6px;font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:#2E86FF;color:#fff}
+
+/* ---------- Hablarle a José: mantener apretado ---------- */
+.jbtn,.jmic{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.jmic{background:var(--sky)!important;color:var(--brand-mid)!important;transition:transform .2s,background .2s}
+.jmic.oyendo{background:#E5484D!important;color:#fff!important;transform:scale(1.12)}
+.jbtn.oyendo .jcir{transform:scale(1.1);box-shadow:0 0 0 4px rgba(229,72,77,.85),0 0 0 14px rgba(229,72,77,.22),0 14px 26px -8px rgba(229,72,77,.7);animation:vozLate 1.1s ease-in-out infinite}
+@keyframes vozLate{0%,100%{box-shadow:0 0 0 4px rgba(229,72,77,.85),0 0 0 10px rgba(229,72,77,.25)}50%{box-shadow:0 0 0 4px rgba(229,72,77,.85),0 0 0 20px rgba(229,72,77,0)}}
+.voz{position:fixed;left:50%;white-space:nowrap;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:400;display:flex;align-items:center;gap:10px;max-width:84vw;padding:11px 16px;border-radius:999px;
+  color:#fff;font-size:14px;font-weight:600;background:rgba(7,27,69,.72);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .2s,transform .25s}
+.voz.on{opacity:1;transform:translate(-50%,0)}
+.voz__p{width:10px;height:10px;border-radius:50%;background:#FF5C61;flex-shrink:0;animation:vozPunto 1s ease-in-out infinite}
+.voz__p--gira{background:none;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;width:14px;height:14px;animation:gira .8s linear infinite}
+@keyframes vozPunto{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+body.jose-on .voz{bottom:auto;top:calc(env(safe-area-inset-top) + 16px)}
