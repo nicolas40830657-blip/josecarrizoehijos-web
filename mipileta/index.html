@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221318">
+<link rel="manifest" href="manifest.webmanifest?v=202612221325">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221318">
-<link rel="stylesheet" href="css/duenos.css?v=202612221318">
+<link rel="stylesheet" href="css/app.css?v=202612221325">
+<link rel="stylesheet" href="css/duenos.css?v=202612221325">
 </head>
 <body>
-<script src="js/splash.js?v=202612221318" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221325" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221318"></script>
+<script src="js/comun.js?v=202612221325"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -529,7 +529,7 @@ function abrirJose(opc){
   var pn = $('#jpanel'), yaAbierto = pn.classList.contains('on');
   pn.innerHTML = ('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""><i class="jose-h__on"></i></span><div class="jose-h__t"><b>José Carrizo</b><small id="jEstado">En línea · piletero hace más de 30 años</small></div>' +
       '<button class="jose-h__b" data-jhist aria-label="Conversaciones anteriores">' + IC_J.hist + '</button><button class="jose-h__b" data-jnuevo aria-label="Nuevo chat">' + IC_J.nuevo + '</button></div>' +
-    '<div class="jcuerpo"><div class="jchat" id="jchat"></div><button class="jbajar" id="jBajar" aria-label="Ir al final">' + IC_J.bajar + '</button><div class="jhist" id="jhist"></div></div>' +
+    '<div class="jguia" id="jguia"></div><div class="jcuerpo"><div class="jchat" id="jchat"></div><button class="jbajar" id="jBajar" aria-label="Ir al final">' + IC_J.bajar + '</button><div class="jhist" id="jhist"></div></div>' +
     '<div class="desl jrap" id="jrap"></div>' +
     '<form class="chat-in" id="jF"><button type="button" class="jcam" data-jfoto aria-label="Mandar una foto">' + IC.cam + '</button><input id="jT" placeholder="Preguntale a José" autocomplete="off" enterkeyhint="send"><button type="button" class="jmic" id="jMic" aria-label="Mantené apretado para hablarle a José"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>' +
     '<p class="jq" id="jq"></p>');
@@ -553,6 +553,8 @@ function abrirJose(opc){
   $('#jBajar').onclick = function(){ ch.scrollTo({ top: ch.scrollHeight, behavior: 'smooth' }); };
   pn.onclick = function(e){
     var b;
+    if((b = e.target.closest('[data-gacc]'))) return accionGuia(b.dataset.gacc, b);
+    if((b = e.target.closest('[data-guia]'))) return empezarGuia(b.dataset.guia);
     if(e.target.closest('[data-jnuevo]')) return nuevoChat();
     if(e.target.closest('[data-jhist]')) return verHistorialChat();
     if((b = e.target.closest('[data-jabrir]'))){ var c = CHATS.splice(+b.dataset.jabrir, 1)[0]; nuevoChat(); CHAT = c.msgs; guardarChat(); return pintarChat(true); }
@@ -566,6 +568,7 @@ function abrirJose(opc){
   if(opc.foto) setTimeout(mandarFoto, 300);
   mantenerParaHablar($('#jMic'), function(txt){ preguntar(txt); });
   if(!CHAT.some(function(m){ return m.rol === 'usuario'; })) setTimeout(invitarAHablar, 500);
+  if(GUIA && GUIA.ultimo && Date.now() - GUIA.ultimo > 6 * 3600e3 && !GUIA.saludado){ GUIA.saludado = true; guardarGuia(); CHAT.push({ rol: 'jose', ts: Date.now(), texto: '¡Volviste! 🙌 Seguimos con **' + GUIAS[GUIA.id].nombre.toLowerCase() + '**: te toca el **paso ' + (GUIA.paso + 1) + ' · ' + GUIAS[GUIA.id].pasos[GUIA.paso].t + '**.' }); pintarChat(true); }
 }
 // El micrófono late un rato y el cuadro de texto invita a mantenerlo apretado
 function invitarAHablar(){
@@ -574,6 +577,110 @@ function invitarAHablar(){
   if(t){ t.placeholder = 'Mantené apretado 🎙️ y hablá'; setTimeout(function(){ if($('#jT')) $('#jT').placeholder = 'Preguntale a José'; }, 6000); }
   setTimeout(function(){ m.classList.remove('invita'); }, 6000);
 }
+/* ---------- Guías de José en el chat: paso a paso con checklist (suscripción) ----------
+   Limpieza completa (Los 12 pasos) y Recuperar la pileta verde (shock, en 2 días). El avance queda guardado:
+   se puede dejar y seguir otro día. Cada paso tiene qué hacer, el "ojo" de seguridad y botones (video, medir, recordatorio). */
+function dosisShock(){
+  var m3 = +(PILETA && PILETA.m3) || 0;
+  var acido = !m3 ? 'unos 5 litros si es chica, unos 10 litros si es grande' : m3 <= 35 ? 'unos 5 litros (tu pileta tiene ' + n1(m3) + ' m³)' : m3 <= 70 ? 'unos 10 litros (tu pileta tiene ' + n1(m3) + ' m³)' : 'más de 10 litros (tu pileta tiene ' + n1(m3) + ' m³): escribinos y lo vemos';
+  var cloro = !m3 ? 'un par de vasos si es chica, medio kilo si es mediana, 1 kilo si es grande' : m3 <= 30 ? 'un par de vasos, unos 300 g' : m3 <= 60 ? 'medio kilo o un poco más' : '1 kilo o más';
+  return { acido: acido, cloro: cloro };
+}
+var OJO_BOMBA = 'Antes de mover la multiválvula, **apagá la bomba**. Nunca la cambies con la bomba prendida: se rompe la junta. Movés, acomodás todo y recién ahí prendés.';
+var OJO_QUIMICOS = 'Guantes, anteojos y barbijo. **Nunca mezcles cloro con ácido**, ni en seco ni en el mismo balde. Cada producto en su balde y siempre el producto sobre el agua, nunca al revés. Nadie adentro de la pileta.';
+var GUIAS = {
+  limpieza: { nombre: 'Limpieza completa', icono: 'barre', intro: 'Vamos a limpiar tu pileta con Los 12 pasos del piletero, uno por uno. Hacé cada paso, tocá "Listo" y seguimos. Si tenés dudas, preguntame en el medio 💪',
+    pasos: [
+      { t: 'Mirá cómo está', d: 'Date una vuelta alrededor: el **nivel del agua** (que llegue a la mitad del skimmer), cuánta **suciedad** hay en el fondo, si hay **partes verdes** y cuántas **hojas** tiene.', v: 1, b: ['foto'] },
+      { t: 'Sacá las hojas de arriba', d: 'Con el saca hojas, sacá todo lo que flota. **Pasadas lentas y largas**: si vas rápido, las hojas se hunden.', v: 2 },
+      { t: 'Retrolavado y enjuague', d: '1. Bomba **apagada**.\n2. Multiválvula en **retrolavado** y prendé **1 minuto**.\n3. Apagá, pasá a **enjuague** y prendé **30 segundos**.\n4. Apagá.', ojo: OJO_BOMBA, v: 3 },
+      { t: 'Filtrado y toma de succión', d: 'Con la bomba apagada, poné la multiválvula en **filtrado** y prendé. Confirmá que esté **abierta la llave** de la cañería por donde vas a aspirar (toma de limpiafondo o skimmer).', ojo: OJO_BOMBA, v: 4 },
+      { t: 'Prepará los elementos', d: 'Barrefondo, barral, manguera autoflotante, cepillo, saca hojas, kit para medir y baldes limpios. Todo a mano antes de empezar.', v: 5 },
+      { t: 'Llená la manguera', d: 'Llevá la manguera a los **retornos** (por donde vuelve el agua, con la bomba filtrando), desplegala en el agua y dejá que se llene sola. Así la bomba **no chupa aire**.', v: 6 },
+      { t: 'Conectá el limpiafondo', d: '1. Barral y manguera al barrefondo.\n2. Bajá el barrefondo **al fondo, abajo del agua**.\n3. Recién ahí conectá la otra punta a la toma.', ojo: 'Si conectás antes de que el barrefondo esté abajo del agua, la bomba chupa aire y se para.', v: 7 },
+      { t: 'Barré el fondo', d: 'Fondo y paredes, **despacito**, en pasadas superpuestas, para no levantar nada. Si hay mucho polvillo, verdín o lo que asentó el clarificador: apagá la bomba, pasá a **desagote**, prendé y barré así.', ojo: 'En desagote baja el nivel: que **nunca quede por debajo del skimmer**. ' + OJO_BOMBA, v: 8 },
+      { t: 'Sacá la manguera', d: 'Al revés que al conectar: sacá **primero el barrefondo** y dejá que la manguera se vacíe chupando aire. **Justo antes** de que el aire llegue a la toma, desconectala.', v: 9 },
+      { t: 'Limpiá los prefiltros', d: 'Con la bomba **apagada**: vaciá el canasto del skimmer y abrí la tapa del **prefiltro de la bomba**, enjuagá el canasto y cerrá bien la tapa. Si estabas en desagote, pasá a **filtrado** y prendé.', ojo: OJO_BOMBA, v: 10 },
+      { t: 'Medí pH y cloro', d: 'Con la bomba filtrando, tomá agua a unos **30 cm** de profundidad, lejos de los retornos. Ideal: **pH 7,2 a 7,6** y **cloro 1 a 3 ppm**.', v: 11, b: ['medir'] },
+      { t: 'Productos y a dejarla lista', d: 'Según lo que te dio: primero el **regulador de pH** si está alto, y **un rato después** el **cloro granulado**, cada uno disuelto en su balde. Pastillas en la boya. Después dejala con el **automático** o apagala.', ojo: OJO_QUIMICOS, v: 12, b: ['registrar'] }
+    ] },
+  verde: { nombre: 'Recuperar la pileta verde', icono: 'verde', intro: 'Vamos a recuperar tu pileta con el método de José. Son 2 días: hoy el tratamiento y mañana a la mañana el barrido. Te acompaño en cada paso y podés seguir este chat mañana 💚',
+    pasos: [
+      { t: 'Diagnóstico', d: 'Mandame una **foto** de la pileta tal como está y **medí pH y cloro**. Así te digo en qué nivel está y si se recupera.', b: ['foto', 'medir'] },
+      { t: 'Bomba, filtro y lo grueso', d: 'Revisá que la **bomba y el filtro funcionen**: sin eso no hay shock que valga. Sacá las **hojas** de arriba y lo grueso del fondo con el saca hojas (todavía no se aspira).' },
+      { t: 'Bajá el pH', dosis: 'acido', d: 'Con la bomba **filtrando**, volcá el **regulador de pH menos (ácido)** disuelto en un balde con agua de la pileta, **frente a los retornos**. Cantidad orientativa: {acido}. El objetivo es pH 7,2 a 7,4.', ojo: OJO_QUIMICOS + ' Confirmá la dosis con la etiqueta.', b: ['avisar90'] },
+      { t: 'Esperá 1 a 2 horas', d: 'Dejá la bomba **andando** para que el ácido se mezcle. **No tires el cloro todavía**: nunca juntos. Te aviso cuando sea el momento.', b: ['avisar90'] },
+      { t: 'Shock de cloro', dosis: 'cloro', d: 'Mejor **al atardecer o de noche**. Cloro granulado, unas **3 veces** lo que le ponés normalmente: {cloro}. Disolvelo de a partes en un balde y repartilo **por todo el borde**.', ojo: OJO_QUIMICOS + ' Confirmá la dosis con la etiqueta.' },
+      { t: 'Filtrá y dejá que asiente', d: 'Dejala **filtrando o recirculando por lo menos 4 horas**. Después apagá y dejá que todo **se asiente hasta mañana a la mañana**. Nadie adentro.', b: ['manana'] },
+      { t: 'Día 2 · Barré en desagote', d: '1. Bomba **apagada**, multiválvula en **desagote**.\n2. Prendé y barré **muy despacio**, desde la parte baja, en pasadas superpuestas.\n3. Mientras desagota, **llenala con una manguera** para que entre agua nueva.\n4. Si se levanta una nube, pará y esperá.', ojo: 'Que el nivel **nunca baje del skimmer**. ' + OJO_BOMBA },
+      { t: 'Filtrado y a medir', d: 'Bomba apagada, multiválvula en **filtrado**, prendé. Esperá un rato y **medí pH y cloro**. ¿Cómo quedó el agua?', b: ['medir', 'estado'] },
+      { t: 'Listo para nadar', d: 'No te metas hasta que el **cloro libre esté entre 1 y 3 ppm** y el **pH entre 7,2 y 7,6**. Sacale una **foto del después** desde el mismo lugar y anotalo en Registros. ¡Bien ahí! 🏊‍♂️', b: ['foto', 'registrar'] }
+    ] }
+};
+var GUIA = null;
+try { GUIA = JSON.parse(localStorage.getItem('dp_guia') || 'null'); } catch(e){}
+function guardarGuia(){ try { localStorage.setItem('dp_guia', JSON.stringify(GUIA)); } catch(e){} }
+function pasoTexto(p){ var ds = dosisShock(); return p.d.replace('{acido}', '**' + ds.acido + '**').replace('{cloro}', '**' + ds.cloro + '**'); }
+function empezarGuia(id){
+  if(!esPago()) return hojaSuscripcion(id === 'verde' ? 'Recuperá tu pileta con José' : 'José te guía en la limpieza', 'Con la suscripción José te acompaña paso a paso en el chat, con checklist, avisos de seguridad y recordatorios, y podés seguir otro día donde lo dejaste.');
+  var g = GUIAS[id]; GUIA = { id: id, paso: 0, desde: Date.now(), hechos: [] }; guardarGuia();
+  if(!$('#jpanel').classList.contains('on')) abrirJose();
+  CHAT.push({ rol: 'jose', ts: Date.now(), texto: g.intro + '\n\n**Paso 1 · ' + g.pasos[0].t + '**\n' + pasoTexto(g.pasos[0]) });
+  pintarChat(true);
+}
+function pasoListo(){
+  if(!GUIA) return; var g = GUIAS[GUIA.id], p = g.pasos[GUIA.paso];
+  GUIA.hechos.push(GUIA.paso); GUIA.paso++; GUIA.ultimo = Date.now(); GUIA.saludado = false; guardarGuia();
+  CHAT.push({ rol: 'usuario', ts: Date.now(), texto: '✓ Listo: ' + p.t });
+  if(navigator.vibrate) navigator.vibrate([10, 40, 10]);
+  if(GUIA.paso >= g.pasos.length){
+    CHAT.push({ rol: 'jose', ts: Date.now(), texto: (GUIA.id === 'verde' ? '¡Lo lograste! 🎉 Tu pileta está recuperada.' : '¡Terminaste la limpieza completa! 🎉 Así se hace.') + ' Cuando quieras, lo repetimos. Y no te olvides de anotarlo en Registros 💙' });
+    GUIA = null; guardarGuia(); return pintarChat(true);
+  }
+  var n = g.pasos[GUIA.paso], frases = ['¡Genial! 👌', '¡Muy bien! 💪', '¡Bárbaro! 👏', '¡Eso! 🙌'];
+  CHAT.push({ rol: 'jose', ts: Date.now(), texto: frases[GUIA.paso % frases.length] + ' Vamos con el **paso ' + (GUIA.paso + 1) + ' · ' + n.t + '**.' + (n.ojo ? ' Ojo con lo que te marco en amarillo ⚠️' : '') });
+  pintarChat(true);
+}
+function dejarGuia(){ if(!GUIA) return; GUIA = null; guardarGuia(); CHAT.push({ rol: 'jose', ts: Date.now(), texto: 'Dale, la dejamos acá. Cuando quieras la retomamos desde el principio 😉' }); pintarChat(true); }
+function recordarEnMin(titulo, min){
+  if(!esPago() || !PILETA || !PILETA.id) return;
+  var d = new Date(Date.now() + min * 6e4), row = { pileta: PILETA.id, titulo: titulo, cuando: d.toISOString(), origen: 'auto' };
+  (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), hecho: false }, row) }) : sb.from('dp_avisos').insert(row).select().single()).then(function(r){
+    if(r.error) throw r.error; AVISOS.push(r.data); pintarTareas(); toast('Te aviso a las ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+  }).catch(function(e){ toast(e.message || 'No se pudo'); });
+}
+// La tarjeta fija arriba del chat: checklist, el paso actual y sus botones
+function htmlGuia(){
+  if(!GUIA) return '';
+  var g = GUIAS[GUIA.id], p = g.pasos[GUIA.paso]; if(!p) return '';
+  var dia2 = GUIA.id === 'verde' && GUIA.paso >= 6;
+  var bts = (p.b || []).map(function(b){
+    return b === 'foto' ? '<button data-gacc="foto">📸 Mandar foto</button>' : b === 'medir' ? '<button data-gacc="medir">🧪 Pasar medición</button>' : b === 'registrar' ? '<button data-gacc="registrar">📝 Anotar en Registros</button>'
+      : b === 'avisar90' ? '<button data-gacc="avisar90">⏰ Avisame en 1 h 30</button>' : b === 'manana' ? '<button data-gacc="manana">⏰ Recordame mañana a las 9</button>' : b === 'estado' ? '<button data-gacc="turbia">Sigue turbia</button>' : '';
+  }).join('') + (p.v != null ? '<button data-gacc="video" data-v="' + p.v + '">▶ Ver el video</button>' : '');
+  return '<div class="guia' + (GUIA.abierta === false ? ' guia--min' : '') + '">' +
+    '<button class="guia__h" data-gacc="min"><img src="' + st(g.icono) + '" alt=""><span><small>' + esc(g.nombre) + (dia2 ? ' · día 2' : '') + '</small><b>Paso ' + (GUIA.paso + 1) + ' de ' + g.pasos.length + ' · ' + esc(p.t) + '</b></span><i class="guia__fl">⌃</i></button>' +
+    '<div class="guia__bar">' + g.pasos.map(function(x, i){ return '<i class="' + (i < GUIA.paso ? 'h' : i === GUIA.paso ? 'a' : '') + '"></i>'; }).join('') + '</div>' +
+    '<div class="guia__c"><div class="guia__d">' + md(pasoTexto(p)) + '</div>' + (p.ojo ? '<div class="guia__ojo">⚠️ ' + md(p.ojo) + '</div>' : '') +
+    (bts ? '<div class="guia__bts desl">' + bts + '</div>' : '') +
+    '<div class="guia__fin"><button class="btn btn--brand btn--sm" data-gacc="listo">✓ Listo, ya lo hice</button><button class="btn btn--ghost btn--sm" data-gacc="duda">Tengo una duda</button></div>' +
+    '<button class="guia__todos" data-gacc="todos">Ver todos los pasos</button><div class="guia__lista" hidden>' + g.pasos.map(function(x, i){ return '<span class="' + (i < GUIA.paso ? 'h' : i === GUIA.paso ? 'a' : '') + '">' + (i < GUIA.paso ? '✓' : i + 1) + ' · ' + esc(x.t) + '</span>'; }).join('') + '<button data-gacc="dejar">Dejar la guía</button></div></div></div>';
+}
+function accionGuia(a, el){
+  if(a === 'min'){ GUIA.abierta = GUIA.abierta === false; guardarGuia(); return pintarChat(); }
+  if(a === 'listo') return pasoListo();
+  if(a === 'duda'){ var t = $('#jT'); if(t){ t.focus(); t.placeholder = 'Contame tu duda del paso ' + (GUIA.paso + 1) + '…'; } return; }
+  if(a === 'foto') return mandarFoto();
+  if(a === 'medir') return hojaMedicion();
+  if(a === 'registrar') return formRegistro();
+  if(a === 'avisar90') return recordarEnMin(GUIA.id === 'verde' ? 'Shock de cloro: ya podés tirar el cloro' : 'Seguir con la limpieza', 90);
+  if(a === 'manana') return recordarA('Barrer la pileta en desagote (día 2)', 9, 1);
+  if(a === 'turbia'){ CHAT.push({ rol: 'usuario', ts: Date.now(), texto: 'Sigue turbia' }); CHAT.push({ rol: 'jose', ts: Date.now(), texto: 'Tranqui, pasa 🙂 Depende de qué tan verde estaba. Tirale un poco de **clarificador** (o floculante), dejala **recirculando 2 a 3 horas**, apagá y esperá **uno o dos días** a que asiente. Después **barré otra vez en desagote**. Cuando quede bien, tocá "Listo".' }); return pintarChat(true); }
+  if(a === 'video'){ var e = CAMINO.filter(function(x){ return x.clase_orden === +el.dataset.v; })[0]; if(e) return verVideoEtapa(e.id); return; }
+  if(a === 'todos'){ var l = el.nextElementSibling; l.hidden = !l.hidden; el.textContent = l.hidden ? 'Ver todos los pasos' : 'Ocultar los pasos'; return; }
+  if(a === 'dejar') return dejarGuia();
+}
+
 function regenerar(){
   if(JOSE_OCUPADO) return;
   for(var i = CHAT.length - 1; i >= 0; i--){ if(CHAT[i].rol === 'usuario'){ var u = CHAT[i]; CHAT = CHAT.slice(0, i); guardarChat(); return preguntar(u.texto || 'Mirá cómo está mi pileta', null, true); } }
@@ -582,6 +689,7 @@ function horaDe(ts){ if(!ts) return ''; var d = new Date(ts); return String(d.ge
 function pintarChat(abajo){
   var c = $('#jchat'); if(!c) return;
   var cerca = abajo || c.scrollHeight - c.scrollTop - c.clientHeight < 160;
+  var jg = $('#jguia'); if(jg){ jg.innerHTML = htmlGuia(); }
   var ultJ = -1; CHAT.forEach(function(m, i){ if(m.rol === 'jose') ultJ = i; });
   c.innerHTML = CHAT.map(function(m, i){
     if(m.rol === 'reg') return '<div class="jreg"><span>¿Lo anoto en Registros?</span><b>pH ' + n1(m.ph) + ' · cloro ' + n1(m.cl) + ' ppm</b><button class="btn btn--sm btn--brand" data-janota="' + m.ph + '|' + m.cl + '">Anotalo</button></div>';
@@ -596,7 +704,9 @@ function pintarChat(abajo){
   // Sugerencias: al empezar, las preguntas rápidas; después de cada respuesta, para seguir la charla
   var rap = $('#jrap');
   if(rap){ var hay = CHAT.some(function(m){ return m.rol === 'usuario'; }), sug = hay && !JOSE_OCUPADO && ultJ >= 0 ? sugerencias(CHAT[ultJ].texto) : RAPIDAS;
-    rap.innerHTML = (JOSE_OCUPADO ? '' : (hay ? '' : '<button data-jfoto>📸 Mandale una foto</button>') + sug.map(function(r){ return '<button data-jr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('')); }
+    var gu = GUIA ? '' : '<button class="jrap--g" data-guia="verde">💚 Recuperar mi pileta verde</button><button class="jrap--g" data-guia="limpieza">🧭 Guiame en la limpieza</button>';
+    if(hay && !GUIA && /verde|alga|turbia/i.test((CHAT[ultJ] || {}).texto || '')) gu = '<button class="jrap--g" data-guia="verde">💚 Hagámoslo juntos paso a paso</button>';
+    rap.innerHTML = (JOSE_OCUPADO ? '' : (hay ? '' : '<button data-jfoto>📸 Mandale una foto</button>') + gu + sug.map(function(r){ return '<button data-jr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('')); }
   $('#jEstado') && ($('#jEstado').textContent = JOSE_OCUPADO ? 'Escribiendo…' : 'En línea · piletero hace más de 30 años');
   if(cerca) c.scrollTop = c.scrollHeight;
   var q = $('#jq'); if(q) q.textContent = PLAN.plan === 'gratis' && QUEDAN ? 'Plan gratis: te quedan ' + QUEDAN.consultas + ' consultas y ' + QUEDAN.fotos + (QUEDAN.fotos === 1 ? ' foto' : ' fotos') + ' este mes' : PLAN.plan === 'gratis' ? 'Plan gratis: 5 consultas y 1 foto por mes' : '';
@@ -631,7 +741,7 @@ function preguntar(texto, foto, otraVez){
   JOSE_OCUPADO = true; pintarChat(true);
   var hist = CHAT.filter(function(m){ return m.rol === 'usuario' || m.rol === 'jose'; }).slice(-10).map(function(m){ return { rol: m.rol === 'jose' ? 'jose' : 'usuario', texto: m.texto || '' }; });
   var pr = DEMO ? new Promise(function(ok){ setTimeout(function(){ ok({ data: respuestaDemo(texto, !!foto) }); }, 1100); })
-    : sb.functions.invoke('jose', { body: { mensajes: hist, foto: foto ? foto.b64 : null } });
+    : sb.functions.invoke('jose', { body: { mensajes: hist, foto: foto ? foto.b64 : null, guia: GUIA ? { nombre: GUIAS[GUIA.id].nombre, paso: GUIA.paso + 1, de: GUIAS[GUIA.id].pasos.length, titulo: GUIAS[GUIA.id].pasos[GUIA.paso].t, texto: pasoTexto(GUIAS[GUIA.id].pasos[GUIA.paso]) } : null } });
   pr.then(function(r){
     JOSE_OCUPADO = false;
     var d = r.data || {};
