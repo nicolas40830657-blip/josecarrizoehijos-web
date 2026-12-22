@@ -1327,3 +1327,7 @@ video.hv__img{object-fit:cover;background:#000}
 .coach__saltar{font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px}
 .coach__sig{height:34px;padding:0 16px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:13.5px}
 .pnota{margin:4px 0 8px;padding:10px 12px;border-radius:14px;background:#EAF3FF;color:#1D3A6B;font-size:13px;line-height:1.4}
+.inst__b{text-align:left;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:0 8px 20px -16px rgba(7,27,69,.4)}
+.inst__b>b{font-size:15px}
+.inst__b small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.inst__b .inst{margin:6px 0 2px}

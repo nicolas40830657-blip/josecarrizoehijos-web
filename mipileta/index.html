@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221751">
+<link rel="manifest" href="manifest.webmanifest?v=202612221829">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221751">
-<link rel="stylesheet" href="css/duenos.css?v=202612221751">
+<link rel="stylesheet" href="css/app.css?v=202612221829">
+<link rel="stylesheet" href="css/duenos.css?v=202612221829">
 </head>
 <body>
-<script src="js/splash.js?v=202612221751" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221829" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221751"></script>
+<script src="js/comun.js?v=202612221829"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1797,10 +1797,14 @@ var PEDIR_INSTALAR = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); PEDIR_INSTALAR = e; });
 function hojaInstalar(){
   if(INSTALADA) return toast('Ya la tenés instalada 👌');
-  if(PEDIR_INSTALAR){ PEDIR_INSTALAR.prompt(); PEDIR_INSTALAR.userChoice.then(function(){ PEDIR_INSTALAR = null; }); return; }
-  sheet('<div class="tour"><img class="tour__j" src="' + st('b-anio') + '" alt=""><h2>Tené a José <em>a mano</em></h2>' +
-    (ES_IOS ? '<ol class="inst"><li>Tocá <b>Compartir</b> <span class="inst__ic">⬆️</span> abajo en Safari.</li><li>Elegí <b>Agregar a inicio</b>.</li><li>Abrí Mi pileta desde el ícono y activá los avisos.</li></ol><p class="sub">En iPhone, las notificaciones funcionan con la app instalada.</p>'
-      : '<ol class="inst"><li>Tocá el menú <b>⋮</b> del navegador.</li><li>Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li><li>Abrila desde el ícono.</li></ol>') + '</div>');
+  // Las dos instrucciones en el mismo mensaje (la de tu celular primero). En Android, si el navegador lo permite, botón directo.
+  var ios = '<div class="inst__b"><b>📱 iPhone</b><ol class="inst"><li>Abrí la app en <b>Safari</b>.</li><li>Tocá <b>Compartir</b> <span class="inst__ic">⬆️</span> (abajo, en el medio).</li><li>Elegí <b>Agregar a inicio</b> y tocá <b>Agregar</b>.</li></ol><small>En iPhone, los avisos funcionan con la app instalada.</small></div>';
+  var and = '<div class="inst__b"><b>🤖 Android</b>' + (PEDIR_INSTALAR ? '<button class="btn btn--brand btn--sm" id="instYa" style="margin:6px 0">📲 Instalar ahora</button><small>O, si no aparece:</small>' : '') +
+    '<ol class="inst"><li>Abrí la app en <b>Chrome</b>.</li><li>Tocá el menú <b>⋮</b> (arriba a la derecha).</li><li>Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li></ol></div>';
+  sheet('<div class="tour"><img class="tour__j" src="' + st('saluda') + '" alt=""><h2>Tené a José <em>a mano</em></h2><p class="sub">Instalala y queda como una app más en tu celular.</p>' + (ES_IOS ? ios + and : and + ios) +
+    (notisEstado() === 'preguntar' ? '<div class="btns"><button class="btn btn--ghost" id="instNoti">🔔 Activar los avisos</button></div>' : '') + '</div>');
+  var nt = $('#instNoti'); if(nt) nt.onclick = function(){ cerrarSheet(); activarNotis(); };
+  var ya = $('#instYa'); if(ya) ya.onclick = function(){ PEDIR_INSTALAR.prompt(); PEDIR_INSTALAR.userChoice.then(function(r){ PEDIR_INSTALAR = null; if(r && r.outcome === 'accepted'){ cerrarSheet(); toast('¡Listo! Ya la tenés en tu celular'); } }); };
 }
 /* ---------- Lo que sigue y recordatorios ---------- */
 var AVISADOS = {};
