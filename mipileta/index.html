@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221527">
+<link rel="manifest" href="manifest.webmanifest?v=202612221530">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221527">
-<link rel="stylesheet" href="css/duenos.css?v=202612221527">
+<link rel="stylesheet" href="css/app.css?v=202612221530">
+<link rel="stylesheet" href="css/duenos.css?v=202612221530">
 </head>
 <body>
-<script src="js/splash.js?v=202612221527" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221530" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221527"></script>
+<script src="js/comun.js?v=202612221530"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1859,7 +1859,7 @@ function htmlPropuesta(m, i){
 function confirmarPropuesta(i){
   var m = CHAT[i]; if(!m || m.estado !== 'pendiente') return; var q = normalizarProp(m.p); m.estado = 'guardando';
   var ps = q.N.map(function(x){
-    var d = { pileta: PILETA.id, titulo: x.titulo, cuando: x.cuando, origen: 'jose', repetir: x.rep ? JSON.stringify(x.rep) : null };
+    var d = { pileta: PILETA.id, titulo: x.titulo, cuando: x.cuando, origen: 'jose', repetir: x.rep ? JSON.stringify(x.rep) : 'no' };
     return (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), hecho: false }, d) }) : sb.from('dp_avisos').insert(d).select().single()).then(function(r){ if(r.error) throw r.error; AVISOS.push(r.data); recordarAviso(x.titulo, Math.max(1, Math.round((new Date(x.cuando) - Date.now()) / 6e4))); });
   }).concat(q.C.map(function(x){
     var cambio = x.borrar ? { hecho: true } : {}; if(!x.borrar){ if(x.titulo) cambio.titulo = x.titulo; if(x.cuando){ cambio.cuando = x.cuando; cambio.push_enviado = null; } if(x.rep) cambio.repetir = JSON.stringify(x.rep); }
