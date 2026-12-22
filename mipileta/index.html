@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612212221">
+<link rel="manifest" href="manifest.webmanifest?v=202612212250">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612212221">
-<link rel="stylesheet" href="css/duenos.css?v=202612212221">
+<link rel="stylesheet" href="css/app.css?v=202612212250">
+<link rel="stylesheet" href="css/duenos.css?v=202612212250">
 </head>
 <body>
-<script src="js/splash.js?v=202612212221" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612212250" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -38,6 +38,7 @@
     <!-- ============ INICIO ============ -->
     <section class="view on" id="v-inicio">
       <div class="hero" id="hero"></div>
+      <div id="camino"></div>
 
       <div class="sec-h"><h2>Estado del agua</h2><small id="medFecha"></small></div>
       <div class="agua" id="agua"></div>
@@ -109,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612212221"></script>
+<script src="js/comun.js?v=202612212250"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -165,7 +166,7 @@ function pintar(){
     '<span class="hero__bts">' + (p.foto ? '<button class="hero__cam" data-comp="' + esc(p.foto) + '" aria-label="Compartir en historias">' + COMPARTIR + '</button>' : '') + '<button class="hero__cam" id="camBtn" aria-label="Cambiar la foto de la pileta">' + IC.cam + '</button></span></div>';
   $('#hero').innerHTML = (p.foto ? '<img id="heroImg" alt="Tu pileta">' : '<div class="hero__vacia" id="camBtn2"><div>' + IC.cam + '<b>Subí la foto de tu pileta</b><small>Así la ves apenas abrís la app</small></div></div>') +
     '<div class="hero__est"><h1 id="titulo">Tu pileta está <em class="' + w[1] + '">' + w[0] + '</em></h1><button class="ahora" id="ahora" aria-label="El clima de hoy" aria-expanded="false"></button><div class="hoyh" id="hoyH"></div></div>' + pie;
-  pintarAhora();
+  pintarAhora(); pintarCamino();
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var i = $('#heroImg'); if(i && l[0]) i.src = l[0]; });
   requestAnimationFrame(ajustarHero);
 
@@ -248,6 +249,11 @@ function mensajes(){
   }
   if(u && palabra()[0] === 'cristalina') L.push({ k: 'bien', p: 25, t: 'La última limpieza fue ' + hace(u.fecha) + ' y el agua viene bien. ¡Seguí así!' });
   if(CLIMA) CLIMA.forEach(function(c, i){ L.push({ k: 'clima' + i + c.t, p: c.p || 60, t: c.t + ' en ' + lugarPileta().ciudad + ': ' + c.d, acc: [{ l: 'Ver la semana', f: function(){ tab('avisos'); } }] }); });
+  var et = typeof etapaActual === 'function' ? etapaActual() : null, up = typeof ultimaPractica === 'function' ? ultimaPractica() : null;
+  if(et && esPago() && !inv() && (!up || ahora - new Date(up) > 2 * 864e5)){
+    L.push({ k: 'camino' + et.id, p: 62, t: (hechas() ? 'Hoy te toca ' : 'Arranquemos el camino: ') + et.titulo.replace(' · ', ': ') + '. ' + et.practica,
+      acc: et.clase_orden != null ? [{ l: 'Ver el paso', f: function(){ verVideoEtapa(et.id); } }, { l: 'Lo practiqué', f: function(){ practicado(et.id); } }] : [{ l: 'Ver', f: function(){ verEtapa(et.id); } }] });
+  }
   var l = inv() ? TIPS_INV : TIPS; L.push({ k: 'tip' + (tipI % l.length), p: 10, t: l[tipI++ % l.length] });
   return L.sort(function(a, b){ return b.p - a.p; });
 }
@@ -778,6 +784,85 @@ function tab(t){
   $('#scr').scrollTo(0, 0);
 }
 
+
+/* ---------- El camino de José: aprender Los 12 pasos practicando (suscripción) ---------- */
+var CAMINO = [{"id": "inicio", "orden": 0, "titulo": "Arrancamos juntos", "texto": "¡Bienvenido! 💙 Desde hoy te acompaño para que seas tu propio piletero. Vamos de a un paso: lo mirás, lo practicás en tu pileta y lo anotás. Sin apuro, hasta que te salga solo. Primero mirá la introducción y contame cómo es tu pileta.", "tip": "Una pileta bien cuidada se hace con constancia, no con mucho producto.", "practica": "Mirá la introducción y revisá que tu pileta tenga sus medidas cargadas.", "clase_orden": 0, "solo_pago": false}, {"id": "p01", "orden": 1, "titulo": "Paso 1 · Mirar la pileta", "texto": "Antes de tocar nada, date una vuelta alrededor 👀 Fijate el nivel del agua, cuánta suciedad hay en el fondo, si ves partes verdes y cuántas hojas tiene. Eso te dice qué vas a hacer hoy.", "tip": "Mirá siempre desde el mismo lugar: así notás los cambios de un día a otro.", "practica": "Recorré tu pileta y sacale una foto tal como está.", "clase_orden": 1, "solo_pago": true}, {"id": "p02", "orden": 2, "titulo": "Paso 2 · Sacar las hojas", "texto": "Con el saca hojas, sacá todo lo que flota 🍃 Si lo dejás, se va al fondo, se pudre y te ensucia el agua. Además, con la superficie limpia ves mejor el fondo.", "tip": "Pasadas lentas y largas: si vas rápido, las hojas se hunden.", "practica": "Sacá las hojas de la superficie y anotalo.", "clase_orden": 2, "solo_pago": true}, {"id": "p03", "orden": 3, "titulo": "Paso 3 · Retrolavar y enjuagar", "texto": "Con la bomba apagada, poné la multiválvula en retrolavado y prendé 1 minuto. Apagás, pasás a enjuague 30 segundos. Así el filtro queda limpio para trabajar.", "tip": "Nunca muevas la multiválvula con la bomba prendida: se rompe la junta.", "practica": "Hacé un retrolavado de 1 minuto y un enjuague de 30 segundos.", "clase_orden": 3, "solo_pago": true}, {"id": "p04", "orden": 4, "titulo": "Paso 4 · Filtrado y toma de succión", "texto": "Poné la multiválvula en filtrado y prendé la bomba. Confirmá que esté abierta la llave de la cañería por donde vas a aspirar: la toma de limpiafondo o el skimmer, según tu pileta.", "tip": "Aprendete cuál es cada llave: marcalas con una cinta si hace falta.", "practica": "Dejala filtrando y ubicá la llave de la toma de succión.", "clase_orden": 4, "solo_pago": true}, {"id": "p05", "orden": 5, "titulo": "Paso 5 · Preparar los elementos", "texto": "Juntá todo antes de empezar: barrefondo, barral, manguera autoflotante, cepillo, saca hojas, el kit para medir y baldes limpios. Así no tenés que cortar a mitad de la limpieza.", "tip": "Un balde por producto, y que no se mezclen nunca.", "practica": "Prepará tus elementos y fijate si te falta algo.", "clase_orden": 5, "solo_pago": true}, {"id": "p06", "orden": 6, "titulo": "Paso 6 · Llenar la manguera", "texto": "Llevá la manguera a los retornos, por donde vuelve el agua del filtro con la bomba andando. Desplegala en el agua y dejá que el retorno la llene. Así se llena sola y la bomba no chupa aire.", "tip": "Si la manguera queda con aire, la bomba se descebe y hay que purgarla.", "practica": "Llená la manguera con el retorno, sin que quede aire.", "clase_orden": 6, "solo_pago": true}, {"id": "p07", "orden": 7, "titulo": "Paso 7 · Conectar el limpiafondo", "texto": "Conectá el barral y la manguera al barrefondo. Bajá el barrefondo al fondo, abajo del agua, y recién ahí conectá la otra punta a la toma. La bomba sigue andando y no se para.", "tip": "El orden es todo: primero el barrefondo bajo el agua, después la toma.", "practica": "Conectá el limpiafondo sin que la bomba chupe aire.", "clase_orden": 7, "solo_pago": true}, {"id": "p08", "orden": 8, "titulo": "Paso 8 · Limpiar el fondo", "texto": "Barré el fondo y las paredes despacito, para no levantar nada. Si hay mucho polvillo, verdín o lo que asentó el clarificador, apagá la bomba, pasá a desagote y barré así, para tirarlo y no mandarlo al filtro.", "tip": "En desagote baja el nivel: que nunca quede por debajo del skimmer.", "practica": "Limpiá el fondo y anotá si lo hiciste en filtrado o en desagote.", "clase_orden": 8, "solo_pago": true}, {"id": "p09", "orden": 9, "titulo": "Paso 9 · Sacar la manguera", "texto": "Al revés que al conectar: sacá primero el barrefondo y dejá que la manguera se vacíe chupando aire. Justo antes de que el aire llegue a la toma, desconectala. Te queda la manguera vacía y la bomba cebada.", "tip": "Es una técnica: las primeras veces fijate bien cuándo cortar.", "practica": "Sacá la manguera vacía sin que la bomba chupe aire.", "clase_orden": 9, "solo_pago": true}, {"id": "p10", "orden": 10, "titulo": "Paso 10 · Limpiar los prefiltros", "texto": "Con la bomba apagada, limpiá el canasto del skimmer y, sobre todo, el prefiltro de la bomba. Enjuagá el canasto y cerrá bien la tapa. Si estabas en desagote, volvé a filtrado antes de prender.", "tip": "Un prefiltro tapado hace que la bomba trabaje forzada y se queme.", "practica": "Limpiá el canasto del skimmer y el prefiltro de la bomba.", "clase_orden": 10, "solo_pago": true}, {"id": "p11", "orden": 11, "titulo": "Paso 11 · Medir pH y cloro", "texto": "Con la bomba filtrando, tomá el agua a unos 30 cm de profundidad, lejos de los retornos, y medí. pH ideal 7,2 a 7,6; cloro libre 1 a 3 ppm. La medición te dice qué ponerle.", "tip": "Medí siempre a la misma hora: así comparás bien.", "practica": "Medí pH y cloro y cargalos en Registros.", "clase_orden": 11, "solo_pago": true}, {"id": "p12", "orden": 12, "titulo": "Paso 12 · Productos y a dejarla lista", "texto": "Según la medición: primero el regulador de pH si está alto y, un rato después, el cloro granulado. Pastillas en la boya para que el cloro quede parejo. Después la dejás con el automático o la apagás.", "tip": "Cada producto en su balde y siempre el producto sobre el agua, nunca al revés.", "practica": "Poné los productos según tu medición y anotá cuánto.", "clase_orden": 12, "solo_pago": true}, {"id": "fin", "orden": 13, "titulo": "¡Ya sos tu propio piletero!", "texto": "¡Lo lograste! 🏆 Ya sabés hacer los 12 pasos. Ahora es cuestión de repetirlos: dos veces por semana en verano y una en invierno. Yo te sigo avisando y te ayudo cuando algo se complique.", "tip": "Si un día el agua se pone verde, mandame una foto: tiene arreglo.", "practica": "Hacé una limpieza completa, de punta a punta, y anotala.", "clase_orden": null, "solo_pago": true}];
+var AVANCE = {};
+var REG_CAMINO = { p02: ['hojas'], p03: ['retrolavo'], p08: ['aspiro'], p10: ['skimmer'] };
+function cargarCamino(){
+  if(DEMO){ try { AVANCE = JSON.parse(localStorage.getItem('dp_demo_camino') || 'null') || { inicio: { practicado: new Date(Date.now() - 5 * 864e5).toISOString() }, p01: { practicado: new Date(Date.now() - 3 * 864e5).toISOString() } }; } catch(e){} return Promise.resolve(); }
+  return Promise.all([sb.from('dp_camino').select('*').order('orden'), sb.from('dp_camino_avance').select('*')]).then(function(r){
+    if(r[0].data && r[0].data.length) CAMINO = r[0].data;
+    AVANCE = {}; (r[1].data || []).forEach(function(a){ AVANCE[a.etapa] = a; });
+  }, function(){});
+}
+function etapaActual(){ return CAMINO.filter(function(e){ return !(AVANCE[e.id] && AVANCE[e.id].practicado); })[0] || null; }
+function hechas(){ return CAMINO.filter(function(e){ return AVANCE[e.id] && AVANCE[e.id].practicado; }).length; }
+function etapaLibre(e){ return !e.solo_pago || esPago(); }
+function ultimaPractica(){ var l = Object.keys(AVANCE).map(function(k){ return AVANCE[k].practicado; }).filter(Boolean).sort(); return l[l.length - 1] || null; }
+function pintarCamino(){
+  var c = $('#camino'); if(!c) return;
+  if(!PILETA || !PILETA.id){ c.innerHTML = ''; return; }
+  var e = etapaActual(), n = hechas(), tot = CAMINO.length;
+  var barra = '<div class="cm-seg">' + CAMINO.map(function(x){ var h = AVANCE[x.id] && AVANCE[x.id].practicado; return '<i class="' + (h ? 'h' : e && x.id === e.id ? 'a' : '') + '"></i>'; }).join('') + '</div>';
+  if(!e){ c.innerHTML = '<button class="cm cm--fin" data-cm="todo"><div class="cm-h"><b>El camino de José</b><small>' + tot + '/' + tot + '</small></div>' + barra + '<p class="cm-t">🏆 Completaste el camino. ¡Ya sos tu propio piletero!</p></button>'; return; }
+  var libre = etapaLibre(e);
+  c.innerHTML = '<div class="cm' + (libre ? '' : ' cm--bloq') + '"><div class="cm-h"><b>El camino de José</b><button class="cm-todo" data-cm="todo">' + n + '/' + tot + ' · ver todo</button></div>' + barra +
+    '<button class="cm-et" data-cm="' + esc(e.id) + '"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><span class="cm-et__b"><small>' + (n === 0 ? 'Empezá acá' : 'Te toca hoy') + '</small><b>' + esc(e.titulo) + '</b><span>' + esc(e.texto) + '</span></span></button>' +
+    (libre ? '<div class="cm-bts">' + (e.clase_orden != null ? '<button class="btn btn--sm btn--ghost" data-cmv="' + esc(e.id) + '">▶ Ver el paso</button>' : '') + '<button class="btn btn--sm btn--brand" data-cmok="' + esc(e.id) + '">✓ Lo practiqué</button></div>'
+      : '<button class="cm-lock" data-cmsus>🔒 Seguí el camino con la suscripción</button>') + '</div>';
+}
+function verEtapa(id){
+  var e = CAMINO.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+  if(!etapaLibre(e)) return hojaCaminoSus();
+  var hecha = AVANCE[e.id] && AVANCE[e.id].practicado;
+  sheet('<div class="cm-hoja"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><small class="rg-k">El camino de José · ' + (e.orden + 1) + ' de ' + CAMINO.length + '</small><h2>' + esc(e.titulo) + '</h2>' +
+    '<p class="cm-hoja__t">' + esc(e.texto) + '</p>' +
+    (e.tip ? '<div class="cm-tip"><b>💡 El secreto de José</b><span>' + esc(e.tip) + '</span></div>' : '') +
+    '<div class="cm-tip cm-tip--p"><b>🧰 Tu práctica</b><span>' + esc(e.practica) + '</span></div>' +
+    '<div class="btns">' + (e.clase_orden != null ? '<button class="btn btn--ghost" data-cmv="' + esc(e.id) + '">▶ Ver el video</button>' : '') +
+    (hecha ? '<p class="muted" style="text-align:center;margin:6px 0 0">✓ Practicado ' + hace(String(hecha).slice(0, 10)) + '</p>' : '<button class="btn btn--brand" data-cmok="' + esc(e.id) + '">✓ Ya lo practiqué</button>') + '</div></div>');
+}
+function verCaminoTodo(){
+  var e = etapaActual();
+  sheet('<h2>El camino de <em>José</em></h2><p class="sub">Un paso por vez: lo mirás, lo practicás en tu pileta y lo anotás. Cuando lo practicás, se abre el siguiente.</p><div class="cm-lista">' +
+    CAMINO.map(function(x){ var h = AVANCE[x.id] && AVANCE[x.id].practicado, act = e && x.id === e.id, bloq = !h && !act;
+      return '<button class="cm-li' + (h ? ' h' : act ? ' a' : ' b') + '" ' + (bloq ? 'disabled' : 'data-cm="' + esc(x.id) + '"') + '><i>' + (h ? '✓' : x.orden === 0 ? '★' : x.id === 'fin' ? '🏆' : x.orden) + '</i><span><b>' + esc(x.titulo) + '</b><small>' + (h ? 'Practicado ' + hace(String(h).slice(0, 10)) : act ? 'Te toca ahora' : 'Se abre cuando termines el anterior') + '</small></span>' + (!etapaLibre(x) && !h ? '<em>🔒</em>' : '') + '</button>'; }).join('') + '</div>');
+}
+function hojaCaminoSus(){ hojaSuscripcion('El camino de José', 'José te enseña Los 12 pasos del piletero de a uno: mirás el video, lo practicás en tu pileta y te avisa cuándo toca el siguiente, hasta que lo hagas solo.'); }
+function verVideoEtapa(id){
+  var e = CAMINO.filter(function(x){ return x.id === id; })[0]; if(!e || e.clase_orden == null) return;
+  if(!etapaLibre(e)) return hojaCaminoSus();
+  cerrarSheet();
+  cargarCatalogo().then(function(cat){
+    var m = cat.filter(function(x){ return x.id === 'pasos'; })[0], cl = m && (m.clases || [])[e.clase_orden];
+    if(!cl) return toast('Este video todavía no está cargado');
+    abrirVideo('pasos', cl.id);
+    guardarAvance(e.id, { visto: new Date().toISOString() });
+  }).catch(function(){ toast('No se pudo abrir el video'); });
+}
+function guardarAvance(id, cambio){
+  AVANCE[id] = Object.assign({}, AVANCE[id] || {}, cambio);
+  if(DEMO){ try { localStorage.setItem('dp_demo_camino', JSON.stringify(AVANCE)); } catch(e){} return Promise.resolve(); }
+  return sb.from('dp_camino_avance').upsert(Object.assign({ usuario: USR.id, etapa: id }, cambio)).then(function(r){ if(r.error) throw r.error; });
+}
+function practicado(id){
+  var e = CAMINO.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+  if(!etapaLibre(e)) return hojaCaminoSus();
+  guardarAvance(id, { practicado: new Date().toISOString() }).then(function(){
+    cerrarSheet(); pintarCamino(); if(navigator.vibrate) navigator.vibrate([12, 40, 12]);
+    var sig = etapaActual();
+    var msg = sig ? '¡Muy bien! 💪 ' + e.titulo.replace(/^Paso \d+ · /, '') + ', hecho. Practicalo unas veces más y cuando quieras seguimos con ' + sig.titulo.replace(' · ', ': ') + '.' : '¡Terminaste el camino! 🏆 Ya sos tu propio piletero.';
+    setTimeout(function(){ globo({ t: msg, p: 99, dur: 5200, libre: true, acc: REG_CAMINO[id] || /p1[12]|fin/.test(id) ? [{ l: 'Anotarlo en Registros', f: formRegistro }] : [] }); }, 500);
+  }).catch(function(err){ toast('No se pudo guardar: ' + (err.message || err)); });
+}
+document.addEventListener('click', function(ev){
+  var b;
+  if((b = ev.target.closest('[data-cmok]'))) return practicado(b.dataset.cmok);
+  if((b = ev.target.closest('[data-cmv]'))) return verVideoEtapa(b.dataset.cmv);
+  if(ev.target.closest('[data-cmsus]')) return hojaCaminoSus();
+  if((b = ev.target.closest('[data-cm]'))) return b.dataset.cm === 'todo' ? verCaminoTodo() : verEtapa(b.dataset.cm);
+});
 
 /* ---------- Registros: química del agua, productos y libro de aplicaciones (estilo tablero) ---------- */
 var WEB_IMG = 'https://jxdvrwjkcluskdaeockt.supabase.co/storage/v1/object/public/web/tienda-';
@@ -1823,7 +1908,7 @@ function cargar(){
       sb.from('dp_registros').select('*').eq('pileta', PILETA.id).order('fecha', { ascending: false }).order('creado', { ascending: false }).limit(400),
       sb.from('dp_avisos').select('*').eq('pileta', PILETA.id).eq('hecho', false).gte('cuando', hace30.toISOString()).order('cuando').limit(10),
       sb.from('dp_historias').select('*').gt('vence', new Date().toISOString()).order('creada', { ascending: false }).limit(60)
-    ]).then(function(r2){ REGS = r2[0].data || []; AVISOS = r2[1].data || []; HIST = r2[2].data || []; });
+    ]).then(function(r2){ REGS = r2[0].data || []; AVISOS = r2[1].data || []; HIST = r2[2].data || []; return cargarCamino(); });
   });
 }
 function atajos(){ if(!PILETA || !PILETA.id) return; if(/[?&]jose=1/.test(location.search)) abrirJose(); else if(/[?&]registrar=1/.test(location.search)) formRegistro(); }
@@ -1866,7 +1951,7 @@ if(DEMO){
     { id: 'h4', tipo: 'usuario', usuario: 'u3', autor: 'Sofi', foto: 'img/demo-h2.svg', texto: 'De verde a esto en 3 días', sticker: 'La cuido con José Carrizo', creada: hh(30) },
     { id: 'h5', tipo: 'usuario', usuario: 'u4', autor: 'Carlos', foto: 'img/demo-h1.svg', texto: '', sticker: 'pH 7,4 · cloro 1,5', creada: hh(50) }
   ];
-  mostrar(); arrancarGlobos(); atajos();
+  cargarCamino(); mostrar(); arrancarGlobos(); atajos();
 } else {
   sb.auth.getSession().then(function(r){
     if(r.data.session) entrar(r.data.session.user);

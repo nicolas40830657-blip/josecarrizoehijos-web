@@ -797,3 +797,44 @@ body.jose-on .voz{bottom:auto;top:calc(env(safe-area-inset-top) + 16px)}
 .rg-tb--cart .rg-tr{grid-template-columns:minmax(0,1fr) 74px 46px 42px;gap:6px}
 .rg-prod b{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tk small{padding-right:22px}
+
+/* ---------- El camino de José ---------- */
+#camino{margin-top:16px}
+.cm{display:block;width:100%;text-align:left;border-radius:24px;padding:14px 14px 12px;color:#fff;background:linear-gradient(150deg,#0B1F4D 0%,#163A86 60%,#1F63E8 130%);box-shadow:0 20px 40px -28px rgba(7,27,69,.8);position:relative;overflow:hidden}
+.cm::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(140,200,255,.35),transparent 70%);pointer-events:none}
+.cm-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cm-h b{font-family:var(--ff-title);font-size:15px;font-weight:600;letter-spacing:-.01em}
+.cm-h small,.cm-todo{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#BFD7FF;background:none}
+.cm-seg{display:flex;gap:3px;margin:10px 0 12px}
+.cm-seg i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
+.cm-seg i.h{background:#8CC8FF}
+.cm-seg i.a{background:#fff;animation:cmLate 1.6s ease-in-out infinite}
+@keyframes cmLate{50%{opacity:.45}}
+.cm-et{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;color:inherit;background:none;padding:0}
+.cm-et .sug__j{flex-shrink:0;width:42px;height:42px}
+.cm-et__b{min-width:0}
+.cm-et__b small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF}
+.cm-et__b b{display:block;font-family:var(--ff-title);font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:2px 0 4px}
+.cm-et__b span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.4;color:#D9E6FF}
+.cm-bts{display:flex;gap:8px;margin-top:12px}
+.cm-bts .btn{flex:1}
+.cm .btn--ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.cm .btn--brand{background:#fff;color:#0B1F4D}
+.cm--bloq .cm-et{filter:blur(.3px);opacity:.85}
+.cm-lock{display:block;width:100%;margin-top:12px;padding:11px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:13.5px;font-weight:600}
+.cm-t{margin:0;font-size:15px;font-weight:600}
+.cm-hoja{text-align:left}
+.cm-hoja .sug__j{width:52px;height:52px;margin-bottom:8px}
+.cm-hoja h2{font-size:26px;margin:4px 0 10px}
+.cm-hoja__t{font-size:16px;line-height:1.5;margin:0 0 14px}
+.cm-tip{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:#EEF5FF;margin-bottom:10px;font-size:14px;line-height:1.45}
+.cm-tip b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-mid)}
+.cm-tip--p{background:#EAF8F1}.cm-tip--p b{color:#0B6B4F}
+.cm-lista{display:flex;flex-direction:column;gap:6px}
+.cm-li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:#F4F7FC;border:1px solid transparent}
+.cm-li i{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;background:#E1E9F5;color:var(--muted)}
+.cm-li span{flex:1;min-width:0}.cm-li b{display:block;font-size:14.5px}.cm-li small{display:block;font-size:12px;color:var(--muted)}
+.cm-li.h i{background:#0E9F6E;color:#fff}
+.cm-li.a{background:#fff;border-color:#1F63E8;box-shadow:0 8px 20px -14px rgba(31,99,232,.7)}.cm-li.a i{background:#1F63E8;color:#fff}
+.cm-li.b{opacity:.55}
+.cm-li em{font-style:normal}
