@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221303">
+<link rel="manifest" href="manifest.webmanifest?v=202612221304">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221303">
-<link rel="stylesheet" href="css/duenos.css?v=202612221303">
+<link rel="stylesheet" href="css/app.css?v=202612221304">
+<link rel="stylesheet" href="css/duenos.css?v=202612221304">
 </head>
 <body>
-<script src="js/splash.js?v=202612221303" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221304" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221303"></script>
+<script src="js/comun.js?v=202612221304"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1506,8 +1506,8 @@ var CORAZON = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 
 function cargarLikes(lista){
   var ids = lista.map(function(h){ return h.id; }).filter(function(id){ return !LIKES[id]; });
   if(!ids.length) return Promise.resolve();
-  if(DEMO){ ids.forEach(function(id, i){ LIKES[id] = { total: (id.charCodeAt(id.length - 1) % 9) + 3, mio: false }; }); return Promise.resolve(); }
-  return sb.rpc('dp_likes_de', { p_historias: ids }).then(function(r){ (r.data || []).forEach(function(x){ LIKES[x.historia] = { total: x.total, mio: x.mio }; }); });
+  if(DEMO){ ids.forEach(function(id, i){ LIKES[id] = { total: (id.charCodeAt(id.length - 1) % 9) + 3, mio: false, jose: true }; }); return Promise.resolve(); }
+  return sb.rpc('dp_likes_de', { p_historias: ids }).then(function(r){ (r.data || []).forEach(function(x){ LIKES[x.historia] = { total: x.total, mio: x.mio, jose: x.jose }; }); });
 }
 try { VISTAS = JSON.parse(localStorage.getItem('dp_vistas') || '{}'); } catch(e){}
 function guardarVistas(){ try { localStorage.setItem('dp_vistas', JSON.stringify(VISTAS)); } catch(e){} }
@@ -1574,6 +1574,7 @@ function verHistoria(){
     '<div class="hv__top"><span class="hv__av' + (jose ? ' jose' : '') + '"><img src="' + (jose ? JOSE_IMG : '') + '" id="hvAv" alt=""></span><b>' + esc(jose ? 'José Carrizo' : (h.autor || 'Dueño')) + '</b><small>' + horasDesde(h.creada) + '</small>' +
     '<button class="hv__x" data-hx="1" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<span class="hv__zona a" data-hz="-1"></span><span class="hv__zona s" data-hz="1"></span>' +
+    (!jose && LIKES[h.id] && LIKES[h.id].jose ? '<span class="hv__ok"><img src="' + st('dias-1') + '" alt="">A José le gustó 💙</span>' : '') +
     '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') +
       '<button class="hv__mg' + (LIKES[h.id] && LIKES[h.id].mio ? ' on' : '') + '" data-hlike="' + esc(h.id) + '"' + (HV.mia ? ' disabled' : '') + ' aria-label="Me gusta">' + CORAZON + '<b>' + ((LIKES[h.id] && LIKES[h.id].total) || 0) + '</b></button></div>';
   if(h.foto) urlsHist([h.foto]).then(function(l){ var im = $('#hvImg'), av = $('#hvAv'); if(im && l[0]){ im.src = l[0]; if(av && !jose) av.src = l[0]; } });
@@ -1785,7 +1786,11 @@ function editarHistoria(blob, pre){
     var pr = DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), usuario: USR.id, tipo: 'usuario', foto: url, creada: new Date().toISOString() }, d) })
       : (function(){ var ruta = USR.id + '/' + Date.now() + '.jpg';
           return sb.storage.from('dp-historias').upload(ruta, blob, { contentType: 'image/jpeg' }).then(function(r){ if(r.error) throw r.error; d.foto = ruta; return sb.from('dp_historias').insert(d).select().single(); }); })();
-    pr.then(function(r){ if(r.error) throw r.error; HIST.push(r.data); cerrarHistorias(); toast('¡Listo! Tu historia está arriba'); })
+    pr.then(function(r){ if(r.error) throw r.error; HIST.push(r.data); LIKES[r.data.id] = { total: 1, mio: false, jose: true }; cerrarHistorias(); toast('¡Listo! Tu historia está arriba');
+      // José la ve, le da me gusta y te lo dice con una burbujita
+      var FR = [['¡Qué linda quedó! 💙 Ya le di me gusta.', 'dias-1'], ['Me encanta cómo la tenés 👌 Te dejé mi me gusta.', 'ok'], ['¡Así da gusto! Cristalina 🏊‍♂️ Me gustó.', 'festeja'], ['¡Mirá esa agua! 😍 Te di me gusta.', 'guino']];
+      var fr = FR[Math.floor(Math.random() * FR.length)];
+      setTimeout(function(){ globo({ k: 'hlike', t: fr[0], st: fr[1], p: 100, dur: 5000, libre: true }); }, 2200); })
       .catch(function(e){ btn.disabled = false; toast((e.message || 'No se pudo subir').replace(/^.*: /, '')); });
   };
 }

@@ -956,3 +956,7 @@ body.hist-on .hist-cont>.hist{overflow-x:auto;margin-top:14px!important;padding-
 .tirador i{display:block;width:28px;height:4px;border-radius:3px;background:rgba(255,255,255,.45)}
 body.hist-on .tirador span{display:none}
 .sheet__p,.perfil__p,.jchat,.jpanel *,.pl{overscroll-behavior:none}
+/* Historias: el visto bueno de José */
+.hv__ok{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:3;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(7,27,69,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:700;animation:hvOk .5s .4s both}
+.hv__ok img{width:34px;height:34px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#fff}
+@keyframes hvOk{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
