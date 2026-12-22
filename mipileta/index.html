@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221206">
+<link rel="manifest" href="manifest.webmanifest?v=202612221210">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221206">
-<link rel="stylesheet" href="css/duenos.css?v=202612221206">
+<link rel="stylesheet" href="css/app.css?v=202612221210">
+<link rel="stylesheet" href="css/duenos.css?v=202612221210">
 </head>
 <body>
-<script src="js/splash.js?v=202612221206" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221210" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -110,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221206"></script>
+<script src="js/comun.js?v=202612221210"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -229,8 +229,57 @@ function hojaPlanCompleto(){
     '</div>' +
     '<div class="pc__l">' + BENEFICIOS.map(function(b, i){ return '<div class="pc__i" style="--i:' + i + '"><span class="pc__ic">' + b[0] + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
     '<p class="pc__nota">Cuando pasás tu pileta a modo invierno, la suscripción baja sola a ' + peso(PRECIO.invierno) + ' desde el próximo cobro. Cancelás cuando quieras desde Mercado Pago.</p>' +
-    '<div class="pc__bts"><button class="btn pc__mp" id="mpIr">Suscribirme con Mercado Pago · ' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + '</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div></div>');
+    '<div class="pc__pago" id="pcPago" hidden><h3>Confirmá tu <em>suscripción</em></h3>' +
+      '<div class="pc__res"><span>' + (invNow ? 'Mi pileta · Modo invierno' : 'Mi pileta · José Carrizo') + '</span><b>' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + ' <small>por mes</small></b></div>' +
+      '<div id="mpCard" class="pc__card"><p class="muted" style="text-align:center;padding:30px 0">Cargando el formulario seguro de Mercado Pago…</p></div>' +
+      '<p class="pc__seg">🔒 Los datos de tu tarjeta los procesa Mercado Pago. Nosotros no los vemos ni los guardamos.</p>' +
+      '<button class="pc__otro" id="mpIr">Prefiero pagar con mi cuenta de Mercado Pago</button></div>' +
+    '<div class="pc__bts" id="pcBts"><button class="btn pc__mp" id="pcTarjeta">Suscribirme · ' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + ' por mes</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div></div>');
+  $('#pcTarjeta').onclick = mostrarPago;
   $('#sheet').classList.add('sheet--plan');
+}
+
+/* ---------- Pago con tarjeta dentro de la app (Card Payment Brick de Mercado Pago) ---------- */
+var MP_PUBLIC_KEY = 'APP_USR-244569fe-0870-4878-99bd-a17aa0185513', MP_BRICK = null;
+function cargarSdkMP(){
+  if(window.MercadoPago) return Promise.resolve();
+  return new Promise(function(ok, mal){ var sc = document.createElement('script'); sc.src = 'https://sdk.mercadopago.com/js/v2'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); });
+}
+function mostrarPago(){
+  var plan = inv() ? 'invierno' : 'verano', monto = inv() ? PRECIO.invierno : PRECIO.verano;
+  $('#pcBts').hidden = true; var box = $('#pcPago'); box.hidden = false;
+  setTimeout(function(){ box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  if(DEMO){ $('#mpCard').innerHTML = '<div class="pc__demo"><span>Número de tarjeta</span><i></i><span>Vencimiento · Código</span><i></i><span>Titular · DNI</span><i></i><button class="btn btn--brand" onclick="toast(\'En la app de verdad acá se confirma con Mercado Pago\')">Confirmar suscripción</button></div>'; return; }
+  cargarSdkMP().then(function(){
+    if(MP_BRICK){ try { MP_BRICK.unmount(); } catch(e){} MP_BRICK = null; }
+    $('#mpCard').innerHTML = '';
+    var mp = new MercadoPago(MP_PUBLIC_KEY, { locale: 'es-AR' });
+    return mp.bricks().create('cardPayment', 'mpCard', {
+      initialization: { amount: monto, payer: { email: (USR && USR.email) || '' } },
+      customization: {
+        paymentMethods: { maxInstallments: 1, minInstallments: 1 },
+        visual: { hideFormTitle: true, texts: { formSubmit: 'Confirmar suscripción' }, style: { theme: 'default', customVariables: { baseColor: '#1F63E8', borderRadiusLarge: '16px', borderRadiusMedium: '12px', formBackgroundColor: '#ffffff' } } }
+      },
+      callbacks: {
+        onReady: function(){},
+        onError: function(err){ console.warn('brick', err); },
+        onSubmit: function(datos){
+          return sb.functions.invoke('mp-suscribir', { body: { accion: 'tarjeta', plan: plan, token: datos.token, email: datos.payer && datos.payer.email } }).then(function(r){
+            var d = r.data || {};
+            if(r.error){ return (r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve({})).then(function(x){ throw new Error((x && x.detalle) || 'No se pudo confirmar'); }); }
+            if(!d.ok) throw new Error(d.detalle || 'No se pudo confirmar');
+            if(d.plan) PLAN = d.plan;
+            cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
+            if(navigator.vibrate) navigator.vibrate([20, 60, 20]);
+            setTimeout(function(){ globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6500, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }, 500);
+          }).catch(function(e){
+            toast(/rejected|rechaz|insufficient|fondos/i.test(e.message) ? 'La tarjeta fue rechazada. Probá con otra o pagá con tu cuenta de Mercado Pago.' : 'No se pudo confirmar: ' + e.message);
+            throw e;
+          });
+        }
+      }
+    }).then(function(c){ MP_BRICK = c; });
+  }).catch(function(){ $('#mpCard').innerHTML = '<p class="muted" style="text-align:center;padding:20px 0">No se pudo cargar el formulario. Usá el botón de abajo para pagar en Mercado Pago.</p>'; });
 }
 
 /* ---------- Suscripción con Mercado Pago ---------- */
