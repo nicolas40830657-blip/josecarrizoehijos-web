@@ -1331,3 +1331,8 @@ video.hv__img{object-fit:cover;background:#000}
 .inst__b>b{font-size:15px}
 .inst__b small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .inst__b .inst{margin:6px 0 2px}
+/* Campanita de avisos al celular (arriba, al lado del modo invierno) */
+#notiBtn{transition:background .2s,color .2s,transform .2s}
+#notiBtn.on{background:#fff;color:#071B45;border-color:#fff;box-shadow:0 0 0 4px rgba(140,200,255,.35)}
+#notiBtn.on svg{animation:campana .7s ease}
+@keyframes campana{20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}

@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221829">
+<link rel="manifest" href="manifest.webmanifest?v=202612221844">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221829">
-<link rel="stylesheet" href="css/duenos.css?v=202612221829">
+<link rel="stylesheet" href="css/app.css?v=202612221844">
+<link rel="stylesheet" href="css/duenos.css?v=202612221844">
 </head>
 <body>
-<script src="js/splash.js?v=202612221829" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221844" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -45,7 +45,7 @@
     <div class="clima" id="clima" aria-hidden="true"></div>
     <div class="top__bar">
       <div class="top__brand"><img src="img/icono-blanco.png" alt=""><div><small>Mi pileta</small><span id="brandNom"></span></div></div>
-      <div class="top__acc"><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
+      <div class="top__acc"><button class="avatar redondo" id="notiBtn" aria-label="Avisos al celular"></button><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
     </div>
     <div class="hist-cont" id="histCont"><div class="hist" id="hist" aria-label="Historias"></div></div>
     <div class="saludo" id="saludo" aria-live="polite"><div class="saludo__pista" id="saludoPista"></div></div>
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221829"></script>
+<script src="js/comun.js?v=202612221844"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1759,9 +1759,36 @@ var PUSH_PUB = 'BAh06Re5-Xv1Zl4tnshZY6FgnQZKHGGP2CwrUCZvHGMIb88XHccyID2zTWNqcOzz
 var ES_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent), INSTALADA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 var SW = null;
 if('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').then(function(r){ SW = r; if(notisEstado() === 'activas') guardarSuscripcion(); }).catch(function(){});
+function notisOff(){ try { return localStorage.getItem('dp_notis_off') === '1'; } catch(e){ return false; } }
+var DEMO_NOTI = false;   // en la vista de muestra la campanita se prende y se apaga de mentira
 function notisEstado(){
+  if(DEMO) return DEMO_NOTI ? 'activas' : 'preguntar';
   if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return ES_IOS && !INSTALADA ? 'instalar' : 'no';
-  return Notification.permission === 'granted' ? 'activas' : Notification.permission === 'denied' ? 'bloqueadas' : 'preguntar';
+  return Notification.permission === 'granted' ? (notisOff() ? 'apagadas' : 'activas') : Notification.permission === 'denied' ? 'bloqueadas' : 'preguntar';
+}
+/* ---------- La campanita de arriba: prende y apaga los avisos al celular con un toque ---------- */
+var IC_CAMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+var IC_CAMP_ON = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0" fill="none"/></svg>';
+function pintarNotiBtn(){
+  var b = $('#notiBtn'); if(!b) return; var e = notisEstado(), on = e === 'activas';
+  b.innerHTML = on ? IC_CAMP_ON : IC_CAMP; b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.title = on ? 'Avisos al celular activados · tocá para apagarlos' : e === 'instalar' ? 'Para recibir avisos, primero instalá la app' : 'Activar los avisos al celular';
+  b.setAttribute('aria-label', b.title);
+}
+function apagarNotis(){
+  if(DEMO){ DEMO_NOTI = false; pintarNotiBtn(); return toast('Avisos al celular apagados'); }
+  try { localStorage.setItem('dp_notis_off', '1'); } catch(e){}
+  navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
+    if(!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function(){ return sb.from('dp_push').delete().eq('endpoint', ep); });
+  }).catch(function(){}).then(function(){ pintarNotiBtn(); if($('#perfil.on')) verCuenta(true); toast('Avisos al celular apagados. Tocá la campanita para volver a activarlos.'); });
+}
+function tocarCampanita(){
+  var e = notisEstado();
+  if(e === 'activas') return apagarNotis();
+  if(e === 'apagadas'){ try { localStorage.removeItem('dp_notis_off'); } catch(x){} return guardarSuscripcion().then(function(){ pintarNotiBtn(); toast('¡Listo! José te avisa aunque tengas la app cerrada 🔔'); }).catch(function(){ toast('No se pudieron activar'); }); }
+  if(DEMO){ DEMO_NOTI = true; pintarNotiBtn(); return toast('¡Listo! José te avisa aunque tengas la app cerrada 🔔'); }
+  return activarNotis();
 }
 function b64u(s){ s = (s + '===='.slice(s.length % 4)).replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s), a = new Uint8Array(r.length); for(var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
 function guardarSuscripcion(){
@@ -1778,7 +1805,8 @@ function activarNotis(callado){
   if(DEMO) return callado ? null : toast('En la vista de muestra no se activan');
   return Notification.requestPermission().then(function(p){
     if(p !== 'granted') return;
-    return guardarSuscripcion().then(function(){ toast('¡Listo! José te avisa aunque tengas la app cerrada'); if($('#perfil.on')) verCuenta(true); });
+    try { localStorage.removeItem('dp_notis_off'); } catch(x){}
+    return guardarSuscripcion().then(function(){ toast('¡Listo! José te avisa aunque tengas la app cerrada'); pintarNotiBtn(); if($('#perfil.on')) verCuenta(true); });
   }).catch(function(){ toast('No se pudieron activar'); });
 }
 function probarNotis(){
@@ -1788,7 +1816,7 @@ function probarNotis(){
 }
 function filaNotis(){
   var e = notisEstado();
-  return '<img src="' + st('r-bomba') + '" alt=""><div><b>' + (e === 'activas' ? 'Activadas ✅' : e === 'bloqueadas' ? 'Bloqueadas' : e === 'instalar' ? 'Primero instalá la app' : e === 'no' ? 'No disponibles acá' : 'Desactivadas') + '</b><p>' +
+  return '<img src="' + st('r-bomba') + '" alt=""><div><b>' + (e === 'activas' ? 'Activadas ✅' : e === 'apagadas' ? 'Apagadas' : e === 'bloqueadas' ? 'Bloqueadas' : e === 'instalar' ? 'Primero instalá la app' : e === 'no' ? 'No disponibles acá' : 'Desactivadas') + '</b><p>' +
     (e === 'activas' ? 'José te avisa los recordatorios aunque tengas la app cerrada.' : 'Así José te avisa los recordatorios aunque tengas la app cerrada.') + '</p>' +
     (e === 'activas' ? '<button class="pill" data-notiprueba>Mandarme una de prueba</button>' : e === 'no' ? '' : '<button class="pill pill--brand" data-notiact>' + (e === 'instalar' ? 'Cómo instalarla' : 'Activar') + '</button>') + '</div>';
 }
@@ -2059,7 +2087,8 @@ var TOUR = [
 function pasosRecorrido(){
   var pago = esPago();
   return [
-    { tab: 'inicio', sel: '#cuenta', t: 'Tu cuenta', d: 'Tus datos, tu plan, los avisos al celular y el ranking del mes.' },
+    { tab: 'inicio', sel: '#cuenta', t: 'Tu cuenta', d: 'Tus datos, tu plan, tu familia y el ranking del mes.' },
+    { tab: 'inicio', sel: '#notiBtn', t: 'Avisos al celular', d: (ES_IOS && !INSTALADA ? 'Primero instalá la app en tu celular (al final te muestro cómo). Después tocá ' : 'Tocá ') + 'la campanita y José te avisa aunque tengas la app cerrada. Tocala de nuevo para apagarlos.' },
     { tab: 'inicio', sel: '#tirador', t: 'Historias', d: 'Deslizá hacia abajo en cualquier pantalla para ver las historias de José y de otros dueños.' },
     { tab: 'inicio', sel: '#hero', t: 'Tu pileta', d: 'Subí la foto de tu pileta y compartila en tus historias o por WhatsApp.' },
     { tab: 'inicio', sel: '#tareas', t: 'Lo que sigue', d: 'Tus recordatorios, lo más cercano primero. Deslizá para ver los demás y tocá Listo.' },
@@ -3216,7 +3245,7 @@ document.addEventListener('click', function(e){
   if(e.target.closest('#climaSus')) return hojaSuscripcion('El clima con José', 'José mira el pronóstico de tu zona y te avisa qué hacer: no poner cloro antes de la lluvia, filtrar más con calor, tapar con viento.');
   if((x = e.target.closest('[data-fh]'))) return verFotoGrande(+x.dataset.fh);
   if(e.target.closest('[data-vguia]')) return empezarGuia('verde');
-  if(e.target.closest('[data-notiact]')) return activarNotis();
+  if(e.target.closest('[data-notiact]')){ var r0 = notisEstado() === 'apagadas' || DEMO ? tocarCampanita() : activarNotis(); setTimeout(function(){ if($('#perfil.on')) verCuenta(true); }, 400); return r0; }
   if(e.target.closest('[data-tourini]')) return recorrido();
   if(e.target.closest('[data-rkok]')){ var nv = !PILETA.ranking_ok;
     return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ ranking_ok: nv }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.ranking_ok = nv; verCuenta(true); toast(nv ? '¡Listo! Ya estás en el ranking del mes 🏆' : 'Listo, ya no participás'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); }
@@ -3239,6 +3268,8 @@ function cerrarJose(){ if(JCERRANDO || !$('#jpanel').classList.contains('on')) r
   pn.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(60px) scale(.15)', opacity: 0, borderRadius: '80px' }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,0)' }).onfinish = listo; }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarJose(); });
 $('#modoBtn').onclick = cambiarModo;
+$('#notiBtn').onclick = tocarCampanita;
+pintarNotiBtn();
 document.addEventListener('click', function(e){ if(e.target.closest('#ahora')) climaClick(); });
 function climaClick(){ toggleHoy(); }
 $('#registrar').onclick = formRegistro;
