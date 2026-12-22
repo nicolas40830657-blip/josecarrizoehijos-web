@@ -1106,3 +1106,28 @@ input,textarea,[contenteditable],.jmsg,.jchat p{-webkit-user-select:text;user-se
 .pm__ir{flex-shrink:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 10px 20px -8px var(--c)}
 .pm__ir svg{width:18px;height:18px}
 .gl__l--suave{fill:none;stroke-width:2.6;stroke-linecap:round}
+/* ---------- Fotos de José: historias del clima, tarjeta del clima y stickers de recordatorios ---------- */
+.hv__loc--foto{background-size:cover;background-position:center;justify-content:space-between;padding-top:calc(env(safe-area-inset-top) + 64px)}
+.hv__loc--foto::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,20,55,.55) 0%,rgba(4,20,55,0) 34%,rgba(4,20,55,0) 52%,rgba(4,20,55,.82) 80%,rgba(4,20,55,.95) 100%)}
+.hv__loc--foto>*{position:relative}
+.hv__cl-top small{text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.hv__cl-top h2{font-size:46px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.hv__temp{display:flex;align-items:center;gap:12px}
+.hv__temp b{font-family:var(--ff-title);font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.3)}
+.hv__temp span{font-size:13px;font-weight:600;line-height:1.35;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.hv__loc--foto .hv__dias span{background:rgba(7,27,69,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hv__cons{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hv__cons img{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#fff;object-fit:cover}
+.hv__loc .hv__cons{margin-bottom:14px;color:#fff;font-size:14.5px}
+.jclima{min-height:168px;align-items:flex-end;padding:16px;background:#071B45 url(../img/clima/tarjeta.webp) 72% center/cover no-repeat;color:#fff}
+.jclima::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,55,.95) 0%,rgba(4,20,55,.75) 45%,rgba(4,20,55,0) 75%)}
+.jclima>div{position:relative;max-width:62%}
+.jclima small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF;margin-bottom:3px}
+.jclima b{color:#fff;font-size:17px}
+.jclima p{color:#DDE8FA;font-size:13px}
+.jclima p b{color:#fff}
+.jclima--bloq>*:not(.jclima__lock){filter:blur(3px);opacity:.7}
+.jclima__lock{color:#fff;background:rgba(4,20,55,.35)}
+.avr__j{height:78px;width:auto;align-self:center;margin:-4px 0 2px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(7,27,69,.18))}
+.hv__loc--foto{justify-content:flex-start}
+.hv__loc--foto .hv__dias{margin-top:auto}

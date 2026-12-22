@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221344">
+<link rel="manifest" href="manifest.webmanifest?v=202612221409">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221344">
-<link rel="stylesheet" href="css/duenos.css?v=202612221344">
+<link rel="stylesheet" href="css/app.css?v=202612221409">
+<link rel="stylesheet" href="css/duenos.css?v=202612221409">
 </head>
 <body>
-<script src="js/splash.js?v=202612221344" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221409" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221344"></script>
+<script src="js/comun.js?v=202612221409"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1620,7 +1620,7 @@ function pintarRegistros(){
         '<span class="rg-mv">' + (prods || '') + (acc ? '<small>' + esc(acc) + '</small>' : '') + (!prods && !acc && r.nota ? '<small>' + esc(r.nota) + '</small>' : '') + '</span>' +
         '<span class="rg-num"><b class="' + (r.ph != null && (r.ph < 7.2 || r.ph > 7.6) ? 'txt-mal' : '') + '">' + (r.ph != null ? fmt(r.ph, 1) : '·') + '</b></span>' +
         '<span class="rg-num"><b class="' + (r.cloro != null && (r.cloro < 1 || r.cloro > 3) ? 'txt-mal' : '') + '">' + (r.cloro != null ? fmt(r.cloro, 1) : '·') + '</b></span></div>';
-    }).join('') + '</div>' : '<div class="rg-vacio"><img class="rg-jose" src="' + st('pulgar') + '" alt=""><p>Todavía no hay registros en este período. Cada vez que limpiás, medís o le ponés algo a la pileta, anotalo: en un mes vas a tener tus números.</p><button class="btn btn--sm btn--brand" data-avreg>Registrar lo que hice hoy</button></div>') +
+    }).join('') + '</div>' : '<div class="rg-vacio"><img class="rg-jose" src="' + st('pulgar2') + '" alt=""><p>Todavía no hay registros en este período. Cada vez que limpiás, medís o le ponés algo a la pileta, anotalo: en un mes vas a tener tus números.</p><button class="btn btn--sm btn--brand" data-avreg>Registrar lo que hice hoy</button></div>') +
     (!pago ? '<button class="rg-lock" id="rgSus">🔒 Con la suscripción ves todo tu historial, no solo el último mes</button>' : '') + '</div>';
   h += '<p class="rg-pie">Valores de referencia: pH 7,2 a 7,6 · cloro libre 1 a 3 ppm. Las dosis son orientativas: confirmalas con la etiqueta. Nunca mezcles cloro con regulador de pH.</p>';
   c.innerHTML = h;
@@ -1863,12 +1863,19 @@ function cuerpoLocal(h){
   if(h.local === 'hola') return '<div class="hv__loc"><img class="hv__loc-j" src="' + st('saluda') + '" alt=""><small>José Carrizo</small><h2>¡Bienvenido a<br><span class="et">Mi pileta</span>!</h2><p>Acá te voy a contar promos, las piletas mejor cuidadas del mes y cómo viene el clima para tu pileta.</p><button class="btn" data-hcta="jose">Hablarme</button></div>';
   if(h.local === 'guia') return '<div class="hv__loc hv__loc--verde"><img class="hv__loc-j" src="' + st('dias-7') + '" alt=""><small>Guía de José</small><h2>¿Se te puso<br><span class="et">verde</span>?</h2><p>Te guío paso a paso, con las dosis para tu pileta. Los primeros pasos son gratis.</p><button class="btn" data-hcta="guia">Empezar la guía</button></div>';
   if(h.local === 'clima'){
-    var D = (DIAS_CLIMA || []).slice(0, esPago() ? 3 : 7), llueve = D.slice(0, 3).some(function(d){ return d.prob >= 60 || d.mm >= 5; }), calor = D.slice(0, 3).some(function(d){ return d.max >= 30; });
+    var D = (DIAS_CLIMA || []).slice(0, esPago() ? 3 : 7), d0c = D[0] || {}, tp = tipoClima(d0c.c)[0];
+    var llueve = D.slice(0, 3).some(function(d){ return d.prob >= 60 || d.mm >= 5; });
+    // la foto y el título salen del pronóstico de hoy
+    var k = inv() ? 'invierno' : tp === 'tormenta' ? 'tormenta' : /lluv|llov/.test(tp) ? 'lluvia' : d0c.viento >= 40 ? 'viento' : tp === 'sol' ? 'sol' : tp === 'parcial' ? 'algo' : 'nublado';
+    var T = { invierno: ['Hoy hace', 'frío'], tormenta: ['Hoy hay', 'tormenta'], lluvia: ['Hoy', 'llueve'], viento: ['Hoy hay', 'viento'], sol: [d0c.max >= 30 ? 'Hoy hace' : 'Hoy hay', d0c.max >= 30 ? 'calor' : 'sol'], algo: ['Hoy, algo', 'nublado'], nublado: ['Hoy está', 'nublado'] }[k];
+    var foto = { lluvia: 'tormenta' }[k] || k;
     var cons = typeof consejoDia === 'function' && D[0] ? (consejoDia(D[0], 0)[0] || {}).d : '';
-    return '<div class="hv__loc hv__loc--clima"><img class="hv__loc-j" src="' + st(inv() ? 'invierno2' : llueve ? 'piensa' : calor ? 'verano2' : 'dias-1') + '" alt=""><small>El clima en ' + esc(lugarPileta().ciudad) + '</small>' +
-      '<h2>' + (llueve ? 'Se viene<br><span class="et">lluvia</span>' : calor ? 'Semana de<br><span class="et">calor</span>' : 'Así viene<br><span class="et">la semana</span>') + '</h2>' +
-      '<div class="hv__dias">' + D.map(function(d, i){ return '<span><small>' + (i === 0 ? 'Hoy' : DN[new Date(d.f + 'T12:00').getDay()].slice(0, 3)) + '</small>' + icono(d.c, true) + '<b>' + d.max + '°</b>' + (d.prob >= 30 ? '<em>' + d.prob + '%</em>' : '') + '</span>'; }).join('') + '</div>' +
-      (cons ? '<p>' + esc(cons) + '</p>' : '') + (esPago() ? '' : '<button class="btn" data-hcta="sus">Avisos del clima 3 veces por semana</button>') + '</div>';
+    if(!cons) cons = k === 'sol' ? 'Día ideal para la pileta. Poné el cloro al atardecer, así el sol no te lo come.' : k === 'invierno' ? 'Con la pileta tapada, filtrá un rato cada tanto y fijate que el cobertor no junte agua.' : 'Buen día para limpiarla tranquilo.';
+    return '<div class="hv__loc hv__loc--clima hv__loc--foto" style="background-image:url(img/clima/h-' + foto + '.webp)"><div class="hv__cl-top"><small>El clima en ' + esc(lugarPileta().ciudad) + '</small>' +
+      '<h2>' + T[0] + '<br><span class="et">' + T[1] + '</span></h2><div class="hv__temp"><b>' + (AHORA && AHORA.temp != null ? AHORA.temp : d0c.max) + '°</b><span>Máx ' + d0c.max + '° · mín ' + d0c.min + '°' + (d0c.prob >= 30 ? '<br>Lluvia ' + d0c.prob + '%' : '') + (d0c.viento >= 30 ? '<br>Viento ' + d0c.viento + ' km/h' : '') + '</span></div></div>' +
+      '<div class="hv__dias">' + D.slice(1).map(function(d){ return '<span><small>' + DN[new Date(d.f + 'T12:00').getDay()].slice(0, 3) + '</small>' + ICL[tipoClima(d.c)[0]] + '<b>' + d.max + '°</b>' + (d.prob >= 30 ? '<em>' + d.prob + '%</em>' : '') + '</span>'; }).join('') + '</div>' +
+      '<p class="hv__cons"><img src="' + JOSE_IMG + '" alt=""><span>' + esc(cons) + (llueve && k !== 'lluvia' && k !== 'tormenta' ? ' Ojo, que en los próximos días viene lluvia.' : '') + '</span></p>' +
+      (esPago() ? '' : '<button class="btn" data-hcta="sus">Avisos del clima 3 veces por semana</button>') + '</div>';
   }
   return '';
 }
@@ -2157,12 +2164,12 @@ document.addEventListener('visibilitychange', function(){ if(document.hidden) pa
    AVISOS: lo más importante arriba, avisos rápidos, José atento, stock, fotos y familia
    ========================================================================== */
 var AV_RAPIDOS = [
-  { t: 'Dejé la canilla abierta', m: [30, 60, 120], ic: '🚰' },
-  { t: 'Apagar la bomba', m: [60, 120, 240], ic: '⚙️' },
-  { t: 'Sacar el limpiafondos', m: [60, 120], ic: '🤖' },
-  { t: 'Medir pH y cloro', m: [240, 1440], ic: '🧪' },
-  { t: 'Poner cloro al atardecer', m: [120, 240], ic: '🌅' },
-  { t: 'Tapar la pileta', m: [60, 180], ic: '🛡️' }
+  { t: 'Dejé la canilla abierta', m: [30, 60, 120], ic: '🚰', st: 'r-canilla' },
+  { t: 'Apagar la bomba', m: [60, 120, 240], ic: '⚙️', st: 'r-bomba' },
+  { t: 'Sacar el limpiafondos', m: [60, 120], ic: '🤖', st: 'r-robot' },
+  { t: 'Medir pH y cloro', m: [240, 1440], ic: '🧪', st: 'r-medir' },
+  { t: 'Poner cloro al atardecer', m: [120, 240], ic: '🌅', st: 'r-atardecer' },
+  { t: 'Tapar la pileta', m: [60, 180], ic: '🛡️', st: 'r-tapar' }
 ];
 // "200 g de cloro granulado, 2 pastillas" → [{cantidad:200, unidad:'g', nombre:'cloro granulado'}, …]
 function leerProductos(txt){
@@ -2205,7 +2212,7 @@ function pintarAvisos(){
     '<div class="av-hero__f"><span>' + (m ? 'Medición ' + hace(m.fecha) + (m.ph != null ? ' · pH ' + n1(m.ph) : '') + (m.cloro != null ? ' · cloro ' + n1(m.cloro) : '') : 'Sin mediciones todavía') + '</span>' +
     '<button class="btn btn--sm" data-avreg>Registrar</button></div>';
   // Avisos rápidos
-  $('#avRapidos').innerHTML = AV_RAPIDOS.map(function(a, i){ return '<button class="avr" data-avr="' + i + '"><span>' + a.ic + '</span><b>' + esc(a.t) + '</b><small>' + a.m.map(function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? x / 1440 + ' día' : x / 60 + ' h'; }).join(' · ') + '</small></button>'; }).join('');
+  $('#avRapidos').innerHTML = AV_RAPIDOS.map(function(a, i){ return '<button class="avr" data-avr="' + i + '">' + (a.st ? '<img class="avr__j" src="' + st(a.st) + '" alt="">' : '<span>' + a.ic + '</span>') + '<b>' + esc(a.t) + '</b><small>' + a.m.map(function(x){ return x < 60 ? x + ' min' : x % 1440 === 0 ? x / 1440 + ' día' : x / 60 + ' h'; }).join(' · ') + '</small></button>'; }).join('');
   pintarClimaSemana();
   pintarActivos();
   pintarAvisos2();
@@ -2336,7 +2343,7 @@ function pintarClimaSemana(){
   c.innerHTML = '<div class="clima-vidrio">' +
     '<div class="desl clima7">' + DIAS_CLIMA.map(function(d, i){ var tp = tipoClima(d.c);
       return '<button class="cd' + (i === 0 ? ' cd--hoy' : '') + '" data-cdia="' + i + '" aria-label="' + nombreDia(d.f, i) + ': ' + tp[1] + '"><small>' + nombreDia(d.f, i) + '</small>' + ICL[tp[0]] + '<b>' + d.max + '°<i>' + d.min + '°</i></b>' + (d.prob >= 20 ? '<em>' + d.prob + '%</em>' : '') + '</button>'; }).join('') + '</div></div>' +
-    '<div class="jclima' + (pago ? '' : ' jclima--bloq') + '"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><div><b>José para tu semana</b><p>' +
+    '<div class="jclima' + (pago ? '' : ' jclima--bloq') + '"><div><small>José, tu meteorólogo</small><b>José para tu semana</b><p>' +
       (CLIMA && CLIMA.length ? esc(CLIMA[0].t) + ': ' + esc(CLIMA[0].d) : 'Semana tranquila para la pileta. ') + (mejorDiaLimpiar() ? ' El mejor día para limpiarla es <b>' + mejorDiaLimpiar() + '</b>.' : '') + '</p></div>' +
       (pago ? '' : '<button class="jclima__lock" id="climaSus">🔒 Con la suscripción José te avisa según el clima</button>') + '</div>';
 }
