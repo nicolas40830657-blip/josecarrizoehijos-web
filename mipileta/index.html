@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221325">
+<link rel="manifest" href="manifest.webmanifest?v=202612221334">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221325">
-<link rel="stylesheet" href="css/duenos.css?v=202612221325">
+<link rel="stylesheet" href="css/app.css?v=202612221334">
+<link rel="stylesheet" href="css/duenos.css?v=202612221334">
 </head>
 <body>
-<script src="js/splash.js?v=202612221325" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221334" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221325"></script>
+<script src="js/comun.js?v=202612221334"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -379,6 +379,12 @@ function mensajes(){
     L.push({ k: 'camino' + et.id, p: 62, t: (hechas() ? 'Hoy te toca ' : 'Arranquemos el camino: ') + et.titulo.replace(' · ', ': ') + '. ' + et.practica,
       acc: et.clase_orden != null ? [{ l: 'Ver el paso', f: function(){ verVideoEtapa(et.id); } }, { l: 'Lo practiqué', f: function(){ practicado(et.id); } }] : [{ l: 'Ver', f: function(){ verEtapa(et.id); } }] });
   }
+  if(!GUIA && !inv() && typeof GUIAS !== 'undefined'){
+    var semana = ymd(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));
+    var verde = REGS.some(function(r){ return (r.acciones || []).indexOf('diagnostico') >= 0 && dias(r.fecha) <= 7 && /verde|alga/i.test(r.nota || ''); });
+    if(verde) L.push({ k: 'guiaV' + semana, p: 70, libre: true, st: 'verde', t: '¿Arrancamos con tu pileta verde? Te guío paso a paso, con las dosis para tu pileta 💚', acc: [{ l: 'Empezar la guía', f: function(){ empezarGuia('verde'); } }] });
+    else if(u && dias(u.fecha) >= 4) L.push({ k: 'guiaL' + semana, p: 64, libre: true, st: 'dias-5', t: '¿La limpiamos juntos? Te guío con Los 12 pasos, uno por uno 🧭', acc: [{ l: 'Guiame', f: function(){ empezarGuia('limpieza'); } }] });
+  }
   var l = inv() ? TIPS_INV : TIPS; L.push({ k: 'tip' + (tipI % l.length), p: 10, t: l[tipI++ % l.length] });
   return L.sort(function(a, b){ return b.p - a.p; });
 }
@@ -621,8 +627,9 @@ var GUIA = null;
 try { GUIA = JSON.parse(localStorage.getItem('dp_guia') || 'null'); } catch(e){}
 function guardarGuia(){ try { localStorage.setItem('dp_guia', JSON.stringify(GUIA)); } catch(e){} }
 function pasoTexto(p){ var ds = dosisShock(); return p.d.replace('{acido}', '**' + ds.acido + '**').replace('{cloro}', '**' + ds.cloro + '**'); }
+var GUIA_GRATIS = 2;   // en el plan gratis se prueban los 2 primeros pasos de cada guía
+function guiaBloqueada(){ return GUIA && !esPago() && GUIA.paso >= GUIA_GRATIS; }
 function empezarGuia(id){
-  if(!esPago()) return hojaSuscripcion(id === 'verde' ? 'Recuperá tu pileta con José' : 'José te guía en la limpieza', 'Con la suscripción José te acompaña paso a paso en el chat, con checklist, avisos de seguridad y recordatorios, y podés seguir otro día donde lo dejaste.');
   var g = GUIAS[id]; GUIA = { id: id, paso: 0, desde: Date.now(), hechos: [] }; guardarGuia();
   if(!$('#jpanel').classList.contains('on')) abrirJose();
   CHAT.push({ rol: 'jose', ts: Date.now(), texto: g.intro + '\n\n**Paso 1 · ' + g.pasos[0].t + '**\n' + pasoTexto(g.pasos[0]) });
@@ -636,6 +643,11 @@ function pasoListo(){
   if(GUIA.paso >= g.pasos.length){
     CHAT.push({ rol: 'jose', ts: Date.now(), texto: (GUIA.id === 'verde' ? '¡Lo lograste! 🎉 Tu pileta está recuperada.' : '¡Terminaste la limpieza completa! 🎉 Así se hace.') + ' Cuando quieras, lo repetimos. Y no te olvides de anotarlo en Registros 💙' });
     GUIA = null; guardarGuia(); return pintarChat(true);
+  }
+  if(guiaBloqueada()){
+    CHAT.push({ rol: 'jose', ts: Date.now(), texto: '¡Vas muy bien! 💪 Hasta acá llega la guía gratis. Te faltan ' + (g.pasos.length - GUIA.paso) + ' pasos para ' + (GUIA.id === 'verde' ? 'dejarla cristalina' : 'terminar la limpieza') + ', y los seguimos juntos con la suscripción.' });
+    CHAT.push({ rol: 'sus', texto: 'Seguí la guía con José hasta el final 💙' });
+    return pintarChat(true);
   }
   var n = g.pasos[GUIA.paso], frases = ['¡Genial! 👌', '¡Muy bien! 💪', '¡Bárbaro! 👏', '¡Eso! 🙌'];
   CHAT.push({ rol: 'jose', ts: Date.now(), texto: frases[GUIA.paso % frases.length] + ' Vamos con el **paso ' + (GUIA.paso + 1) + ' · ' + n.t + '**.' + (n.ojo ? ' Ojo con lo que te marco en amarillo ⚠️' : '') });
@@ -653,6 +665,10 @@ function recordarEnMin(titulo, min){
 function htmlGuia(){
   if(!GUIA) return '';
   var g = GUIAS[GUIA.id], p = g.pasos[GUIA.paso]; if(!p) return '';
+  if(guiaBloqueada()) return '<div class="guia guia--bloq"><div class="guia__h"><img src="' + st(g.icono) + '" alt=""><span><small>' + esc(g.nombre) + '</small><b>Hiciste ' + GUIA.paso + ' de ' + g.pasos.length + ' pasos</b></span></div>' +
+    '<div class="guia__bar">' + g.pasos.map(function(x, i){ return '<i class="' + (i < GUIA.paso ? 'h' : '') + '"></i>'; }).join('') + '</div>' +
+    '<p class="guia__d" style="margin:6px 0 10px">🔒 El paso ' + (GUIA.paso + 1) + ' (' + esc(p.t) + ') y los que siguen son con la suscripción.</p>' +
+    '<div class="guia__fin"><button class="btn btn--brand btn--sm" data-jsus>Seguir con la suscripción</button><button class="btn btn--ghost btn--sm" data-gacc="dejar">Dejarla</button></div></div>';
   var dia2 = GUIA.id === 'verde' && GUIA.paso >= 6;
   var bts = (p.b || []).map(function(b){
     return b === 'foto' ? '<button data-gacc="foto">📸 Mandar foto</button>' : b === 'medir' ? '<button data-gacc="medir">🧪 Pasar medición</button>' : b === 'registrar' ? '<button data-gacc="registrar">📝 Anotar en Registros</button>'
@@ -1073,6 +1089,16 @@ function pintarAvatar(el){
   if(PILETA && PILETA.avatar) urlsFotos([PILETA.avatar]).then(function(l){ if(l[0]) el.innerHTML = '<img src="' + l[0] + '" alt="">'; });
 }
 function equipoTengo(){ return (PILETA.equipo && PILETA.equipo.items) || []; }
+// Tarjetita de rachas en Tu cuenta: semanas seguidas cuidándola, días con la app, registros y camino
+function tarjetaRachas(){
+  var r = typeof racha === 'function' ? racha() : 0;
+  var desde = USR && USR.created_at ? Math.max(1, Math.round((Date.now() - new Date(USR.created_at)) / 864e5)) : (REGS.length ? Math.max(1, dias(REGS[REGS.length - 1].fecha)) : 1);
+  var lim = REGS.filter(function(x){ return (x.acciones || []).some(function(a){ return a !== 'diagnostico'; }); }).length;
+  var med = REGS.filter(function(x){ return x.ph != null || x.cloro != null; }).length;
+  var cam = typeof hechas === 'function' ? hechas() : 0;
+  return '<div class="rachas"><div class="rachas__r"><img src="' + st(r >= 4 ? 'festeja' : r >= 1 ? 'dias-1' : 'dias-3') + '" alt=""><span><b>' + r + '</b><small>' + (r === 1 ? 'semana seguida' : 'semanas seguidas') + ' cuidándola' + (r >= 4 ? ' 🔥' : '') + '</small></span></div>' +
+    '<div class="rachas__g"><span><b>' + desde + '</b><small>días con José</small></span><span><b>' + lim + '</b><small>limpiezas</small></span><span><b>' + med + '</b><small>mediciones</small></span><span><b>' + cam + '/' + (CAMINO || []).length + '</b><small>camino</small></span></div></div>';
+}
 function verCuenta(yaAbierta){
   var p = PILETA, tengo = equipoTengo(), pl = PLAN.plan;
   var kv = function(k, v){ return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; };
@@ -1083,6 +1109,7 @@ function verCuenta(yaAbierta){
       '<button class="pf__av" id="pfAv" aria-label="Cambiar tu foto"></button><button class="pf__cam" data-pfav="1" aria-label="Cambiar tu foto">' + IC.cam + '</button>' +
       '<h2>' + esc(NOMBRE || 'Tu cuenta') + '</h2><p>' + esc(DEMO ? 'Vista de muestra' : (USR && USR.email) || '') + '</p>' +
       '<span class="pill ' + (pl === 'gratis' ? '' : 'pill--ok') + '">' + (pl === 'gratis' ? 'Plan gratis' : pl === 'invierno' ? 'Suscripción · modo invierno' : 'Suscripción activa') + '</span></div>' +
+    tarjetaRachas() +
     '<div class="sec-h"><h2>Tu pileta</h2><button class="pill" data-pfed="1">Editar</button></div>' +
     '<div class="card"><dl class="kv">' + kv('Nombre', p.nombre) + kv('Forma', cap(p.forma)) + kv('Material', cap(p.tipo)) + kv('Medidas', med) +
       kv('Volumen', p.m3 ? (+p.m3).toLocaleString('es-AR') + ' m³ · ' + Math.round(p.m3 * 1000).toLocaleString('es-AR') + ' litros' : '') + kv('Modo', inv() ? 'Invierno desde el ' + fechaTxt(p.modo_desde) : 'Verano') + kv('Ubicación', lugarPileta().ciudad) + '</dl>' +
@@ -1752,7 +1779,7 @@ function toggleHoy(){
 var HIST = [], VISTAS = {}, LIKES = {};
 var CORAZON = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
 function cargarLikes(lista){
-  var ids = lista.map(function(h){ return h.id; }).filter(function(id){ return !LIKES[id]; });
+  var ids = lista.map(function(h){ return h.id; }).filter(function(id){ return !LIKES[id] && !/^loc-/.test(id); });
   if(!ids.length) return Promise.resolve();
   if(DEMO){ ids.forEach(function(id, i){ LIKES[id] = { total: (id.charCodeAt(id.length - 1) % 9) + 3, mio: false, jose: true }; }); return Promise.resolve(); }
   return sb.rpc('dp_likes_de', { p_historias: ids }).then(function(r){ (r.data || []).forEach(function(x){ LIKES[x.historia] = { total: x.total, mio: x.mio, jose: x.jose }; }); });
@@ -1768,7 +1795,7 @@ function stDe(m){ if(m.st) return m.st; if(/mezcl/i.test(m.t || '')) return 'alt
 function historiasVisibles(){ return HIST.filter(function(h){ return !(h.solo_gratis && PLAN.plan !== 'gratis'); }); }
 function grupos(){   // una burbuja por persona; José primero
   var g = [], idx = {};
-  historiasVisibles().forEach(function(h){
+  historiasVisibles().concat(historiasDeJose()).forEach(function(h){
     var k = h.tipo === 'jose' ? 'jose' : (h.usuario || h.autor);
     if(USR && h.usuario === USR.id) return;
     if(!(k in idx)){ idx[k] = g.length; g.push({ k: k, jose: h.tipo === 'jose', autor: h.tipo === 'jose' ? 'José Carrizo' : (h.autor || 'Dueño'), items: [] }); }
@@ -1776,6 +1803,33 @@ function grupos(){   // una burbuja por persona; José primero
   });
   g.forEach(function(x){ x.items.sort(function(a, b){ return a.creada.localeCompare(b.creada); }); x.visto = x.items.every(function(h){ return VISTAS[h.id]; }); });
   return g.sort(function(a, b){ return (b.jose - a.jose) || (a.visto - b.visto); });
+}
+/* ---------- Historias automáticas de José: bienvenida, guía y el clima de tu zona ----------
+   Se arman en el celular con los datos de cada uno (no se guardan en la base). El clima:
+   en el plan gratis, una por semana (lunes); con la suscripción, lunes, miércoles y viernes. */
+function historiasDeJose(){
+  var L = [], hoyD = new Date(), d0 = function(dd){ var x = new Date(dd); x.setHours(9, 0, 0, 0); return x; };
+  var dias7 = USR && USR.created_at ? (Date.now() - new Date(USR.created_at)) / 864e5 : 0;
+  if(dias7 < 7) L.push({ id: 'loc-hola', local: 'hola', tipo: 'jose', creada: d0(USR && USR.created_at ? USR.created_at : hoyD).toISOString(), texto: '¡Bienvenido a Mi pileta!' });
+  if(!GUIA && !inv()) L.push({ id: 'loc-guia-' + ymd(d0(new Date(hoyD - ((hoyD.getDay() + 6) % 7) * 864e5))), local: 'guia', tipo: 'jose', creada: d0(new Date(hoyD - ((hoyD.getDay() + 6) % 7) * 864e5)).toISOString(), texto: '¿Pileta verde? Te guío' });
+  if(DIAS_CLIMA && DIAS_CLIMA.length){
+    var dw = (hoyD.getDay() + 6) % 7, dias = esPago() ? [0, 2, 4] : [0], ult = dias.filter(function(x){ return x <= dw; }).pop();
+    if(ult != null){ var f = d0(new Date(hoyD - (dw - ult) * 864e5)); L.push({ id: 'loc-clima-' + ymd(f), local: 'clima', tipo: 'jose', creada: f.toISOString(), texto: 'Así viene el clima' }); }
+  }
+  return L;
+}
+function cuerpoLocal(h){
+  if(h.local === 'hola') return '<div class="hv__loc"><img class="hv__loc-j" src="' + st('saluda') + '" alt=""><small>José Carrizo</small><h2>¡Bienvenido a<br><span class="et">Mi pileta</span>!</h2><p>Acá te voy a contar promos, las piletas mejor cuidadas del mes y cómo viene el clima para tu pileta.</p><button class="btn" data-hcta="jose">Hablarme</button></div>';
+  if(h.local === 'guia') return '<div class="hv__loc hv__loc--verde"><img class="hv__loc-j" src="' + st('dias-7') + '" alt=""><small>Guía de José</small><h2>¿Se te puso<br><span class="et">verde</span>?</h2><p>Te guío paso a paso, con las dosis para tu pileta. Los primeros pasos son gratis.</p><button class="btn" data-hcta="guia">Empezar la guía</button></div>';
+  if(h.local === 'clima'){
+    var D = (DIAS_CLIMA || []).slice(0, esPago() ? 3 : 7), llueve = D.slice(0, 3).some(function(d){ return d.prob >= 60 || d.mm >= 5; }), calor = D.slice(0, 3).some(function(d){ return d.max >= 30; });
+    var cons = typeof consejoDia === 'function' && D[0] ? (consejoDia(D[0], 0)[0] || {}).d : '';
+    return '<div class="hv__loc hv__loc--clima"><img class="hv__loc-j" src="' + st(inv() ? 'invierno2' : llueve ? 'piensa' : calor ? 'verano2' : 'dias-1') + '" alt=""><small>El clima en ' + esc(lugarPileta().ciudad) + '</small>' +
+      '<h2>' + (llueve ? 'Se viene<br><span class="et">lluvia</span>' : calor ? 'Semana de<br><span class="et">calor</span>' : 'Así viene<br><span class="et">la semana</span>') + '</h2>' +
+      '<div class="hv__dias">' + D.map(function(d, i){ return '<span><small>' + (i === 0 ? 'Hoy' : DN[new Date(d.f + 'T12:00').getDay()].slice(0, 3)) + '</small>' + icono(d.c, true) + '<b>' + d.max + '°</b>' + (d.prob >= 30 ? '<em>' + d.prob + '%</em>' : '') + '</span>'; }).join('') + '</div>' +
+      (cons ? '<p>' + esc(cons) + '</p>' : '') + (esPago() ? '' : '<button class="btn" data-hcta="sus">Avisos del clima 3 veces por semana</button>') + '</div>';
+  }
+  return '';
 }
 function misHistorias(){ return HIST.filter(function(h){ return USR && h.usuario === USR.id; }).sort(function(a, b){ return a.creada.localeCompare(b.creada); }); }
 function pintarHistorias(){
@@ -1812,7 +1866,11 @@ function verHistoria(){
   VISTAS[h.id] = 1; guardarVistas();
   var bars = HV.lista.map(function(_, k){ return '<i><b style="width:' + (k < HV.i ? 100 : 0) + '%"></b></i>'; }).join('');
   var jose = h.tipo === 'jose', es = h.estilo || {};
-  var cuerpo = jose && !h.foto
+  var rk = es.ranking;
+  var cuerpo = h.local ? cuerpoLocal(h)
+    : rk ? '<div class="hv__loc hv__loc--rk"><img class="hv__loc-j" src="' + st('trofeo') + '" alt=""><small>Ranking del mes</small><h2>Las piletas<br><span class="et">mejor cuidadas</span></h2><div class="hv__rk">' +
+        rk.map(function(x, k){ return '<span class="hv__rki"><img data-rkf="' + esc(x.foto || '') + '" alt=""><i>' + ['🥇', '🥈', '🥉'][k] + '</i><b>' + esc(x.nombre || '') + '</b><small>' + (x.dias || 0) + ' días cuidándola</small></span>'; }).join('') + '</div><p>¡Felicitaciones! Registrá tus limpiezas y el mes que viene podés ser vos 💙</p></div>'
+    : jose && !h.foto
     ? '<div class="hv__promo"><span class="jc"><img src="' + JOSE_IMG + '" alt=""></span><h2>' + esc(h.texto || '') + '</h2>' + (h.sticker ? '<p>' + esc(h.sticker) + '</p>' : '') +
       (PLAN.plan === 'gratis' ? '<button class="btn" data-hsus="1">Quiero suscribirme</button>' : '') + '</div>'
     : '<img class="hv__img" id="hvImg" alt="Historia de ' + esc(h.autor || '') + '">' +
@@ -1824,8 +1882,9 @@ function verHistoria(){
     '<span class="hv__zona a" data-hz="-1"></span><span class="hv__zona s" data-hz="1"></span>' +
     (!jose && LIKES[h.id] && LIKES[h.id].jose ? '<span class="hv__ok"><img src="' + st('dias-1') + '" alt="">A José le gustó 💙</span>' : '') +
     '<div class="hv__pie">' + (HV.mia ? '<button data-hborrar="' + esc(h.id) + '">Borrar</button><button data-hnueva="1">Subir otra</button>' : jose ? '' : '<button data-hrep="' + esc(h.id) + '">Reportar</button>') +
-      '<button class="hv__mg' + (LIKES[h.id] && LIKES[h.id].mio ? ' on' : '') + '" data-hlike="' + esc(h.id) + '"' + (HV.mia ? ' disabled' : '') + ' aria-label="Me gusta">' + CORAZON + '<b>' + ((LIKES[h.id] && LIKES[h.id].total) || 0) + '</b></button></div>';
-  if(h.foto) urlsHist([h.foto]).then(function(l){ var im = $('#hvImg'), av = $('#hvAv'); if(im && l[0]){ im.src = l[0]; if(av && !jose) av.src = l[0]; } });
+      (h.local ? '' : '<button class="hv__mg' + (LIKES[h.id] && LIKES[h.id].mio ? ' on' : '') + '" data-hlike="' + esc(h.id) + '"' + (HV.mia ? ' disabled' : '') + ' aria-label="Me gusta">' + CORAZON + '<b>' + ((LIKES[h.id] && LIKES[h.id].total) || 0) + '</b></button>') + '</div>';
+  if(rk) urlsHist(rk.map(function(x){ return x.foto; })).then(function(l){ $$('#hv [data-rkf]').forEach(function(im, k){ if(l[k]) im.src = l[k]; }); });
+  if(h.foto && !rk && !h.local) urlsHist([h.foto]).then(function(l){ var im = $('#hvImg'), av = $('#hvAv'); if(im && l[0]){ im.src = l[0]; if(av && !jose) av.src = l[0]; } });
   cancelAnimationFrame(HV.raf); HV.t0 = performance.now();
   var barra = $$('#hv .hv__bars b')[HV.i];
   (function paso(ahora){
@@ -1838,7 +1897,9 @@ $('#hv').addEventListener('click', function(e){
   var b;
   if(e.target.closest('[data-hx]')) return cerrarHistorias();
   if((b = e.target.closest('[data-hz]'))){ HV.i = Math.max(0, HV.i + (+b.dataset.hz)); return verHistoria(); }
-  if(e.target.closest('[data-hsus]')){ cerrarHistorias(); return toast('Muy pronto: suscripción con Mercado Pago'); }
+  if(e.target.closest('[data-hsus]')){ cerrarHistorias(); return hojaPlanCompleto(); }
+  var cta = e.target.closest('[data-hcta]');
+  if(cta){ var q = cta.dataset.hcta; cerrarHistorias(); return q === 'guia' ? empezarGuia('verde') : q === 'sus' ? hojaPlanCompleto() : abrirJose(); }
   if((b = e.target.closest('[data-hlike]'))){
     var hid2 = b.dataset.hlike, L = LIKES[hid2] || { total: 0, mio: false };
     L.mio = !L.mio; L.total = Math.max(0, L.total + (L.mio ? 1 : -1)); LIKES[hid2] = L;

@@ -1050,3 +1050,39 @@ input,textarea,[contenteditable],.jmsg,.jchat p{-webkit-user-select:text;user-se
 .guia__lista span.h{color:#0E9F6E}.guia__lista span.a{color:var(--ink);font-weight:700}
 .guia__lista button{align-self:center;margin-top:6px;background:none;color:#B42318;font-size:12px;font-weight:600}
 .jrap--g{background:#0B1F4D!important;border-color:#0B1F4D!important;color:#fff!important}
+
+/* ---------- Guía bloqueada (plan gratis) ---------- */
+.guia--bloq{border-color:#F5D78A;background:linear-gradient(180deg,#FFFBF0,#fff)}
+.guia--bloq .guia__bar i.h{background:#0E9F6E}
+/* ---------- Historias automáticas de José ---------- */
+.hv__loc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:90px 22px calc(env(safe-area-inset-bottom) + 92px);color:#fff;
+  background:radial-gradient(120% 70% at 50% 0%,#2E86FF 0%,transparent 60%),linear-gradient(180deg,#0B2A66,#071B45)}
+.hv__loc--verde{background:radial-gradient(120% 70% at 50% 0%,#2FB57A 0%,transparent 60%),linear-gradient(180deg,#0B4D3A,#071B45)}
+.hv__loc--clima{background:radial-gradient(120% 70% at 50% 0%,#8CC8FF 0%,transparent 60%),linear-gradient(180deg,#1F63E8,#071B45)}
+.hv__loc--rk{background:radial-gradient(120% 70% at 50% 0%,#F5C542 0%,transparent 55%),linear-gradient(180deg,#5B3A00,#071B45)}
+.hv__loc-j{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);height:38%;max-width:80%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
+.hv__loc small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.hv__loc h2{margin:6px 0 10px;font-family:var(--ff-title);font-weight:700;font-size:40px;letter-spacing:-.05em;line-height:1.02}
+.hv__loc h2 .et{display:inline-block;padding:.02em .22em .08em;border-radius:.26em;background:#fff;color:#0B1F4D;font-style:italic;font-weight:500;transform:rotate(-2deg)}
+.hv__loc p{margin:0 0 14px;font-size:15.5px;line-height:1.45;color:#E3EEFF}
+.hv__loc .btn{align-self:flex-start;background:#fff;color:#0B1F4D;position:relative;z-index:4}
+.hv__dias{display:flex;gap:8px;margin:2px 0 14px;overflow-x:auto;scrollbar-width:none}
+.hv__dias span{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;padding:8px 0;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);position:relative}
+.hv__dias svg{width:22px;height:22px}.hv__dias b{font-size:14px}.hv__dias small{letter-spacing:0;text-transform:none;font-size:11px}
+.hv__dias em{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:#2E86FF}
+.hv__rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+.hv__rki{position:relative;display:flex;flex-direction:column;gap:3px}
+.hv__rki img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:rgba(255,255,255,.15)}
+.hv__rki i{position:absolute;top:6px;left:6px;font-style:normal;font-size:22px}
+.hv__rki b{font-size:14px}.hv__rki small{font-size:10.5px;letter-spacing:0;text-transform:none}
+.hv__loc--rk .hv__loc-j{height:22%}
+/* ---------- Rachas en Tu cuenta ---------- */
+.rachas{margin:14px 0 4px;padding:12px;border-radius:20px;background:#fff;border:1px solid #E2E9F4}
+.rachas__r{display:flex;align-items:center;gap:12px}
+.rachas__r img{width:52px;height:58px;object-fit:contain;object-position:bottom}
+.rachas__r b{font-family:var(--ff-title);font-size:34px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#0B1F4D}
+.rachas__r small{display:block;font-size:13px;color:var(--muted)}
+.rachas__g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.rachas__g span{text-align:center;padding:8px 2px;border-radius:12px;background:#F4F7FC}
+.rachas__g b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;color:#0B1F4D}
+.rachas__g small{display:block;font-size:10.5px;color:var(--muted)}
