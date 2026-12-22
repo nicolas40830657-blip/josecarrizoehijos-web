@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221510">
+<link rel="manifest" href="manifest.webmanifest?v=202612221518">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221510">
-<link rel="stylesheet" href="css/duenos.css?v=202612221510">
+<link rel="stylesheet" href="css/app.css?v=202612221518">
+<link rel="stylesheet" href="css/duenos.css?v=202612221518">
 </head>
 <body>
-<script src="js/splash.js?v=202612221510" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221518" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221510"></script>
+<script src="js/comun.js?v=202612221518"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -707,6 +707,7 @@ function pintarChat(abajo){
   var jg = $('#jguia'); if(jg){ jg.innerHTML = htmlGuia(); }
   var ultJ = -1; CHAT.forEach(function(m, i){ if(m.rol === 'jose') ultJ = i; });
   c.innerHTML = CHAT.map(function(m, i){
+    if(m.rol === 'prop') return htmlPropuesta(m, i);
     if(m.rol === 'reg') return '<div class="jreg"><span>¿Lo anoto en Registros?</span><b>pH ' + n1(m.ph) + ' · cloro ' + n1(m.cl) + ' ppm</b><button class="btn btn--sm btn--brand" data-janota="' + m.ph + '|' + m.cl + '">Anotalo</button></div>';
     if(m.rol === 'sus') return '<div class="jsus"><b>' + esc(m.texto) + '</b><span>Con la suscripción José te acompaña casi sin límite, con diagnóstico por foto, Los 12 pasos del piletero y la videoteca 💙</span><button class="btn btn--sm" data-jsus style="background:#fff;color:var(--ink)">Suscribirme · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes</button></div>';
     if(m.rol === 'usuario') return '<div class="jm jm--yo">' + (m.foto ? (m.foto === 'x' ? '<span class="jm__f">📷 Foto de la pileta</span>' : '<img src="' + m.foto + '" alt="Foto de tu pileta">') : '') + (m.texto ? '<div class="jm__t">' + md(m.texto) + '</div>' : '') + '<small class="jm__h">' + horaDe(m.ts) + '</small></div>';
@@ -757,7 +758,7 @@ function preguntar(texto, foto, otraVez){
   JOSE_OCUPADO = true; pintarChat(true);
   var hist = CHAT.filter(function(m){ return m.rol === 'usuario' || m.rol === 'jose'; }).slice(-10).map(function(m){ return { rol: m.rol === 'jose' ? 'jose' : 'usuario', texto: m.texto || '' }; });
   var pr = DEMO ? new Promise(function(ok){ setTimeout(function(){ ok({ data: respuestaDemo(texto, !!foto) }); }, 1100); })
-    : sb.functions.invoke('jose', { body: { mensajes: hist, foto: foto ? foto.b64 : null, guia: GUIA ? { nombre: GUIAS[GUIA.id].nombre, paso: GUIA.paso + 1, de: GUIAS[GUIA.id].pasos.length, titulo: GUIAS[GUIA.id].pasos[GUIA.paso].t, texto: pasoTexto(GUIAS[GUIA.id].pasos[GUIA.paso]) } : null } });
+    : sb.functions.invoke('jose', { body: { mensajes: hist, foto: foto ? foto.b64 : null, memoria: memoriaParaJose(), guia: GUIA ? { nombre: GUIAS[GUIA.id].nombre, paso: GUIA.paso + 1, de: GUIAS[GUIA.id].pasos.length, titulo: GUIAS[GUIA.id].pasos[GUIA.paso].t, texto: pasoTexto(GUIAS[GUIA.id].pasos[GUIA.paso]) } : null } });
   pr.then(function(r){
     JOSE_OCUPADO = false;
     var d = r.data || {};
@@ -765,7 +766,8 @@ function preguntar(texto, foto, otraVez){
     if(d.quedan) QUEDAN = d.quedan;
     if(d.limite){ CHAT.push({ rol: 'sus', texto: d.que === 'fotos' ? 'Ya usaste tu diagnóstico por foto gratis de este mes 📸' : 'Ya usaste tus 5 consultas gratis de este mes 😉' }); return pintarChat(); }
     CHAT.push({ rol: 'jose', ts: Date.now(), texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' });
-    var iJ = CHAT.length - 1;
+ var iJ = CHAT.length - 1;
+    if(d.propuesta && ((d.propuesta.nuevos || []).length || (d.propuesta.cambios || []).length)) CHAT.push({ rol: 'prop', p: d.propuesta, estado: 'pendiente' });
     var mp = String(texto).toLowerCase().replace(/,/g, '.').match(/ph[^\d]{0,12}(\d(?:\.\d{1,2})?)/), mc = String(texto).toLowerCase().replace(/,/g, '.').match(/cloro[^\d]{0,12}(\d{1,2}(?:\.\d{1,2})?)/);
     if(esPago() && mp && mc && +mp[1] >= 6 && +mp[1] <= 9 && +mc[1] <= 10 && PILETA && PILETA.id) CHAT.push({ rol: 'reg', ph: +mp[1], cl: +mc[1] });
     pintarChat(true); escribirRespuesta(iJ);
@@ -1436,6 +1438,8 @@ function guardarMedicion(ph, cl){
 document.addEventListener('click', function(ev){
   if(ev.target.closest('[data-medir]')) return hojaMedicion();
   var t = ev.target.closest('[data-tabir]'); if(t) return tab(t.dataset.tabir);
+  var pr = ev.target.closest('[data-jprop]'); if(pr){ pr.disabled = true; return confirmarPropuesta(+pr.dataset.jprop); }
+  var pc = ev.target.closest('[data-jpropc]'); if(pc){ var mm0 = CHAT[+pc.dataset.jpropc]; if(mm0) mm0.estado = 'no'; pintarChat(); var inp = $('#jT'); if(inp){ inp.placeholder = 'Decime qué cambio (día, hora…)'; inp.focus(); } return; }
   var a = ev.target.closest('[data-janota]'); if(a){ var x = a.dataset.janota.split('|'); a.disabled = true; a.textContent = '✓ Anotado'; return guardarMedicion(+x[0], +x[1]); }
 });
 
@@ -1716,7 +1720,7 @@ function activarNotis(callado){
   if(e === 'instalar') return callado ? null : hojaInstalar();
   if(e === 'no') return callado ? null : toast('Este navegador no permite notificaciones');
   if(e === 'bloqueadas') return callado ? null : sheet('<h2>Las notificaciones están <em>bloqueadas</em></h2><p class="sub">Las bloqueaste para Mi pileta. Para que José te avise con la app cerrada, entrá a los ajustes del navegador (o del celular), buscá Mi pileta y permití las notificaciones.</p>');
-  if(DEMO) return toast('En la vista de muestra no se activan');
+  if(DEMO) return callado ? null : toast('En la vista de muestra no se activan');
   return Notification.requestPermission().then(function(p){
     if(p !== 'granted') return;
     return guardarSuscripcion().then(function(){ toast('¡Listo! José te avisa aunque tengas la app cerrada'); if($('#perfil.on')) verCuenta(true); });
@@ -1759,7 +1763,7 @@ function pintarTareas(){
   AVISOS.filter(function(a){ return !a.hecho; }).sort(function(a, b){ return a.cuando.localeCompare(b.cuando); }).forEach(function(a){
     var ms = new Date(a.cuando) - Date.now(), ya = ms <= 0;
     t.push('<div class="sg' + (ya ? ' sg--ya' : '') + '"><img class="sg__j" src="' + st(stAviso(a.titulo)) + '" alt=""><div class="sg__b"><small>' + (ya ? '¡Ya es hora!' : 'Recordatorio') + '</small><b>' + esc(a.titulo) + '</b>' +
-      '<span class="sg__c">' + (ya ? hora(a.cuando) : falta(ms)) + '</span><div class="sg__acc"><button class="sg__ok" data-listo="' + esc(a.id) + '">' + OK + 'Listo</button>' + (ya ? '' : '<small>' + hora(a.cuando) + '</small>') + '</div></div></div>');
+      '<span class="sg__c">' + (ya ? hora(a.cuando) : falta(ms)) + '</span>' + (a.repetir ? '<span class="sg__s">' + repTxt(a.repetir) + '</span>' : '') + '<div class="sg__acc"><button class="sg__ok" data-listo="' + esc(a.id) + '">' + OK + 'Listo</button>' + (ya ? '' : '<small>' + hora(a.cuando) + '</small>') + '</div></div></div>');
   });
   var ix = function(stk, b, s, acc){ return '<div class="sg sg--sug"><img class="sg__j" src="' + st(stk) + '" alt=""><div class="sg__b"><small>José te sugiere</small><b>' + esc(b) + '</b><span class="sg__s">' + esc(s) + '</span>' + (acc ? '<div class="sg__acc">' + acc + '</div>' : '') + '</div></div>'; };
   if(u && !inv() && dias(u.fecha) >= 6) t.push(ix('dias-5', 'Toca limpiarla', 'La última vez fue ' + hace(u.fecha), '<button class="sg__ok" data-avreg>Registrar limpieza</button>'));
@@ -1811,6 +1815,53 @@ function leerAvisos(texto){
   }
   return L;
 }
+/* ---------- José agenda avisos y rutinas desde el chat (con la suscripción) ----------
+   La función "jose" devuelve una propuesta (nuevos y cambios); acá se muestra en una tarjeta y se guarda solo si confirmás. */
+var DIA_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+function memoriaParaJose(){ var M = memAvisos(); return Object.keys(M).map(function(k){ return M[k]; }).sort(function(a, b){ return b.n - a.n; }).slice(0, 6).map(function(x){ return { t: x.t, m: x.m }; }); }
+function arIso(s){ var t = Date.parse(String(s).slice(0, 16) + ':00-03:00'); return isFinite(t) ? new Date(t).toISOString() : null; }   // "AAAA-MM-DDTHH:MM" hora argentina
+function repTxt(rep){ var r; try { r = typeof rep === 'string' ? JSON.parse(rep) : rep; } catch(e){ return ''; } if(!r || !(r.dias || []).length) return '';
+  var d = r.dias.slice().sort(), txt = d.length === 7 ? 'todos los días' : d.join() === '1,2,3,4,5' ? 'de lunes a viernes' : d.map(function(x){ return DIA_C[x]; }).join(d.length === 2 ? ' y ' : ', ');
+  return '🔁 ' + txt + ' a las ' + (r.hora || ''); }
+function proximaVez(rep, desde){
+  var r; try { r = typeof rep === 'string' ? JSON.parse(rep) : rep; } catch(e){ return null; } if(!r || !(r.dias || []).length) return null;
+  var hm = String(r.hora || '09:00').split(':'), h = +hm[0], mi = +(hm[1] || 0); desde = desde || Date.now();
+  for(var k = 0; k <= 7; k++){ var ar = new Date(desde - 3 * 3600e3 + k * 864e5), t = Date.UTC(ar.getUTCFullYear(), ar.getUTCMonth(), ar.getUTCDate(), h + 3, mi);
+    if(r.dias.indexOf(ar.getUTCDay()) >= 0 && t > desde + 6e4) return new Date(t).toISOString(); }
+  return null;
+}
+function cuandoTxt(iso){ var d = new Date(iso), h = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+  var dd = Math.round((new Date(d).setHours(0, 0, 0, 0) - hoy0) / 864e5); return (dd === 0 ? 'hoy' : dd === 1 ? 'mañana' : DN[d.getDay()].toLowerCase() + ' ' + d.getDate()) + ' a las ' + h; }
+function normalizarProp(p){
+  var N = (p.nuevos || []).map(function(x){ var rep = (x.repetir_dias || []).length ? { dias: x.repetir_dias, hora: x.repetir_hora || String(x.cuando || '').slice(11, 16) } : null;
+    var c = arIso(x.cuando); if(rep && (!c || new Date(c) < Date.now())) c = proximaVez(rep); return { titulo: cap1(String(x.titulo || 'Recordatorio')).slice(0, 80), cuando: c, rep: rep }; }).filter(function(x){ return x.cuando; });
+  var C = (p.cambios || []).map(function(x){ var a = AVISOS.find(function(y){ return y.id === x.id; }); if(!a) return null;
+    var rep = (x.repetir_dias || []).length ? { dias: x.repetir_dias, hora: x.repetir_hora || '' } : undefined;
+    return { a: a, borrar: !!x.borrar, titulo: x.titulo || null, cuando: x.cuando ? arIso(x.cuando) : null, rep: rep }; }).filter(Boolean);
+  return { N: N, C: C };
+}
+function htmlPropuesta(m, i){
+  var q = normalizarProp(m.p), filas = q.N.map(function(x){ return '<li><img src="' + st(stAviso(x.titulo)) + '" alt=""><span><b>' + esc(x.titulo) + '</b><small>' + (x.rep ? repTxt(x.rep) + ' · arranca ' + cuandoTxt(x.cuando) : cuandoTxt(x.cuando)) + '</small></span></li>'; })
+    .concat(q.C.map(function(x){ return '<li class="jprop__c"><img src="' + st(stAviso(x.a.titulo)) + '" alt=""><span><b>' + (x.borrar ? '🗑️ Borrar: ' : '✏️ ') + esc(x.titulo || x.a.titulo) + '</b><small>' + (x.borrar ? 'Lo saco de tus avisos' : (x.cuando ? 'Pasa a ' + cuandoTxt(x.cuando) : '') + (x.rep ? ' · ' + repTxt(x.rep) : '')) + '</small></span></li>'; }));
+  var hecho = m.estado === 'ok', no = m.estado === 'no';
+  return '<div class="jprop' + (hecho ? ' jprop--ok' : '') + '"><small>' + (hecho ? '✅ Agendado' : no ? 'Descartado' : 'José te propone') + '</small><ul>' + filas.join('') + '</ul>' +
+    (hecho || no ? '' : '<div class="jprop__b"><button class="btn btn--sm btn--brand" data-jprop="' + i + '">Agendar' + (filas.length > 1 ? ' todo' : '') + '</button><button class="btn btn--sm btn--ghost" data-jpropc="' + i + '">Cambiar algo</button></div>') + '</div>';
+}
+function confirmarPropuesta(i){
+  var m = CHAT[i]; if(!m || m.estado !== 'pendiente') return; var q = normalizarProp(m.p); m.estado = 'guardando';
+  var ps = q.N.map(function(x){
+    var d = { pileta: PILETA.id, titulo: x.titulo, cuando: x.cuando, origen: 'jose', repetir: x.rep ? JSON.stringify(x.rep) : null };
+    return (DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), hecho: false }, d) }) : sb.from('dp_avisos').insert(d).select().single()).then(function(r){ if(r.error) throw r.error; AVISOS.push(r.data); recordarAviso(x.titulo, Math.max(1, Math.round((new Date(x.cuando) - Date.now()) / 6e4))); });
+  }).concat(q.C.map(function(x){
+    var cambio = x.borrar ? { hecho: true } : {}; if(!x.borrar){ if(x.titulo) cambio.titulo = x.titulo; if(x.cuando){ cambio.cuando = x.cuando; cambio.push_enviado = null; } if(x.rep) cambio.repetir = JSON.stringify(x.rep); }
+    return (DEMO ? Promise.resolve({}) : sb.from('dp_avisos').update(cambio).eq('id', x.a.id)).then(function(r){ if(r.error) throw r.error; Object.assign(x.a, cambio); delete AVISADOS[x.a.id]; });
+  }));
+  Promise.all(ps).then(function(){
+    m.estado = 'ok'; if(notisEstado() === 'preguntar') activarNotis(true);
+    CHAT.push({ rol: 'jose', ts: Date.now(), texto: '¡Listo! Quedó agendado ✅ Lo ves arriba en **Lo que sigue** y te aviso en el celular cuando sea la hora. Si querés cambiar algo, decime.' });
+    guardarChat(); pintarTareas(); pintarChat(true); escribirRespuesta(CHAT.length - 1);
+  }).catch(function(e){ m.estado = 'pendiente'; toast('No se pudo guardar: ' + (e.message || e)); pintarChat(); });
+}
 function avisosDelChat(texto){
   var L = leerAvisos(texto); if(!L.length) return false;
   var hora = function(m){ return new Date(Date.now() + m * 6e4).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
@@ -1819,12 +1870,11 @@ function avisosDelChat(texto){
     CHAT.push({ rol: 'sus', texto: 'Que José te programe los avisos' });
     pintarChat(true); escribirRespuesta(CHAT.length - 2); return true;
   }
-  JOSE_OCUPADO = true; pintarChat(true);
-  Promise.all(L.map(function(a){ return crearAviso(a.t, a.m, 'jose'); })).then(function(){
-    JOSE_OCUPADO = false;
-    CHAT.push({ rol: 'jose', ts: Date.now(), texto: (L.length > 1 ? '¡Listo! Te programé ' + L.length + ' avisos ✅' : '¡Listo! Te lo programé ✅') + '\n\n' + L.map(function(a){ return '- **' + a.t + '**: a las ' + hora(a.m) + ' (' + falta(a.m * 6e4) + ')'; }).join('\n') + '\n\nTe aviso con una burbujita y en el celular. Los ves en **Lo que sigue**, arriba de todo.' });
-    pintarChat(true); escribirRespuesta(CHAT.length - 1);
-  }).catch(function(e){ JOSE_OCUPADO = false; CHAT.push({ rol: 'jose', texto: 'Uy, no pude guardarlo 😕 Probá de nuevo en un rato.' }); pintarChat(); });
+  // Con la suscripción: José lo propone en una tarjeta y se agenda cuando confirmás
+  var aIso = function(m){ return new Date(Date.now() - 3 * 3600e3 + m * 6e4).toISOString().slice(0, 16); };
+  CHAT.push({ rol: 'jose', ts: Date.now(), texto: (L.length > 1 ? 'Dale, te armo estos ' + L.length + ' avisos 👇' : 'Dale 👇') + ' ¿Los agendo así? Si querés otro horario, decime.' });
+  CHAT.push({ rol: 'prop', estado: 'pendiente', p: { nuevos: L.map(function(a){ return { titulo: a.t, cuando: aIso(a.m) }; }) } });
+  pintarChat(true); escribirRespuesta(CHAT.length - 2);
   return true;
 }
 // Después de registrar una limpieza, José ofrece los avisos que solés usar (o los de siempre)
@@ -1867,8 +1917,10 @@ function formRecordatorio(ini){
 }
 function avisoListo(id){
   var a = AVISOS.find(function(x){ return x.id === id; }); if(!a) return;
-  (DEMO ? Promise.resolve({}) : sb.from('dp_avisos').update({ hecho: true }).eq('id', id)).then(function(r){
-    if(r.error) throw r.error; a.hecho = true; pintarTareas(); toast('¡Bien ahí!');
+  var sig = proximaVez(a.repetir, Math.max(Date.now(), new Date(a.cuando).getTime()));   // si se repite, pasa a la próxima vez
+  var cambio = sig ? { cuando: sig, push_enviado: null } : { hecho: true };
+  (DEMO ? Promise.resolve({}) : sb.from('dp_avisos').update(cambio).eq('id', id)).then(function(r){
+    if(r.error) throw r.error; if(sig){ a.cuando = sig; delete AVISADOS[id]; } else a.hecho = true; pintarTareas(); toast(sig ? '¡Bien ahí! Te aviso la próxima: ' + cuandoTxt(sig) : '¡Bien ahí!');
   }).catch(function(e){ toast(e.message || 'No se pudo'); });
 }
 
