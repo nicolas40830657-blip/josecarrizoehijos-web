@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221448">
+<link rel="manifest" href="manifest.webmanifest?v=202612221502">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221448">
-<link rel="stylesheet" href="css/duenos.css?v=202612221448">
+<link rel="stylesheet" href="css/app.css?v=202612221502">
+<link rel="stylesheet" href="css/duenos.css?v=202612221502">
 </head>
 <body>
-<script src="js/splash.js?v=202612221448" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221502" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221448"></script>
+<script src="js/comun.js?v=202612221502"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -404,6 +404,7 @@ function hayAlgoAbierto(){ return $('#jpanel').classList.contains('on') || $('#h
 function globo(m){
   if(globoOff && !(m && m.p >= 100)) return;
   if(!m) m = elegirMensaje(); if(typeof m === 'string') m = { t: m, p: 50 };
+  if(!m || m.p < 90) return;   // José en burbujita solo para lo urgente: avisos vencidos, la oferta al limpiar, el me gusta
   // Con el chat (o cualquier otra cosa) abierta, José no interrumpe: lo urgente espera a que cierres
   if(hayAlgoAbierto()){ if(m.p >= 100) GLOBO_PENDIENTE = m; return; }
   // En el plan gratis José solo saluda y avisa lo que vos mismo programaste; el seguimiento es con la suscripción
@@ -423,15 +424,13 @@ $('#globoX').onclick = function(){ globoOff = true; cerrarGlobo(); };
 function arrancarGlobos(){
   traerClima();
   var primera = true; try { primera = !localStorage.getItem('dp_bienvenida'); localStorage.setItem('dp_bienvenida', '1'); } catch(e){}
+  // La primera vez: el recorrido corto (termina en instalar la app y activar los avisos).
+  // Después José solo aparece si hay algo urgente; lo demás lo cuenta el banner de arriba.
   setTimeout(function(){
-    if(primera) return globo({ k: 'hola', p: 95, dur: 5500, libre: true, t: '¡Hola' + (NOMBRE ? ', ' + NOMBRE : '') + '! Soy José 👋 Tocame cuando quieras: te ayudo con tu pileta.',
-      acc: [{ l: 'Mandar una foto', f: function(){ abrirJose({ foto: true }); } }, { l: 'Preguntar algo', f: function(){ abrirJose(); } }] });
-    if(esPago()){ var m = elegirMensaje(); if(m.p >= 60) globo(m); return; }
-    // Gratis: una vez por día, una muestra de lo que haría José si te siguiera la pileta
-    var k = 'dp_muestra_' + hoy(); var ya = false; try { ya = !!localStorage.getItem(k); localStorage.setItem(k, '1'); } catch(e){}
-    var mm = mensajes().filter(function(x){ return x.p >= 60 && x.p < 100; })[0];
-    if(!ya && mm) globo({ k: 'muestra', p: 60, libre: true, dur: 6500, t: mm.t.split('. ')[0] + '. Con la suscripción te aviso esto solo y te digo qué hacer 💙', acc: [{ l: 'Suscribirme', f: function(){ hojaSuscripcion('José te sigue la pileta', 'Te aviso cuándo limpiar, medir y qué poner, y te propongo recordatorios para que no se te pase nada.'); } }] });
-  }, primera ? 1800 : 3000);
+    var tourHecho = false; try { tourHecho = !!localStorage.getItem('dp_tour'); } catch(e){}
+    if(primera && PILETA && PILETA.id && !tourHecho){ try { localStorage.setItem('dp_tour', '1'); } catch(e){} return verTour(0, TOUR_INICIO); }
+    var m = elegirMensaje(); if(m && m.p >= 90) globo(m);
+  }, primera ? 1200 : 3000);
 }
 
 // Lo que José hace por vos desde la burbujita
@@ -952,7 +951,7 @@ function cambiarModo(){
         var d = r.data || {}; if(d.ok && !d.igual) toast('Tu suscripción pasa a ' + peso(d.monto) + ' por mes desde el próximo cobro');
         sb.rpc('dp_mi_plan').then(function(x){ if(x.data){ PLAN = x.data; pintar(); } });
       });
-      setTimeout(function(){ globo(a === 'invierno' ? TIPS_INV[0] : 'Arrancamos la temporada. Medí pH y cloro y contame cómo está el agua.'); }, 800);
+      setTimeout(function(){ globo({ p: 95, t: a === 'invierno' ? TIPS_INV[0] : 'Arrancamos la temporada. Medí pH y cloro y contame cómo está el agua.', libre: true }); }, 800);
     }).catch(function(e){ toast('No se pudo cambiar: ' + (e.message || e)); });
   };
 }
@@ -989,7 +988,7 @@ function formPileta(nueva){
     pr.then(function(r){
       if(r.error) throw r.error;
       PILETA = r.data; NOMBRE = PILETA.titular || NOMBRE; cerrarSheet(); mostrar();
-      if(nueva) setTimeout(function(){ globo('¡Bienvenido' + (NOMBRE ? ', ' + NOMBRE : '') + '! Subí una foto de tu pileta y registrá lo que hiciste la última vez.'); }, 700);
+      if(nueva) setTimeout(function(){ var ya = false; try { ya = !!localStorage.getItem('dp_tour'); localStorage.setItem('dp_tour', '1'); } catch(e){} if(!ya) verTour(0, TOUR_INICIO); }, 700);
     }).catch(function(e){ toast('No se pudo guardar: ' + (e.message || e)); });
   };
 }
@@ -1127,6 +1126,7 @@ function verCuenta(yaAbierta){
       return '<div class="sug"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><b>' + EQUIPO[x[0]] + '</b><p>' + x[1] + '</p><button class="pill" data-tengo="' + x[0] + '">Ya lo tengo</button></div>'; }).join('') + '</div>' : '') +
     '<div class="sec-h"><h2>Productos para tener en casa</h2></div><div class="desl">' + BASICOS.map(function(b){ return '<div class="prod"><span class="prod__ic">' + IC2.frasco + '</span><b>' + b + '</b></div>'; }).join('') + '</div>' +
       '<a class="btn btn--wa btn--sm" style="width:100%;margin-top:4px" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Quería consultar por productos para mi pileta.') + '">Consultar a José Carrizo e Hijos por WhatsApp</a>' +
+    '<div class="sec-h"><h2>Avisos en el celular</h2></div><div class="card notis">' + filaNotis() + '</div>' +
     '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>';
   pintarAvatar($('#pfAv'));
   if(p.foto) urlsFotos([p.foto]).then(function(l){ var c = $('.pf__cab'); if(c && l[0]){ c.style.setProperty('--foto', 'url("' + new URL(l[0], location.href).href + '")'); c.classList.add('con-foto'); } });
@@ -1691,6 +1691,56 @@ function pintarLimpiezas(){
   $$('#ult > .card').forEach(function(x){ obsCarr.observe(x); });
 }
 
+/* ---------- Notificaciones con la app cerrada (Web Push) ----------
+   El service worker (sw.js) muestra la notificación. La función "push" del servidor, llamada por un cron cada minuto,
+   manda los avisos vencidos al dueño y a la familia que tiene "Avisos" prendido. En iPhone funciona con la app instalada. */
+var PUSH_PUB = 'BAh06Re5-Xv1Zl4tnshZY6FgnQZKHGGP2CwrUCZvHGMIb88XHccyID2zTWNqcOzzA4cwfWxRY9UsUDVOcKSBvhc';
+var ES_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent), INSTALADA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+var SW = null;
+if('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').then(function(r){ SW = r; if(notisEstado() === 'activas') guardarSuscripcion(); }).catch(function(){});
+function notisEstado(){
+  if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return ES_IOS && !INSTALADA ? 'instalar' : 'no';
+  return Notification.permission === 'granted' ? 'activas' : Notification.permission === 'denied' ? 'bloqueadas' : 'preguntar';
+}
+function b64u(s){ s = (s + '===='.slice(s.length % 4)).replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s), a = new Uint8Array(r.length); for(var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+function guardarSuscripcion(){
+  if(DEMO || !USR) return Promise.resolve();
+  return (SW ? Promise.resolve(SW) : navigator.serviceWorker.ready).then(function(reg){
+    return reg.pushManager.getSubscription().then(function(s){ return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(PUSH_PUB) }); });
+  }).then(function(s){ var j = s.toJSON(); return sb.from('dp_push').upsert({ endpoint: j.endpoint, usuario: USR.id, p256dh: j.keys.p256dh, auth: j.keys.auth }); });
+}
+function activarNotis(callado){
+  var e = notisEstado();
+  if(e === 'instalar') return callado ? null : hojaInstalar();
+  if(e === 'no') return callado ? null : toast('Este navegador no permite notificaciones');
+  if(e === 'bloqueadas') return callado ? null : sheet('<h2>Las notificaciones están <em>bloqueadas</em></h2><p class="sub">Las bloqueaste para Mi pileta. Para que José te avise con la app cerrada, entrá a los ajustes del navegador (o del celular), buscá Mi pileta y permití las notificaciones.</p>');
+  if(DEMO) return toast('En la vista de muestra no se activan');
+  return Notification.requestPermission().then(function(p){
+    if(p !== 'granted') return;
+    return guardarSuscripcion().then(function(){ toast('¡Listo! José te avisa aunque tengas la app cerrada'); if($('#perfil.on')) verCuenta(true); });
+  }).catch(function(){ toast('No se pudieron activar'); });
+}
+function probarNotis(){
+  if(DEMO) return toast('En la vista de muestra no se mandan');
+  guardarSuscripcion().then(function(){ return sb.functions.invoke('push', { body: { accion: 'prueba' } }); })
+    .then(function(r){ toast(r.data && r.data.ok ? 'Te mandé una de prueba 📲' : 'No pude mandarla'); }).catch(function(){ toast('No pude mandarla'); });
+}
+function filaNotis(){
+  var e = notisEstado();
+  return '<img src="' + st('r-bomba') + '" alt=""><div><b>' + (e === 'activas' ? 'Activadas ✅' : e === 'bloqueadas' ? 'Bloqueadas' : e === 'instalar' ? 'Primero instalá la app' : e === 'no' ? 'No disponibles acá' : 'Desactivadas') + '</b><p>' +
+    (e === 'activas' ? 'José te avisa los recordatorios aunque tengas la app cerrada.' : 'Así José te avisa los recordatorios aunque tengas la app cerrada.') + '</p>' +
+    (e === 'activas' ? '<button class="pill" data-notiprueba>Mandarme una de prueba</button>' : e === 'no' ? '' : '<button class="pill pill--brand" data-notiact>' + (e === 'instalar' ? 'Cómo instalarla' : 'Activar') + '</button>') + '</div>';
+}
+// Instalar la app: en Android con el botón del navegador; en iPhone, con Compartir → Agregar a inicio
+var PEDIR_INSTALAR = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); PEDIR_INSTALAR = e; });
+function hojaInstalar(){
+  if(INSTALADA) return toast('Ya la tenés instalada 👌');
+  if(PEDIR_INSTALAR){ PEDIR_INSTALAR.prompt(); PEDIR_INSTALAR.userChoice.then(function(){ PEDIR_INSTALAR = null; }); return; }
+  sheet('<div class="tour"><img class="tour__j" src="' + st('b-anio') + '" alt=""><h2>Tené a José <em>a mano</em></h2>' +
+    (ES_IOS ? '<ol class="inst"><li>Tocá <b>Compartir</b> <span class="inst__ic">⬆️</span> abajo en Safari.</li><li>Elegí <b>Agregar a inicio</b>.</li><li>Abrí Mi pileta desde el ícono y activá los avisos.</li></ol><p class="sub">En iPhone, las notificaciones funcionan con la app instalada.</p>'
+      : '<ol class="inst"><li>Tocá el menú <b>⋮</b> del navegador.</li><li>Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li><li>Abrila desde el ícono.</li></ol>') + '</div>');
+}
 /* ---------- Lo que sigue y recordatorios ---------- */
 var AVISADOS = {};
 function falta(ms){
@@ -1722,7 +1772,6 @@ function revisarAvisos(){
     AVISADOS[a.id] = 1;
     globoOff = false; globo(mensajes().find(function(x){ return x.k === 'av' + a.id; }));
     try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
-    try { if(window.Notification && Notification.permission === 'granted') new Notification('José Carrizo', { body: 'Ya es hora: ' + a.titulo, icon: 'img/icono-192.png' }); } catch(e){}
   });
   pintarTareas();
 }
@@ -1808,7 +1857,7 @@ function formRecordatorio(ini){
     if(!esPago() && AVISOS.filter(function(a){ return !a.hecho; }).length >= 1) return hojaSuscripcion('Avisos con José', 'En el plan gratis tenés 1 recordatorio a la vez. Con la suscripción, todos los que quieras: le pedís a José "avisame que apague la bomba en 2 horas", él te los programa, se acuerda de los que usás y te los ofrece cuando limpiás.');
     var titulo = $('#recT').value.trim() || sel.t;
     var d = { pileta: PILETA.id, titulo: titulo, cuando: new Date(Date.now() + sel.m * 6e4).toISOString() };
-    try { if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch(e){}
+    if(notisEstado() === 'preguntar') activarNotis(true);
     var pr = DEMO ? Promise.resolve({ data: Object.assign({ id: uid(), hecho: false }, d) }) : sb.from('dp_avisos').insert(d).select().single();
     pr.then(function(r){ if(r.error) throw r.error; AVISOS.push(r.data); recordarAviso(titulo, sel.m); cerrarSheet(); pintarTareas(); toast('Te aviso ' + falta(sel.m * 6e4)); })
       .catch(function(e){ toast('No se pudo guardar: ' + (e.message || e)); });
@@ -1847,7 +1896,7 @@ function pintarPlan(){
       '<div class="plan__c"><span class="plan__tag">Plan gratis</span><h3>José Carrizo<br><span class="et">hace por vos</span></h3>' +
       '<p class="plan__p"><b>' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + '</b> por mes' + (inv() ? ' en invierno' : '') + '<small>Lo mismo que una visita de mantenimiento</small></p>' +
       '<div class="plan__chips">' + ben.map(function(x){ return '<span>' + OK + x + '</span>'; }).join('') + '</div>' +
-      '<button class="btn" id="suscribir">Suscribirme</button></div>';
+      '<div class="plan__bts"><button class="btn" id="suscribir">Suscribirme</button><button class="plan__ver" data-tourini>Conocé la app</button></div></div>';
   } else {
     $('#plan').className = 'plan plan--activo';
     $('#plan').innerHTML = '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div>' +
@@ -1870,13 +1919,34 @@ var TOUR = [
   { st: 'invierno2', t: 'Modo invierno', d: 'Cuando la tapás, la suscripción baja a la mitad y José te acompaña con la invernada.', f: function(){ cambiarModo(); } },
   { st: 'b-familia', t: 'Tu familia', d: 'Sumá hasta 5 personas para que cuiden la pileta cuando no estás.', f: function(){ invitarFamiliar(); } }
 ];
-function verTour(i){
-  i = i || 0; var x = TOUR[i];
+// Recorrido de la primera vez (para todos): 5 cosas y al final instalar la app y activar los avisos
+var TOUR_INICIO = [
+  { st: 'saluda', t: '¡Hola! Soy José', d: 'Más de 30 años de piletero, ahora en tu celular. Te muestro en un minuto cómo te ayudo con tu pileta.' },
+  { st: 'b-chat', t: 'Hablame cuando quieras', d: 'Mantené apretado el botón del medio y preguntame lo que sea, o mandame una foto del agua y te digo qué tiene.', f: function(){ abrirJose(); } },
+  { st: 'b-calcula', t: 'Anotá lo que hacés', d: 'Cada vez que la limpiás o le ponés algo, tocá "Registrar". Con eso te sigo la pileta y te aviso qué falta.', f: function(){ formRegistro(); } },
+  { st: 'r-canilla', t: 'Te aviso a tiempo', d: '¿Dejaste la canilla abierta o la bomba prendida? Decime en cuánto y te aviso. Lo ves arriba, en "Lo que sigue".', f: function(){ formRecordatorio(); } },
+  { st: 'b-historias', t: 'Mirá otras piletas', d: 'Tirá hacia abajo en cualquier pantalla para ver las historias: las mías, con el clima y consejos, y las de otros dueños.', f: function(){ historiasAbrir(true); } },
+  { st: 'b-anio', t: 'Último paso', d: 'Instalá la app y activá los avisos, así te llegan aunque tengas el celular guardado.', fin: true }
+];
+function verTour(i, lista){
+  i = i || 0; lista = lista || TOUR; var TOUR_ = lista, x = lista[i];
+  if(x.fin){
+    var e = notisEstado();
+    sheet('<div class="tour"><div class="tour__bar">' + lista.map(function(){ return '<i class="on"></i>'; }).join('') + '</div><img class="tour__j" src="' + st(x.st) + '" alt=""><h2>' + x.t + '</h2><p class="sub">' + x.d + '</p>' +
+      '<div class="btns">' + (INSTALADA ? '' : '<button class="btn btn--ghost" id="tourInst">📲 Instalar la app</button>') +
+      (e === 'activas' ? '<p class="muted" style="margin:0">✅ Los avisos ya están activados</p>' : e === 'no' ? '' : '<button class="btn btn--brand" id="tourNoti">🔔 Activar los avisos</button>') +
+      '<button class="btn btn--ghost" id="tourFin">Empezar a usar la app</button></div></div>');
+    if($('#tourInst')) $('#tourInst').onclick = hojaInstalar;
+    if($('#tourNoti')) $('#tourNoti').onclick = function(){ cerrarSheet(); activarNotis(); };
+    $('#tourFin').onclick = function(){ cerrarSheet(); };
+    return;
+  }
+  var TOUR = TOUR_;
   sheet('<div class="tour"><div class="tour__bar">' + TOUR.map(function(_, k){ return '<i' + (k <= i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
     '<img class="tour__j" src="' + st(x.st) + '" alt=""><small>' + (i + 1) + ' de ' + TOUR.length + '</small><h2>' + x.t + '</h2><p class="sub">' + x.d + '</p>' +
-    '<div class="btns"><button class="btn btn--brand" id="tourIr">Probarlo</button><button class="btn btn--ghost" id="tourSig">' + (i < TOUR.length - 1 ? 'Siguiente' : 'Terminar') + '</button></div></div>');
-  $('#tourIr').onclick = function(){ cerrarSheet(); setTimeout(x.f, 250); };
-  $('#tourSig').onclick = function(){ if(i < TOUR.length - 1) verTour(i + 1); else cerrarSheet(); };
+    '<div class="btns">' + (x.f ? '<button class="btn btn--brand" id="tourIr">Probarlo</button>' : '') + '<button class="btn ' + (x.f ? 'btn--ghost' : 'btn--brand') + '" id="tourSig">' + (i < TOUR.length - 1 ? 'Siguiente' : 'Terminar') + '</button></div></div>');
+  if($('#tourIr')) $('#tourIr').onclick = function(){ cerrarSheet(); setTimeout(x.f, 250); };
+  $('#tourSig').onclick = function(){ if(i < TOUR.length - 1) verTour(i + 1, lista); else cerrarSheet(); };
 }
 
 /* ---------- Clima del banner ---------- */
@@ -2802,6 +2872,9 @@ document.addEventListener('click', function(e){
   if(e.target.closest('#climaSus')) return hojaSuscripcion('El clima con José', 'José mira el pronóstico de tu zona y te avisa qué hacer: no poner cloro antes de la lluvia, filtrar más con calor, tapar con viento.');
   if((x = e.target.closest('[data-fh]'))) return verFotoGrande(+x.dataset.fh);
   if(e.target.closest('[data-vguia]')) return empezarGuia('verde');
+  if(e.target.closest('[data-notiact]')) return activarNotis();
+  if(e.target.closest('[data-tourini]')) return verTour(0, TOUR_INICIO);
+  if(e.target.closest('[data-notiprueba]')) return probarNotis();
   if(e.target.closest('[data-exsus]')) return hojaSuscripcion('Los extras de José', 'Clarificador, alguicida, gel para el skimmer y floculante: cuándo conviene cada uno y cómo usarlo en tu pileta, sin mezclar nada.');
   if((x = e.target.closest('#v-videoteca [data-vplay]'))){ var pp = x.dataset.vplay.split('|'); return abrirVideo(pp[0], pp[1]); }
   if(e.target.closest('[data-hmia]')){ var m = misHistorias(); return m.length ? abrirHistorias(m, true) : nuevaHistoria(); }
@@ -2855,6 +2928,7 @@ function cargar(){
 function atajos(){ volverDeMP(); if(!PILETA || !PILETA.id) return; if(/[?&]jose=1/.test(location.search)) abrirJose(); else if(/[?&]registrar=1/.test(location.search)) formRegistro(); }
 function entrar(user){
   USR = user;
+  if(notisEstado() === 'activas') setTimeout(function(){ guardarSuscripcion().catch(function(){}); }, 1500);
   sb.rpc('dp_aceptar_invitaciones').then(function(r){ if(r.data > 0) setTimeout(function(){ toast('¡Ya estás conectado a la pileta de tu familia!'); }, 2500); }, function(){}).then(cargar).then(function(){ mostrar(); arrancarGlobos(); atajos(); })
     .catch(function(e){ toast('No se pudo cargar: ' + (e.message || e)); });
 }
