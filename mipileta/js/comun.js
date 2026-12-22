@@ -38,7 +38,7 @@ function toast(t){ var e = $('#toast'); e.textContent = t; e.classList.add('on')
 
 /* ---------- Hoja inferior ---------- */
 function sheet(html){
-  var s = $('#sheet'); $('#sheetBody').innerHTML = '<i class="grab"></i>' + html;
+  var s = $('#sheet'); s.classList.remove('sheet--plan'); $('#sheetBody').innerHTML = '<i class="grab"></i>' + html;
   s.classList.add('on'); document.body.style.overflow = 'hidden';
   var p = $('.sheet__p', s); p.scrollTop = 0;
 }

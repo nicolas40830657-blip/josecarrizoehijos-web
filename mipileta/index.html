@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221149">
+<link rel="manifest" href="manifest.webmanifest?v=202612221206">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221149">
-<link rel="stylesheet" href="css/duenos.css?v=202612221149">
+<link rel="stylesheet" href="css/app.css?v=202612221206">
+<link rel="stylesheet" href="css/duenos.css?v=202612221206">
 </head>
 <body>
-<script src="js/splash.js?v=202612221149" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221206" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -110,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221149"></script>
+<script src="js/comun.js?v=202612221206"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -204,12 +204,41 @@ function hojaSuscripcion(titulo, texto){
     '</div><div class="btns"><button class="btn btn--brand" id="suscribir">Suscribirme</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
 }
 
+/* ---------- Suscripción: todo lo que incluye, antes de ir a Mercado Pago ---------- */
+var BENEFICIOS = [
+  ['💬', 'José, sin límite', 'Preguntale lo que quieras, cuando quieras. Te guía paso a paso, con cantidades para tus m³.'],
+  ['📸', 'Diagnóstico por foto', 'Le mandás una foto del agua y te dice qué tiene y cómo dejarla cristalina. Sin límite.'],
+  ['🧭', 'El camino de José', 'Aprendé Los 12 pasos del piletero practicando en tu pileta, de a uno, hasta que te salga solo.'],
+  ['🎬', 'Los 12 pasos y la videoteca', 'Todos los videos de José Carrizo e Hijos, y lo que vayamos sumando.'],
+  ['🧪', 'José calcula tu agua', 'Con tu última medición, el clima y lo que le pusiste, sabe cómo está el pH y el cloro hoy.'],
+  ['🔔', 'Avisos que piensan por vos', 'Cuándo medir, cuándo limpiar, si va a llover, si se te acaba el cloro. José te avisa.'],
+  ['📈', 'Todo tu año, guardado', 'Historial completo y gráficos de la química del agua y de los productos.'],
+  ['👨‍👩‍👧', 'Toda la familia', 'Hasta 5 personas cuidando la misma pileta, con todas las funciones.'],
+  ['📲', 'Historias sin límite', 'Compartí cómo quedó tu pileta con la comunidad.']
+];
+function hojaPlanCompleto(){
+  if($('#jpanel').classList.contains('on')) cerrarJose();
+  var invNow = inv();
+  sheet('<div class="pc">' +
+    '<div class="pc__top"><span class="sug__j pc__j"><img src="' + JOSE_IMG + '" alt=""></span><small class="rg-k">Suscripción Mi pileta</small>' +
+    '<h2 class="pc__h">José Carrizo<br><span class="et">hace por vos</span></h2>' +
+    '<p class="pc__s">Un piletero de más de 30 años en tu bolsillo, por lo que sale una visita.</p></div>' +
+    '<div class="pc__precios">' +
+      '<div class="pc__p' + (invNow ? '' : ' on') + '"><small>☀️ Temporada</small><b>' + peso(PRECIO.verano) + '</b><span>por mes</span></div>' +
+      '<div class="pc__p' + (invNow ? ' on' : '') + '"><small>❄️ Modo invierno</small><b>' + peso(PRECIO.invierno) + '</b><span>la mitad, mientras está tapada</span></div>' +
+    '</div>' +
+    '<div class="pc__l">' + BENEFICIOS.map(function(b, i){ return '<div class="pc__i" style="--i:' + i + '"><span class="pc__ic">' + b[0] + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
+    '<p class="pc__nota">Cuando pasás tu pileta a modo invierno, la suscripción baja sola a ' + peso(PRECIO.invierno) + ' desde el próximo cobro. Cancelás cuando quieras desde Mercado Pago.</p>' +
+    '<div class="pc__bts"><button class="btn pc__mp" id="mpIr">Suscribirme con Mercado Pago · ' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + '</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div></div>');
+  $('#sheet').classList.add('sheet--plan');
+}
+
 /* ---------- Suscripción con Mercado Pago ---------- */
 var PLAN_LINK = { verano: 'https://mpago.la/1Weeum4', invierno: '' };
 function suscribirme(){
   var plan = inv() ? 'invierno' : 'verano';
   if(DEMO) return toast('En la app de verdad esto abre Mercado Pago');
-  var b = $('#suscribir'); if(b){ b.disabled = true; b.textContent = 'Abriendo Mercado Pago…'; }
+  var b = $('#mpIr'); if(b){ b.disabled = true; b.textContent = 'Abriendo Mercado Pago…'; }
   sb.functions.invoke('mp-suscribir', { body: { accion: 'crear', plan: plan } }).then(function(r){
     var d = r.data || {};
     if(d.link){ location.href = d.link; return; }
@@ -219,7 +248,7 @@ function suscribirme(){
       return;
     }
     throw new Error(d.detalle || d.error || 'sin respuesta');
-  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = 'Suscribirme'; } toast('No se pudo abrir Mercado Pago. Probá de nuevo.'); console.warn(e); });
+  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = 'Suscribirme con Mercado Pago'; } toast('No se pudo abrir Mercado Pago. Probá de nuevo.'); console.warn(e); });
 }
 // Al volver de Mercado Pago (?suscripto=1) se consulta el estado y se activa el plan
 function volverDeMP(){
@@ -2011,7 +2040,8 @@ document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
   var cp = e.target.closest('[data-comp]'); if(cp) return compartirFoto(cp.dataset.comp);
   if(e.target.closest('#camBtn,#camBtn2')) return cambiarPortada();
-  if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return suscribirme();
+  if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return hojaPlanCompleto();
+  if(e.target.closest('#mpIr')) return suscribirme();
   if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
   var lb = e.target.closest('[data-listo]'); if(lb) return avisoListo(lb.dataset.listo);
   var x;
