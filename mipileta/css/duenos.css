@@ -931,11 +931,8 @@ body.jose-on .voz{bottom:auto;top:calc(env(safe-area-inset-top) + 16px)}
 .cm-hoja{text-align:left}
 .rg-jose{display:block;height:110px;margin:0 auto 4px}
 
-/* Arriba de todo, el celular (Safari de iOS) toma el color del fondo para la barra de estado: azul marino, no blanco */
-html,body{background:#041437}
-.scr{background-color:#041437}
-.scr>main.wrap{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);min-height:100vh}
-body.modo-vt .scr,body.modo-vt .scr>main.wrap{background:#050D22;box-shadow:0 0 0 100vmax #050D22}
+/* Arriba de todo, el celular toma el color de la página para la barra de estado: azul marino */
+html{background:#041437}
 /* Avisos: letra un poco más chica y José reaccionando a los días sin limpiar */
 .av-t{font-size:clamp(32px,9.6vw,42px);max-width:62%;position:relative;z-index:1}
 .av-jose{position:absolute;right:2px;top:4px;height:172px;max-width:44%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 10px 16px rgba(7,27,69,.25));pointer-events:none}
