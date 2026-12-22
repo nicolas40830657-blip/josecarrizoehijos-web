@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612212301">
+<link rel="manifest" href="manifest.webmanifest?v=202612221149">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612212301">
-<link rel="stylesheet" href="css/duenos.css?v=202612212301">
+<link rel="stylesheet" href="css/app.css?v=202612221149">
+<link rel="stylesheet" href="css/duenos.css?v=202612221149">
 </head>
 <body>
-<script src="js/splash.js?v=202612212301" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221149" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -110,7 +110,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612212301"></script>
+<script src="js/comun.js?v=202612221149"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -202,6 +202,39 @@ function hojaSuscripcion(titulo, texto){
     '<p class="sub">' + texto + '</p><div class="desl ben" style="margin:0 -18px 14px;padding:0 18px">' +
     ['José te guía paso a paso', 'Recordatorios y avisos automáticos', 'Historial completo del año', 'Diagnóstico por foto sin límite', 'Los 12 pasos y la videoteca', 'Historias sin límite'].map(function(t){ return '<span class="ben__i ben__i--claro">' + OK + t + '</span>'; }).join('') +
     '</div><div class="btns"><button class="btn btn--brand" id="suscribir">Suscribirme</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
+}
+
+/* ---------- Suscripción con Mercado Pago ---------- */
+var PLAN_LINK = { verano: 'https://mpago.la/1Weeum4', invierno: '' };
+function suscribirme(){
+  var plan = inv() ? 'invierno' : 'verano';
+  if(DEMO) return toast('En la app de verdad esto abre Mercado Pago');
+  var b = $('#suscribir'); if(b){ b.disabled = true; b.textContent = 'Abriendo Mercado Pago…'; }
+  sb.functions.invoke('mp-suscribir', { body: { accion: 'crear', plan: plan } }).then(function(r){
+    var d = r.data || {};
+    if(d.link){ location.href = d.link; return; }
+    var l = PLAN_LINK[plan] || PLAN_LINK.verano;
+    if(d.sin_token && l){
+      sheet('<h2>Suscribite con <em>Mercado Pago</em></h2><p class="sub">Para que se active en tu cuenta, usá el mismo mail con el que entrás a la app: <b>' + esc(USR.email || '') + '</b>.</p><div class="btns"><a class="btn btn--brand" href="' + l + '" target="_blank" rel="noopener">Ir a Mercado Pago</a><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
+      return;
+    }
+    throw new Error(d.detalle || d.error || 'sin respuesta');
+  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = 'Suscribirme'; } toast('No se pudo abrir Mercado Pago. Probá de nuevo.'); console.warn(e); });
+}
+// Al volver de Mercado Pago (?suscripto=1) se consulta el estado y se activa el plan
+function volverDeMP(){
+  if(DEMO || !/[?&]suscripto=1/.test(location.search)) return;
+  history.replaceState(null, '', location.pathname);
+  toast('Confirmando tu suscripción…');
+  var intento = function(n){
+    sb.functions.invoke('mp-suscribir', { body: { accion: 'estado' } }).then(function(r){
+      var d = r.data || {};
+      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; pintar(); return globo({ t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6000, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }
+      if(n < 4) return setTimeout(function(){ intento(n + 1); }, 4000);
+      toast('Mercado Pago todavía está procesando el pago. En unos minutos se activa solo.');
+    });
+  };
+  intento(0);
 }
 
 /* ---------- José Carrizo: burbujitas ---------- */
@@ -556,6 +589,11 @@ function cambiarModo(){
       if(r.error) throw r.error;
       Object.assign(PILETA, cambio); cerrarSheet(); pintar();
       toast(a === 'invierno' ? 'Listo: tu pileta está en modo invierno' : 'Listo: volviste al modo verano');
+      // Si está suscripto con Mercado Pago, se cambia el monto desde el próximo cobro
+      if(!DEMO && esPago()) sb.functions.invoke('mp-suscribir', { body: { accion: 'cambiar', plan: a } }).then(function(r){
+        var d = r.data || {}; if(d.ok && !d.igual) toast('Tu suscripción pasa a ' + peso(d.monto) + ' por mes desde el próximo cobro');
+        sb.rpc('dp_mi_plan').then(function(x){ if(x.data){ PLAN = x.data; pintar(); } });
+      });
       setTimeout(function(){ globo(a === 'invierno' ? TIPS_INV[0] : 'Arrancamos la temporada. Medí pH y cloro y contame cómo está el agua.'); }, 800);
     }).catch(function(e){ toast('No se pudo cambiar: ' + (e.message || e)); });
   };
@@ -1973,7 +2011,7 @@ document.addEventListener('click', function(e){
   var b = e.target.closest('[data-tab]'); if(b) return tab(b.dataset.tab);
   var cp = e.target.closest('[data-comp]'); if(cp) return compartirFoto(cp.dataset.comp);
   if(e.target.closest('#camBtn,#camBtn2')) return cambiarPortada();
-  if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return toast('Muy pronto: suscripción con Mercado Pago');
+  if(e.target.closest('#suscribir') || e.target.closest('[data-jsus]')) return suscribirme();
   if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
   var lb = e.target.closest('[data-listo]'); if(lb) return avisoListo(lb.dataset.listo);
   var x;
@@ -2032,7 +2070,7 @@ function cargar(){
     ]).then(function(r2){ REGS = r2[0].data || []; AVISOS = r2[1].data || []; HIST = r2[2].data || []; return cargarCamino(); });
   });
 }
-function atajos(){ if(!PILETA || !PILETA.id) return; if(/[?&]jose=1/.test(location.search)) abrirJose(); else if(/[?&]registrar=1/.test(location.search)) formRegistro(); }
+function atajos(){ volverDeMP(); if(!PILETA || !PILETA.id) return; if(/[?&]jose=1/.test(location.search)) abrirJose(); else if(/[?&]registrar=1/.test(location.search)) formRegistro(); }
 function entrar(user){
   USR = user;
   sb.rpc('dp_aceptar_invitaciones').then(function(r){ if(r.data > 0) setTimeout(function(){ toast('¡Ya estás conectado a la pileta de tu familia!'); }, 2500); }, function(){}).then(cargar).then(function(){ mostrar(); arrancarGlobos(); atajos(); })
