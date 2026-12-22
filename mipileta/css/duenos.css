@@ -960,3 +960,11 @@ body.hist-on .tirador span{display:none}
 .hv__ok{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:3;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(7,27,69,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:700;animation:hvOk .5s .4s both}
 .hv__ok img{width:34px;height:34px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#fff}
 @keyframes hvOk{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+
+/* Mantener apretado: nada se arrastra ni abre el menú del celular; solo una animación de presión */
+html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+img,svg,a,button{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],.jmsg,.jchat p{-webkit-user-select:text;user-select:text}
+.btn,.pill,.avatar,.hb,.tirador,.cm-et,.rg-tr,.ch,.hh,.ahora,.nav button,.pc__p,.aest,.cm-li{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+.btn:active,.pill:active,.avatar:active,.hb:active,.tirador:active,.cm-et:active,.rg-tr:active,.ahora:active,.nav button:active,.aest:active,.cm-li:active{transform:scale(.95)}
+.jbtn.apretando .jcir{transform:scale(1.12);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}

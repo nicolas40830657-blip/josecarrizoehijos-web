@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221304">
+<link rel="manifest" href="manifest.webmanifest?v=202612221307">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221304">
-<link rel="stylesheet" href="css/duenos.css?v=202612221304">
+<link rel="stylesheet" href="css/app.css?v=202612221307">
+<link rel="stylesheet" href="css/duenos.css?v=202612221307">
 </head>
 <body>
-<script src="js/splash.js?v=202612221304" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221307" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -113,13 +113,15 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221304"></script>
+<script src="js/comun.js?v=202612221307"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
    ========================================================================== */
 // La app queda fija como una app instalada: sin zoom con dos dedos ni con doble toque
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('dragstart', function(e){ e.preventDefault(); });
+document.addEventListener('contextmenu', function(e){ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 document.addEventListener('touchmove', function(e){ if(e.touches.length > 1 && !e.target.closest('.ed__lz')) e.preventDefault(); }, { passive: false });
 
 var USR = null, PILETA = null, REGS = [], AVISOS = [], PLAN = { plan: 'gratis' }, NOMBRE = '';
@@ -627,9 +629,11 @@ function mantenerParaHablar(btn, alTexto, conToque){
   btn.addEventListener('pointerdown', function(e){
     if(e.button > 0) return;
     largo = false;
+    btn.classList.add('apretando');
     t = setTimeout(function(){ t = null; largo = true; vozEmpezar(btn); }, conToque ? 350 : 0);
     var soltar = function(){
       ['pointerup', 'pointercancel', 'touchend'].forEach(function(ev){ document.removeEventListener(ev, soltar, true); });
+      btn.classList.remove('apretando');
       if(t){ clearTimeout(t); t = null; return; }
       vozSoltar(alTexto);
     };
