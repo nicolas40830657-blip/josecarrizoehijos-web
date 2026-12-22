@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221249">
+<link rel="manifest" href="manifest.webmanifest?v=202612221257">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221249">
-<link rel="stylesheet" href="css/duenos.css?v=202612221249">
+<link rel="stylesheet" href="css/app.css?v=202612221257">
+<link rel="stylesheet" href="css/duenos.css?v=202612221257">
 </head>
 <body>
-<script src="js/splash.js?v=202612221249" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221257" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -32,7 +32,9 @@
       <div class="top__brand"><img src="img/icono-blanco.png" alt=""><div><small>Mi pileta</small><span id="brandNom"></span></div></div>
       <div class="top__acc"><button class="avatar redondo" id="modoBtn"></button><button class="avatar" id="cuenta" aria-label="Tu cuenta"></button></div>
     </div>
-    <div class="hist" id="hist" aria-label="Historias"></div>
+    <div class="hist-cont" id="histCont"><div class="hist" id="hist" aria-label="Historias"></div></div>
+    <div class="saludo" id="saludo" aria-live="polite"><div class="saludo__pista" id="saludoPista"></div></div>
+    <button class="tirador" id="tirador" aria-label="Ver las historias"><i></i><span>Historias</span></button>
   </header>
 
   <main class="wrap">
@@ -111,7 +113,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221249"></script>
+<script src="js/comun.js?v=202612221257"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -191,7 +193,7 @@ function pintar(){
   pintarPlan();
   if(TAB === 'avisos') pintarAvisos();
   pintarClima();
-  pintarHistorias();
+  pintarHistorias(); pintarSaludo();
 
 }
 
@@ -926,6 +928,69 @@ function tab(t){
   $('#scr').scrollTo(0, 0);
 }
 
+
+/* ---------- Banner: José te saluda y te deja un mensaje (pasan 2 o 3 y queda uno) ---------- */
+var SALUDO_YA = false, SALUDO_T = null;
+function mensajesSaludo(){
+  var et = function(t){ return '<span class="et">' + esc(t) + '</span>'; };
+  var nom = (NOMBRE || '').split(' ')[0];
+  var hola = { t: (new Date().getHours() < 13 ? 'Buen día' : new Date().getHours() < 20 ? 'Buenas tardes' : 'Buenas noches') + (nom ? ',<br>' + et(nom) : ',<br>' + et('piletero')), p: 1 };
+  var L = [], u = REGS.filter(function(r){ return (r.acciones || []).some(function(a){ return a !== 'diagnostico'; }); })[0];
+  var dl = u ? Math.max(0, dias(u.fecha)) : null, d0 = (DIAS_CLIMA || [])[0], d1 = (DIAS_CLIMA || [])[1];
+  var q = esPago() && typeof estimarQuimica === 'function' ? estimarQuimica(0) : null;
+  if(inv()){ L.push({ t: 'Tapadita y ' + et('cuidada') + '.<br>Yo te aviso si algo cambia.', p: 3 }); }
+  else {
+    if(dl != null && dl >= 5) L.push({ t: 'Tu pileta ya pide<br>una ' + et('limpiadita') + '.', p: 9 });
+    else if(dl != null && dl >= 3) L.push({ t: 'Antes de meterte,<br>' + et('fijate cómo está') + '.', p: 6 });
+    if(q && q.diasMed >= 1 && q.ahora.cl < 1) L.push({ t: 'Calculo que el cloro<br>anda ' + et('bajo') + '. ¿Medís?', p: 8 });
+    if(d1 && (d1.prob >= 60 || d1.mm >= 5)) L.push({ t: 'Mañana llueve:<br>hoy ' + et('no pongas cloro') + '.', p: 7 });
+    if(d0 && d0.max >= 28 && (dl == null || dl <= 3)) L.push({ t: 'Hoy da para<br>un ' + et('chapuzón') + ' ☀️', p: 5 });
+    if(dl != null && dl <= 1) L.push({ t: 'La dejaste<br>' + et('cristalina') + '. Así da gusto.', p: 4 });
+    var dw = new Date().getDay(); if(dw === 5 || dw === 6) L.push({ t: '¿Finde de<br>' + et('pileta') + '? Medila antes.', p: 2 });
+  }
+  L.push({ t: 'Una pileta cristalina<br>es ' + et('constancia') + ', no magia.', p: 0 });
+  return { hola: hola, otros: L.sort(function(a, b){ return b.p - a.p; }) };
+}
+function pintarSaludo(){
+  var pista = $('#saludoPista'); if(!pista) return;
+  var m = mensajesSaludo(), fin = m.otros[0] && m.otros[0].p >= 4 ? m.otros[0] : m.hola;
+  if(SALUDO_YA){ if(SALUDO_T) return; pista.style.transition = 'none'; pista.style.transform = 'none'; pista.innerHTML = '<p class="saludo__m"><span>' + fin.t + '</span></p>'; return; }
+  SALUDO_YA = true;
+  // Pasan el saludo y 2 o 3 mensajes (mezclados) y queda el más importante
+  var resto = m.otros.filter(function(x){ return x !== fin; }).sort(function(){ return Math.random() - .5; }).slice(0, 1 + Math.round(Math.random()));
+  var seq = [m.hola].concat(resto.filter(function(x){ return x !== m.hola; })); if(fin !== m.hola) seq.push(fin);
+  if(fin === m.hola) seq.push(m.hola);   // el último se recalcula al final (para entonces ya llegó el clima)
+  pista.innerHTML = seq.map(function(x){ return '<p class="saludo__m"><span>' + x.t + '</span></p>'; }).join('');
+  pista.style.transition = 'none'; pista.style.transform = 'translateX(0)';
+  var i = 0; clearInterval(SALUDO_T);
+  SALUDO_T = setInterval(function(){
+    i++; if(i >= seq.length){ clearInterval(SALUDO_T); SALUDO_T = null; return; }
+    if(i === seq.length - 1){ var m2 = mensajesSaludo(), f2 = m2.otros[0] && m2.otros[0].p >= 4 ? m2.otros[0] : m2.hola; pista.children[i].innerHTML = '<span>' + f2.t + '</span>'; }
+    pista.style.transition = 'transform .7s cubic-bezier(.65,0,.25,1)'; pista.style.transform = 'translateX(' + (-100 * i) + '%)';
+  }, 2600);
+}
+/* ---------- Historias escondidas: se despliegan tirando para abajo desde arriba de todo en Inicio ---------- */
+var HIST_ABIERTAS = false;
+function historiasAbrir(si){
+  if(!si) $('#scr').scrollTop = 0;
+  HIST_ABIERTAS = si; document.body.classList.toggle('hist-on', si);
+  if(si && navigator.vibrate) navigator.vibrate(8);
+}
+(function(){
+  var scr = $('#scr'), y0 = null, s0 = 0, hecho = false;
+  scr.addEventListener('touchstart', function(e){ if(e.touches.length !== 1 || TAB !== 'inicio' || hayAlgoAbierto()){ y0 = null; return; } y0 = e.touches[0].clientY; s0 = scr.scrollTop; hecho = false; }, { passive: true });
+  scr.addEventListener('touchmove', function(e){
+    if(y0 == null) return; var dy = e.touches[0].clientY - y0;
+    if(!hecho && !HIST_ABIERTAS && s0 <= 2 && scr.scrollTop <= 2 && dy > 45){ hecho = true; historiasAbrir(true); }
+    else if(!hecho && HIST_ABIERTAS && s0 <= 4 && dy < -30){ hecho = true; historiasAbrir(false); }
+    // ese gesto solo abre o cierra, no scrollea (con las historias abiertas, el primer deslizamiento para arriba solo las cierra)
+    if((hecho || (HIST_ABIERTAS && s0 <= 4 && dy < 0)) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  scr.addEventListener('touchend', function(){ y0 = null; }, { passive: true });
+  // En la compu: rueda para arriba estando arriba de todo
+  scr.addEventListener('wheel', function(e){ if(TAB !== 'inicio') return; if(e.deltaY < -30 && scr.scrollTop <= 0 && !HIST_ABIERTAS) historiasAbrir(true); else if(e.deltaY > 30 && HIST_ABIERTAS && scr.scrollTop <= 0){ historiasAbrir(false); e.preventDefault(); } }, { passive: false });
+  $('#tirador').onclick = function(){ historiasAbrir(!HIST_ABIERTAS); };
+})();
 
 /* ---------- El camino de José: aprender Los 12 pasos practicando (suscripción) ---------- */
 var CAMINO = [{"id": "inicio", "orden": 0, "titulo": "Arrancamos juntos", "texto": "¡Bienvenido! 💙 Desde hoy te acompaño para que seas tu propio piletero. Vamos de a un paso: lo mirás, lo practicás en tu pileta y lo anotás. Sin apuro, hasta que te salga solo. Primero mirá la introducción y contame cómo es tu pileta.", "tip": "Una pileta bien cuidada se hace con constancia, no con mucho producto.", "practica": "Mirá la introducción y revisá que tu pileta tenga sus medidas cargadas.", "clase_orden": 0, "solo_pago": false}, {"id": "p01", "orden": 1, "titulo": "Paso 1 · Mirar la pileta", "texto": "Antes de tocar nada, date una vuelta alrededor 👀 Fijate el nivel del agua, cuánta suciedad hay en el fondo, si ves partes verdes y cuántas hojas tiene. Eso te dice qué vas a hacer hoy.", "tip": "Mirá siempre desde el mismo lugar: así notás los cambios de un día a otro.", "practica": "Recorré tu pileta y sacale una foto tal como está.", "clase_orden": 1, "solo_pago": true}, {"id": "p02", "orden": 2, "titulo": "Paso 2 · Sacar las hojas", "texto": "Con el saca hojas, sacá todo lo que flota 🍃 Si lo dejás, se va al fondo, se pudre y te ensucia el agua. Además, con la superficie limpia ves mejor el fondo.", "tip": "Pasadas lentas y largas: si vas rápido, las hojas se hunden.", "practica": "Sacá las hojas de la superficie y anotalo.", "clase_orden": 2, "solo_pago": true}, {"id": "p03", "orden": 3, "titulo": "Paso 3 · Retrolavar y enjuagar", "texto": "Con la bomba apagada, poné la multiválvula en retrolavado y prendé 1 minuto. Apagás, pasás a enjuague 30 segundos. Así el filtro queda limpio para trabajar.", "tip": "Nunca muevas la multiválvula con la bomba prendida: se rompe la junta.", "practica": "Hacé un retrolavado de 1 minuto y un enjuague de 30 segundos.", "clase_orden": 3, "solo_pago": true}, {"id": "p04", "orden": 4, "titulo": "Paso 4 · Filtrado y toma de succión", "texto": "Poné la multiválvula en filtrado y prendé la bomba. Confirmá que esté abierta la llave de la cañería por donde vas a aspirar: la toma de limpiafondo o el skimmer, según tu pileta.", "tip": "Aprendete cuál es cada llave: marcalas con una cinta si hace falta.", "practica": "Dejala filtrando y ubicá la llave de la toma de succión.", "clase_orden": 4, "solo_pago": true}, {"id": "p05", "orden": 5, "titulo": "Paso 5 · Preparar los elementos", "texto": "Juntá todo antes de empezar: barrefondo, barral, manguera autoflotante, cepillo, saca hojas, el kit para medir y baldes limpios. Así no tenés que cortar a mitad de la limpieza.", "tip": "Un balde por producto, y que no se mezclen nunca.", "practica": "Prepará tus elementos y fijate si te falta algo.", "clase_orden": 5, "solo_pago": true}, {"id": "p06", "orden": 6, "titulo": "Paso 6 · Llenar la manguera", "texto": "Llevá la manguera a los retornos, por donde vuelve el agua del filtro con la bomba andando. Desplegala en el agua y dejá que el retorno la llene. Así se llena sola y la bomba no chupa aire.", "tip": "Si la manguera queda con aire, la bomba se descebe y hay que purgarla.", "practica": "Llená la manguera con el retorno, sin que quede aire.", "clase_orden": 6, "solo_pago": true}, {"id": "p07", "orden": 7, "titulo": "Paso 7 · Conectar el limpiafondo", "texto": "Conectá el barral y la manguera al barrefondo. Bajá el barrefondo al fondo, abajo del agua, y recién ahí conectá la otra punta a la toma. La bomba sigue andando y no se para.", "tip": "El orden es todo: primero el barrefondo bajo el agua, después la toma.", "practica": "Conectá el limpiafondo sin que la bomba chupe aire.", "clase_orden": 7, "solo_pago": true}, {"id": "p08", "orden": 8, "titulo": "Paso 8 · Limpiar el fondo", "texto": "Barré el fondo y las paredes despacito, para no levantar nada. Si hay mucho polvillo, verdín o lo que asentó el clarificador, apagá la bomba, pasá a desagote y barré así, para tirarlo y no mandarlo al filtro.", "tip": "En desagote baja el nivel: que nunca quede por debajo del skimmer.", "practica": "Limpiá el fondo y anotá si lo hiciste en filtrado o en desagote.", "clase_orden": 8, "solo_pago": true}, {"id": "p09", "orden": 9, "titulo": "Paso 9 · Sacar la manguera", "texto": "Al revés que al conectar: sacá primero el barrefondo y dejá que la manguera se vacíe chupando aire. Justo antes de que el aire llegue a la toma, desconectala. Te queda la manguera vacía y la bomba cebada.", "tip": "Es una técnica: las primeras veces fijate bien cuándo cortar.", "practica": "Sacá la manguera vacía sin que la bomba chupe aire.", "clase_orden": 9, "solo_pago": true}, {"id": "p10", "orden": 10, "titulo": "Paso 10 · Limpiar los prefiltros", "texto": "Con la bomba apagada, limpiá el canasto del skimmer y, sobre todo, el prefiltro de la bomba. Enjuagá el canasto y cerrá bien la tapa. Si estabas en desagote, volvé a filtrado antes de prender.", "tip": "Un prefiltro tapado hace que la bomba trabaje forzada y se queme.", "practica": "Limpiá el canasto del skimmer y el prefiltro de la bomba.", "clase_orden": 10, "solo_pago": true}, {"id": "p11", "orden": 11, "titulo": "Paso 11 · Medir pH y cloro", "texto": "Con la bomba filtrando, tomá el agua a unos 30 cm de profundidad, lejos de los retornos, y medí. pH ideal 7,2 a 7,6; cloro libre 1 a 3 ppm. La medición te dice qué ponerle.", "tip": "Medí siempre a la misma hora: así comparás bien.", "practica": "Medí pH y cloro y cargalos en Registros.", "clase_orden": 11, "solo_pago": true}, {"id": "p12", "orden": 12, "titulo": "Paso 12 · Productos y a dejarla lista", "texto": "Según la medición: primero el regulador de pH si está alto y, un rato después, el cloro granulado. Pastillas en la boya para que el cloro quede parejo. Después la dejás con el automático o la apagás.", "tip": "Cada producto en su balde y siempre el producto sobre el agua, nunca al revés.", "practica": "Poné los productos según tu medición y anotá cuánto.", "clase_orden": 12, "solo_pago": true}, {"id": "fin", "orden": 13, "titulo": "¡Ya sos tu propio piletero!", "texto": "¡Lo lograste! 🏆 Ya sabés hacer los 12 pasos. Ahora es cuestión de repetirlos: dos veces por semana en verano y una en invierno. Yo te sigo avisando y te ayudo cuando algo se complique.", "tip": "Si un día el agua se pone verde, mandame una foto: tiene arreglo.", "practica": "Hacé una limpieza completa, de punta a punta, y anotala.", "clase_orden": null, "solo_pago": true}];

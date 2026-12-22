@@ -939,3 +939,19 @@ html{background:#041437}
 .av-hero__f{position:relative;z-index:1}
 .pc--invierno .pc__mp{background:#0B1F4D}
 .pc__precios--uno{grid-template-columns:1fr}
+
+/* ---------- Banner: mensaje de José en lugar de las historias; las historias se despliegan tirando para abajo ---------- */
+.top{padding-bottom:12px}
+.hist-cont{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.9,.3,1),opacity .3s;opacity:0}
+.hist-cont>.hist{overflow:hidden;min-height:0;margin-top:0!important;padding-top:0!important;padding-bottom:0!important}
+body.hist-on .hist-cont{grid-template-rows:1fr;opacity:1}
+body.hist-on .hist-cont>.hist{overflow-x:auto;margin-top:14px!important;padding-top:2px!important;padding-bottom:2px!important}
+.saludo{overflow:hidden;margin:14px -20px 0;padding:0 20px;height:84px}
+.saludo__pista{display:flex;height:100%;will-change:transform}
+.saludo__m{flex:0 0 100%;margin:0;display:flex;align-items:center}
+.saludo__m>span{display:block;font-family:var(--ff-title);font-weight:700;font-size:clamp(26px,7.6vw,32px);letter-spacing:-.05em;line-height:1.12;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+.saludo__m .et{display:inline-block;padding:.02em .22em .08em;border-radius:.26em;background:#fff;color:#0B1F4D;font-style:italic;font-weight:500;letter-spacing:-.04em;transform:rotate(-2deg);text-shadow:none}
+.saludo__m br+.et,.saludo__m .et{margin-top:2px}
+.tirador{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto -4px;padding:4px 10px;background:none;color:rgba(255,255,255,.7);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.tirador i{display:block;width:28px;height:4px;border-radius:3px;background:rgba(255,255,255,.45)}
+body.hist-on .tirador span{display:none}
