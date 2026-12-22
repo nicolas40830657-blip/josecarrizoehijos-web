@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221239">
+<link rel="manifest" href="manifest.webmanifest?v=202612221246">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221239">
-<link rel="stylesheet" href="css/duenos.css?v=202612221239">
+<link rel="stylesheet" href="css/app.css?v=202612221246">
+<link rel="stylesheet" href="css/duenos.css?v=202612221246">
 </head>
 <body>
-<script src="js/splash.js?v=202612221239" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221246" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -111,7 +111,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221239"></script>
+<script src="js/comun.js?v=202612221246"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -655,17 +655,17 @@ function cambiarModo(){
   if(!PILETA || !PILETA.id) return formPileta(true);
   var a = inv() ? 'verano' : 'invierno', pago = esPago();
   var items = a === 'invierno' ? [
-      ['invierno', 'Una pasada por semana', 'Te aviso cuándo mirar el nivel, vaciar el skimmer y echarle un ojo a la cobertura.'],
+      ['dias-2', 'Una pasada por semana', 'Te aviso cuándo mirar el nivel, vaciar el skimmer y echarle un ojo a la cobertura.'],
       ['b-calcula', 'Los productos de invierno', 'Te digo qué ponerle para invernarla y cada cuánto medir, sin gastar de más.'],
       ['piensa', 'El clima te lo miro yo', 'Si viene una helada, viento fuerte o mucha lluvia, te aviso antes.'],
       ['b-chat', 'Todo lo demás, igual', 'Me seguís preguntando lo que quieras, con foto incluida.']
     ] : [
-      ['verano', 'Volvemos a la temporada', 'Te aviso cuándo limpiar, medir y qué ponerle, como siempre.'],
+      ['dias-1', 'Volvemos a la temporada', 'Te aviso cuándo limpiar, medir y qué ponerle, como siempre.'],
       ['b-calcula', 'Cloro y pH al día', 'Con el calor el cloro se gasta rápido: te digo cuándo medir y cuánto poner.'],
       ['barre', 'La puesta a punto', 'Si estuvo tapada, te guío para dejarla cristalina de nuevo.']
     ];
   sheet('<div class="pc pc--' + a + '">' +
-    '<div class="pc__top"><img class="pc__jose" src="' + st(a === 'invierno' ? 'invierno' : 'verano') + '" alt="José Carrizo"><small class="rg-k">' + (a === 'invierno' ? 'Modo invierno' : 'Modo verano') + '</small>' +
+    '<div class="pc__top"><img class="pc__jose" src="' + st(a === 'invierno' ? 'invierno2' : 'verano2') + '" alt="José Carrizo"><small class="rg-k">' + (a === 'invierno' ? 'Modo invierno' : 'Modo verano') + '</small>' +
     '<h2 class="pc__h">' + (a === 'invierno' ? 'Tapala tranquilo,<br><span class="et">yo la sigo</span>' : '¡Arrancamos<br><span class="et">la temporada!</span>') + '</h2>' +
     '<p class="pc__s">' + (a === 'invierno' ? 'Aunque no la uses, la pileta se cuida en invierno. Yo te aviso lo justo para que en primavera la destapes y esté lista.' : 'Sacamos la cobertura y la dejamos cristalina para el primer chapuzón.') + '</p></div>' +
     (pago ? '<div class="pc__precios pc__precios--uno"><div class="pc__p on"><small>' + (a === 'invierno' ? '❄️ En invierno pagás la mitad' : '☀️ En temporada') + '</small><b>' + peso(a === 'invierno' ? PRECIO.invierno : PRECIO.verano) + '</b><span>por mes, desde el próximo cobro' + (a === 'invierno' ? ' (en vez de ' + peso(PRECIO.verano) + ')' : '') + '</span></div></div>' : '') +
@@ -958,7 +958,7 @@ function verEtapa(id){
   var e = CAMINO.filter(function(x){ return x.id === id; })[0]; if(!e) return;
   if(!etapaLibre(e)) return hojaCaminoSus();
   var hecha = AVANCE[e.id] && AVANCE[e.id].practicado;
-  var STE = { inicio: 'saluda', p01: 'brazos', p02: 'sacahojas', p03: 'piensa', p04: 'ok', p05: 'camina', p06: 'guino', p07: 'pulgar', p08: 'barre', p09: 'ok', p10: 'soplador', p11: 'b-calcula', p12: 'cloro', fin: 'trofeo' };
+  var STE = { inicio: 'saluda', p01: 'brazos', p02: 'sacahojas', p03: 'piensa', p04: 'ok', p05: 'camina', p06: 'guino', p07: 'pulgar', p08: 'barre', p09: 'ok', p10: 'soplador', p11: 'b-calcula', p12: 'productos', fin: 'trofeo' };
   sheet('<div class="cm-hoja"><img class="cm-hoja__jose" src="' + st(STE[e.id] || 'brazos') + '" alt=""><small class="rg-k">El camino de José · ' + (e.orden + 1) + ' de ' + CAMINO.length + '</small><h2>' + esc(e.titulo) + '</h2>' +
     '<p class="cm-hoja__t">' + esc(e.texto) + '</p>' +
     (e.tip ? '<div class="cm-tip"><b>💡 El secreto de José</b><span>' + esc(e.tip) + '</span></div>' : '') +
@@ -1074,7 +1074,7 @@ function guardarMedicion(ph, cl){
     if(r.error) throw r.error; REGS.unshift(r.data); cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
     var ep = estadoPh(ph), ec = estadoCl(cl), ok = ep[1] === 'ok' && ec[1] === 'ok';
     toast('Medición anotada');
-    setTimeout(function(){ globo({ st: ok ? 'pulgar' : (cl < 1 ? 'cloro' : 'alto'), t: ok ? '¡Bárbaro! pH ' + n1(ph) + ' y cloro ' + n1(cl) + ': el agua está en su punto 👌' : (ph > 7.6 ? 'El pH te dio ' + n1(ph) + ': bajalo primero con regulador y después el cloro, cada uno en su balde. ' : '') + (cl < 1 ? 'El cloro está bajo: poné cloro granulado al atardecer.' : cl > 3 ? 'El cloro está alto: esperá a que baje antes de meterte.' : ''), p: 99, dur: 5600, libre: true, acc: ok ? [] : [{ l: 'Preguntale a José', f: function(){ abrirJose(); } }] }); }, 600);
+    setTimeout(function(){ globo({ st: ok ? 'dias-1' : (cl < 1 ? 'productos' : 'alto'), t: ok ? '¡Bárbaro! pH ' + n1(ph) + ' y cloro ' + n1(cl) + ': el agua está en su punto 👌' : (ph > 7.6 ? 'El pH te dio ' + n1(ph) + ': bajalo primero con regulador y después el cloro, cada uno en su balde. ' : '') + (cl < 1 ? 'El cloro está bajo: poné cloro granulado al atardecer.' : cl > 3 ? 'El cloro está alto: esperá a que baje antes de meterte.' : ''), p: 99, dur: 5600, libre: true, acc: ok ? [] : [{ l: 'Preguntale a José', f: function(){ abrirJose(); } }] }); }, 600);
   }).catch(function(e){ toast('No se pudo guardar: ' + (e.message || e)); });
 }
 document.addEventListener('click', function(ev){
@@ -1442,7 +1442,7 @@ var MAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 var JOSE_IMG = 'img/jose/cara.webp';
 // Stickers de José (fotos de José ilustradas): se usan en la suscripción, el camino y las burbujitas
 function st(n){ return 'img/jose/' + n + '.webp'; }
-var ST_K = [[/^(hola|nuevo)/, 'saluda'], [/^(av|avp)/, 'b-avisos'], [/^limp/, 'barre'], [/^inv/, 'invierno'], [/^(ph|est|medhoy|med)/, 'b-calcula'], [/^cl/, 'cloro'], [/^foto/, 'b-foto'], [/^prod/, 'cloro'], [/^bien/, 'festeja'], [/^clima/, 'piensa'], [/^camino/, 'camina'], [/^muestra/, 'piensa']];
+var ST_K = [[/^(hola|nuevo)/, 'saluda'], [/^(av|avp)/, 'b-avisos'], [/^limp/, 'dias-5'], [/^inv/, 'invierno2'], [/^(ph|est|medhoy|med)/, 'b-calcula'], [/^cl/, 'productos'], [/^foto/, 'b-foto'], [/^prod/, 'productos'], [/^bien/, 'festeja'], [/^clima/, 'piensa'], [/^camino/, 'camina'], [/^muestra/, 'piensa']];
 function stDe(m){ if(m.st) return m.st; if(/mezcl/i.test(m.t || '')) return 'alto'; var k = m.k || ''; for(var i = 0; i < ST_K.length; i++) if(ST_K[i][0].test(k)) return ST_K[i][1]; return /^tip/.test(k) ? 'ok' : null; }
 function historiasVisibles(){ return HIST.filter(function(h){ return !(h.solo_gratis && PLAN.plan !== 'gratis'); }); }
 function grupos(){   // una burbuja por persona; José primero
@@ -1768,8 +1768,8 @@ function pintarAvisos(){
   var dl = u ? Math.max(0, dias(u.fecha)) : null, nivel = dl == null ? 'nada' : dl <= 3 ? 'ok' : dl <= 6 ? 'warn' : 'mal';
   $('#avHero').className = 'av-hero av-hero--' + nivel;
   var et = function(t){ return '<span class="et">' + t + '</span>'; };
-  // José reacciona a los días sin limpiar (se cambia por los stickers nuevos cuando estén: dias-0 … dias-7)
-  var stD = dl == null ? 'piensa' : dl === 0 ? 'festeja' : dl <= 2 ? 'pulgar' : dl <= 4 ? 'piensa' : dl <= 6 ? 'barre' : 'verde';
+  // José reacciona a los días sin limpiar: 0-1 pulgar, 2 mira el reloj, 3 señala las hojitas, 4 "uh", 5 agarra el barrefondo, 6 se agarra la gorra, 7+ con el sapito
+  var stD = dl == null ? 'dias-3' : 'dias-' + Math.max(1, Math.min(7, dl));
   $('#avHero').innerHTML = '<img class="av-jose" src="' + st(stD) + '" alt="">' + '<h2 class="av-t">' + (dl == null ? 'Anotá tu<br>' + et('primera') + '<br>limpieza.'
       : dl === 0 ? 'Limpiaste<br>la pileta<br>' + et('hoy') + ' 🙌'
       : 'Hace ' + et(dl + (dl === 1 ? ' día' : ' días')) + '<br>que no la<br>limpiás.') + '</h2>' +
