@@ -616,6 +616,75 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .fx,.lines .ln>span,.hero__word .fade,.phone{opacity:1!important;transform:none!important;filter:none!important}
 }
+
+/* ===== Mi pileta (22/12): la app como protagonista ===== */
+[hidden]{display:none!important}
+.hero__cta--m{display:none}
+@media (max-width:720px){
+  .hero__bottom .hero__cta{display:none}
+  .hero__cta--m{display:flex;position:relative;z-index:6;padding:0 16px;margin:-34px 0 8px}
+  .hero-card-mobile{margin-top:18px}
+}
+.mp{border-radius:44px;overflow:hidden;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;color:#fff;
+  background:radial-gradient(80% 90% at 85% 10%,#1E5FE0 0%,rgba(30,95,224,0) 60%),linear-gradient(150deg,var(--brand-dark-1) 0%,#0A2A78 60%,var(--brand-dark-2) 100%)}
+.mp h2{font-family:var(--ff-title);font-weight:300;letter-spacing:-.05em;line-height:.95;font-size:clamp(42px,5.4vw,84px);margin:20px 0 22px;color:#fff}
+.mp h2 em{display:inline-block;background:#fff;color:var(--ink);padding:0 .18em .06em;border-radius:.16em;font-style:italic;font-weight:400;transform:rotate(-2deg)}
+.mp .eyebrow{color:var(--brand-light)}
+.mp .lead{color:rgba(216,234,255,.85);max-width:34em}
+.mp__bts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn--line{border:1.5px solid rgba(255,255,255,.5);color:#fff;background:transparent}
+.mp__nota{font-size:13.5px;color:rgba(216,234,255,.7);margin-top:14px}
+.mp__fotos{position:relative;height:clamp(440px,46vw,620px)}
+.mp__tel{position:absolute;width:clamp(170px,17vw,250px);aspect-ratio:540/1168;border-radius:36px;padding:8px;background:#0A0F1E;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 0 0 2px #2a3550;overflow:hidden}
+.mp__tel img{width:100%;height:100%;object-fit:cover;border-radius:28px;display:block}
+.mp__tel--b{left:50%;top:0;transform:translateX(-50%);z-index:3}
+.mp__tel--a{left:2%;top:12%;transform:rotate(-8deg);z-index:2}
+.mp__tel--c{right:2%;top:12%;transform:rotate(8deg);z-index:2}
+.mp__jose{position:absolute;right:-6%;bottom:-4%;width:clamp(150px,15vw,230px);z-index:4;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.mp-h{margin-bottom:34px}
+.mp-feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mp-feat{background:#fff;border-radius:26px;padding:18px 18px 20px;box-shadow:0 16px 36px -28px rgba(7,27,69,.5);display:flex;flex-direction:column;gap:10px}
+.mp-feat img{height:104px;width:auto;align-self:flex-start;object-fit:contain;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.mp-feat h3{font-family:var(--ff-title);font-size:21px;font-weight:500;letter-spacing:-.03em;margin:0 0 4px}
+.mp-feat p{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.mp-pro{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7A5A00;background:#FFF1C2;padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.mp-pantallas{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.mp-pantallas figure{margin:0;text-align:center}
+.mp-pantallas img{width:100%;border-radius:28px;box-shadow:0 30px 60px -34px rgba(7,27,69,.6);border:6px solid #0A0F1E;display:block}
+.mp-pantallas figcaption{margin-top:10px;font-weight:600;font-size:14px;color:var(--ink)}
+.mp-planes{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:stretch}
+.mp-plan{position:relative;overflow:hidden;border-radius:32px;padding:28px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.mp-plan__tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--sky);color:var(--brand-mid)}
+.mp-plan__precio{font-family:var(--ff-title);font-size:52px;font-weight:500;letter-spacing:-.05em;line-height:1}
+.mp-plan__precio small{font-size:17px;letter-spacing:0;font-weight:500;opacity:.8}
+.mp-plan p{margin:0;color:var(--muted)}
+.mp-plan ul{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:8px}
+.mp-plan li{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.mp-plan li svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px;color:var(--brand-mid)}
+.mp-plan .btn{margin-top:auto;align-self:flex-start}
+.mp-plan--pro{color:#fff;border:0;background:radial-gradient(90% 80% at 90% 0%,#1E5FE0 0%,rgba(30,95,224,0) 60%),linear-gradient(150deg,var(--brand-dark-1),#0A2A78)}
+.mp-plan--pro p{color:rgba(216,234,255,.85)}
+.mp-plan--pro .mp-plan__tag{background:#F5C542;color:#3A2A00}
+.mp-plan--pro li svg{color:var(--brand-light)}
+.mp-plan--pro ul,.mp-plan--pro p,.mp-plan--pro .mp-plan__precio{position:relative;z-index:2;max-width:64%}
+.mp-plan__jose{position:absolute;right:-10px;bottom:0;height:78%;max-width:44%;object-fit:contain;object-position:bottom right;z-index:1}
+.mp-legal{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}
+.mp-legal a{color:var(--brand-mid);text-decoration:underline}
+@media (max-width:1024px){ .mp{grid-template-columns:1fr} .mp-feats{grid-template-columns:repeat(2,1fr)} .mp__fotos{height:520px} }
+@media (max-width:720px){
+  .mp{border-radius:32px}
+  .mp__fotos{height:430px;margin:0 -8px}
+  .mp__tel{width:150px;border-radius:28px;padding:6px}.mp__tel img{border-radius:22px}
+  .mp__jose{width:130px;right:-4%}
+  .mp-feats{grid-template-columns:1fr 1fr;gap:10px}
+  .mp-feat{padding:14px;border-radius:20px}.mp-feat img{height:78px}.mp-feat h3{font-size:17px}.mp-feat p{font-size:13px}
+  .mp-pantallas{display:flex;overflow-x:auto;gap:12px;margin:28px -20px 0;padding:0 20px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .mp-pantallas figure{flex:0 0 58%;scroll-snap-align:center}
+  .mp-planes{grid-template-columns:1fr}
+  .mp-plan--pro ul,.mp-plan--pro p,.mp-plan--pro .mp-plan__precio{max-width:none}
+  .mp-plan__jose{height:190px;opacity:.95;top:16px;bottom:auto}
+  .mp-plan--pro .mp-plan__precio{max-width:60%}
+}
 </style>
 </head>
 
@@ -634,19 +703,17 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
     </a>
     <nav class="nav__links" aria-label="Principal">
       <a href="#nosotros">Nosotros</a>
-      <a href="#servicios">Servicios</a>
-      <a href="#piscina-verde">Piscina verde</a>
-      <a href="#pileteros">Pileteros</a>
-      <a href="#productos">Productos</a>
-      <a href="#planes">Planes</a>
-      <a href="clases.html?login=1" class="js-cuenta">Ingresar</a>
+      <a href="#app">Mi pileta</a>
+      <a href="#funciones">Qué podés hacer</a>
+      <a href="#planes-app">Planes</a>
+      <a href="https://mipileta.josecarrizoehijos.ar/">Ingresar</a>
     </nav>
     <div class="nav__right">
-      <a href="#productos" class="cart" id="cart" aria-label="Carrito, 0 productos">
+      <a href="#productos" class="cart" id="cart" aria-label="Carrito, 0 productos" hidden style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart__n" id="cartN">0</span>
       </a>
-      <a href="#contacto" class="btn btn--white">Pedir presupuesto</a>
+      <a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--white">Probar gratis</a>
       <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
     </div>
   </div>
@@ -656,14 +723,12 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 <div class="mmenu" id="mmenu" aria-hidden="true">
   <nav aria-label="Menú móvil">
     <a href="#nosotros"><span>01</span>Nosotros</a>
-    <a href="#piscina-verde"><span>02</span>Piscina verde</a>
-    <a href="#servicios"><span>03</span>Servicios</a>
-    <a href="#pileteros"><span>04</span>Pileteros</a>
-    <a href="#productos"><span>05</span>Productos</a>
-    <a href="#planes"><span>06</span>Planes</a>
-    <a href="clases.html?login=1" class="js-cuenta"><span>07</span>Ingresar</a>
+    <a href="#app"><span>02</span>Mi pileta</a>
+    <a href="#funciones"><span>03</span>Qué podés hacer</a>
+    <a href="#planes-app"><span>04</span>Planes</a>
+    <a href="https://mipileta.josecarrizoehijos.ar/"><span>05</span>Ingresar</a>
   </nav>
-  <a href="#contacto" class="btn btn--white">Pedir presupuesto</a>
+  <a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--white">Probar Mi pileta gratis</a>
 </div>
 
 <main id="main">
@@ -675,13 +740,6 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
   <div class="hero__stars"></div>
   <div class="hero__rays"></div>
   <div class="hero__grain"></div>
-
-  <div class="hero__word" id="heroWord" aria-hidden="true">
-    <div class="fade"><div class="marquee">
-      <span>Pileteros de confianza <i>·</i></span><span>Pileteros de confianza <i>·</i></span>
-      <span>Pileteros de confianza <i>·</i></span><span>Pileteros de confianza <i>·</i></span>
-    </div></div>
-  </div>
 
   <div class="hero__side hero__side--l">
     <b>+30 años</b>de experiencia<br>Empresa familiar
@@ -696,6 +754,12 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
     </div>
     <div class="hero__shadow"></div>
   </div>
+  <!-- Botones en el celular: debajo de la foto del equipo -->
+  <div class="hero__cta hero__cta--m">
+    <a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--dark">Probá Mi pileta gratis
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#app" class="btn btn--white">Conocé la app</a>
+  </div>
 
   <div class="hero__bottom">
     <div class="wrap">
@@ -706,9 +770,9 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
           <span class="ln"><span style="--i:2">todo el año.</span></span>
         </h1>
         <div class="hero__cta fx" style="--d:.6s">
-          <a href="#contacto" class="btn btn--dark">Quiero un piletero
+<a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--dark">Probá Mi pileta gratis
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a href="#productos" class="btn btn--white">Ver productos</a>
+          <a href="#app" class="btn btn--white">Conocé la app</a>
         </div>
       </div>
       <div class="hero-card-slot">
@@ -811,9 +875,122 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 </section>
 
 <!-- =====================================================
+     MI PILETA: la app gratuita (lo principal de la web)
+     ===================================================== -->
+<section class="sec sec--white" id="app">
+  <div class="wrap">
+    <div class="mp">
+      <div class="mp__txt">
+        <span class="eyebrow fx">App gratuita · Mi pileta</span>
+        <h2 class="lines">
+          <span class="ln"><span style="--i:0">Aprendé a cuidar</span></span>
+          <span class="ln"><span style="--i:1">tu pileta con <em>José.</em></span></span>
+        </h2>
+        <p class="lead fx">Mi pileta es nuestra app: José Carrizo, más de 30 años de piletero, te acompaña desde el celular. Anotás lo que hacés, te avisa a tiempo y te dice qué ponerle. Para que tu pileta esté cristalina sin depender de nadie.</p>
+        <div class="mp__bts fx" style="--d:.1s">
+          <a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--white">Probala gratis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#funciones" class="btn btn--line">Qué podés hacer</a>
+        </div>
+        <p class="mp__nota fx" style="--d:.15s">Funciona desde el navegador del celular y la podés instalar en tu pantalla de inicio. Sin tarjeta para empezar.</p>
+      </div>
+      <div class="mp__fotos" aria-hidden="true">
+        <div class="mp__tel mp__tel--a"><img src="img/app/jose.webp" alt="" loading="lazy" width="540" height="1168"></div>
+        <div class="mp__tel mp__tel--b"><img src="img/app/inicio.webp" alt="" loading="lazy" width="540" height="1168"></div>
+        <div class="mp__tel mp__tel--c"><img src="img/app/historias.webp" alt="" loading="lazy" width="540" height="1168"></div>
+        <img class="mp__jose" src="mipileta/img/jose/saluda.webp" alt="" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--bg" id="funciones">
+  <div class="wrap">
+    <div class="mp-h">
+      <span class="eyebrow fx">Qué podés hacer</span>
+      <h2 class="h-lg lines">
+        <span class="ln"><span style="--i:0">Tu piletero,</span></span>
+        <span class="ln"><span style="--i:1">en tu <em>bolsillo.</em></span></span>
+      </h2>
+    </div>
+    <div class="mp-feats">
+      <article class="mp-feat fx" style="--d:0.00s">
+        <img src="mipileta/img/jose/b-chat.webp" alt="" loading="lazy">
+        <div><h3>Hablale a José</h3><p>Preguntale lo que quieras, por escrito o con tu voz, o mandale una foto del agua: te dice qué tiene y qué ponerle.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.05s">
+        <img src="mipileta/img/jose/r-bomba.webp" alt="" loading="lazy">
+        <div><h3>Te avisa a tiempo</h3><p>¿Dejaste la canilla abierta o la bomba prendida? Te avisa al celular, aunque tengas la app cerrada.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.10s">
+        <img src="mipileta/img/jose/piensa.webp" alt="" loading="lazy">
+        <div><h3>El clima con José</h3><p>Mira el pronóstico de tu zona y te dice cuándo poner cloro, cuándo limpiar y cuándo tapar.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.15s">
+        <img src="mipileta/img/jose/b-calcula.webp" alt="" loading="lazy">
+        <div><h3>Todo registrado</h3><p>Limpiezas, pH, cloro, productos y fotos del antes y el después, con gráficos que se entienden.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.20s">
+        <img src="mipileta/img/jose/b-historias.webp" alt="" loading="lazy">
+        <div><h3>Historias de piletas</h3><p>Mostrá cómo quedó la tuya, mirá las de otros dueños y entrá al ranking de las mejor cuidadas del mes.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.25s">
+        <img src="mipileta/img/jose/festeja.webp" alt="" loading="lazy">
+        <div><h3>Compartila</h3><p>Una imagen de tu pileta lista para tus historias de WhatsApp e Instagram.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.30s">
+        <img src="mipileta/img/jose/verde.webp" alt="" loading="lazy">
+        <div><span class="mp-pro">Con la suscripción</span><h3>Guías paso a paso</h3><p>Recuperar la pileta verde o hacer la limpieza completa, con las dosis justas para tu pileta.</p></div>
+      </article>
+      <article class="mp-feat fx" style="--d:0.35s">
+        <img src="mipileta/img/jose/b-video.webp" alt="" loading="lazy">
+        <div><span class="mp-pro">Con la suscripción</span><h3>Los 12 pasos en video</h3><p>El método de José Carrizo, en video, y un camino para aprenderlo practicando en tu pileta.</p></div>
+      </article>
+    </div>
+    <div class="mp-pantallas fx" aria-label="Pantallas de la app">
+      <figure><img src="img/app/avisos.webp" alt="Pantalla de Avisos: días sin limpiar y el clima de la semana con José" loading="lazy" width="540" height="1168"><figcaption>Avisos y clima</figcaption></figure>
+      <figure><img src="img/app/registros.webp" alt="Pantalla de Registros: pH y cloro estimados por José y gráficos" loading="lazy" width="540" height="1168"><figcaption>Tus registros</figcaption></figure>
+      <figure><img src="img/app/jose.webp" alt="Chat con José: cómo recuperar una pileta verde" loading="lazy" width="540" height="1168"><figcaption>José te guía</figcaption></figure>
+      <figure><img src="img/app/historias.webp" alt="Historia de José con el clima del día" loading="lazy" width="540" height="1168"><figcaption>Historias</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--white" id="planes-app">
+  <div class="wrap">
+    <div class="mp-h">
+      <span class="eyebrow fx">Planes</span>
+      <h2 class="h-lg lines">
+        <span class="ln"><span style="--i:0">Empezá gratis.</span></span>
+        <span class="ln"><span style="--i:1">José <em>hace por vos</em></span></span>
+        <span class="ln"><span style="--i:2">cuando quieras.</span></span>
+      </h2>
+    </div>
+    <div class="mp-planes">
+      <div class="mp-plan fx">
+        <span class="mp-plan__tag">Gratis</span>
+        <div class="mp-plan__precio">$0</div>
+        <p>Para empezar a cuidarla con José.</p>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>José te responde 5 consultas por mes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>1 diagnóstico por foto por mes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Registros, métricas y clima de tu zona</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>1 recordatorio a la vez</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>2 historias por semana</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Los primeros pasos de cada guía</li></ul>
+        <a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--dark">Crear mi cuenta gratis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="mp-plan mp-plan--pro fx" style="--d:.1s">
+        <img class="mp-plan__jose" src="mipileta/img/jose/brazos.webp" alt="" loading="lazy">
+        <span class="mp-plan__tag">Suscripción</span>
+        <div class="mp-plan__precio">$20.000 <small>por mes</small></div>
+        <p>Modo invierno: <b>$10.000 por mes</b>, cuando la tapás. Te das de baja cuando quieras.</p>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>José casi sin límite, con fotos</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>José te agenda los avisos y rutinas</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Guías completas paso a paso</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Los 12 pasos del piletero y la videoteca</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Consejos de productos y extras</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Todo tu historial guardado</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Tu familia conectada</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Videos y tips en historias</li></ul>
+        <a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--white">Empezar con José <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+    <p class="mp-legal">Al usar Mi pileta aceptás los <a href="mipileta/terminos.html">Términos y condiciones</a> y la <a href="mipileta/privacidad.html">Política de privacidad</a>.</p>
+  </div>
+</section>
+
+<!-- =====================================================
      RECUPERÁ TU PISCINA VERDE (paquete digital)
      ===================================================== -->
-<section class="sec sec--white" id="piscina-verde">
+<!-- En pausa (Pileteros de confianza / tienda): escondida, no borrada -->
+<section class="sec sec--white" id="piscina-verde" hidden>
   <div class="wrap pv">
     <div class="card pv__media fx">
       <div class="notch"><span class="badge badge--accent">Paquete digital</span></div>
@@ -864,7 +1041,8 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 <!-- =====================================================
      SERVICIOS / CATEGORÍAS
      ===================================================== -->
-<section class="sec sec--white" id="servicios">
+<!-- En pausa (Pileteros de confianza / tienda): escondida, no borrada -->
+<section class="sec sec--white" id="servicios" hidden>
   <div class="wrap cats">
     <div class="cats__head">
       <span class="eyebrow fx">Lo que hacemos</span>
@@ -968,7 +1146,8 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 <!-- =====================================================
      PILETEROS DE CONFIANZA (sección educativa)
      ===================================================== -->
-<section class="sec sec--bg" id="pileteros">
+<!-- En pausa (Pileteros de confianza / tienda): escondida, no borrada -->
+<section class="sec sec--bg" id="pileteros" hidden>
   <div class="wrap">
     <div class="sub-head">
       <span class="eyebrow fx">Suscripción · Para dedicarte al oficio</span>
@@ -1043,7 +1222,8 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 <!-- =====================================================
      PRODUCTOS
      ===================================================== -->
-<section class="sec sec--white" id="productos">
+<!-- En pausa (Pileteros de confianza / tienda): escondida, no borrada -->
+<section class="sec sec--white" id="productos" hidden>
   <div class="wrap">
     <div class="shop__head">
       <div>
@@ -1116,7 +1296,8 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 <!-- =====================================================
      PLANES
      ===================================================== -->
-<section class="sec sec--bg" id="planes">
+<!-- En pausa (Pileteros de confianza / tienda): escondida, no borrada -->
+<section class="sec sec--bg" id="planes" hidden>
   <div class="wrap">
     <div class="plans__head">
       <span class="eyebrow fx">Planes de mantenimiento</span>
@@ -1165,7 +1346,8 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
 <!-- =====================================================
      APP "MI PILETA"
      ===================================================== -->
-<section class="sec sec--white" id="app">
+<!-- App vieja para clientes de pileteros: en pausa -->
+<section class="sec sec--white" id="app-clientes" hidden>
   <div class="wrap">
     <div class="app">
       <div>
@@ -1219,14 +1401,15 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
         <span class="ln"><span style="--i:2">el <em>verano.</em></span></span>
       </h2>
       <div class="fx">
-        <p>Dejanos tu email y te escribimos por WhatsApp para coordinar una primera visita y un presupuesto sin cargo.</p>
-        <form id="form" novalidate>
+        <p>Bajate Mi pileta gratis y empezá hoy: José te dice qué hacer, te avisa a tiempo y te guía paso a paso.</p>
+        <div class="mp__bts" style="margin:18px 0 14px"><a href="https://mipileta.josecarrizoehijos.ar/" class="btn btn--white">Probar Mi pileta gratis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <form id="form" novalidate hidden>
           <label for="email" class="sr-only">Tu email</label>
           <input id="email" type="email" placeholder="tu@email.com" autocomplete="email" required>
           <button class="btn btn--white" type="submit">Quiero mi presupuesto</button>
         </form>
         <p class="ok" id="ok" role="status" aria-live="polite"></p>
-        <a href="#" class="wa wa-link" data-msg="Hola! Quiero pedir un presupuesto para mi pileta." target="_blank" rel="noopener">
+        <a href="#" class="wa wa-link" data-msg="Hola! Tengo una consulta sobre Mi pileta." target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1.9 2 1.2 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
           O escribinos por WhatsApp
         </a>
@@ -1245,11 +1428,11 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
     <div class="footer__top">
       <div class="footer__logo">
         <img src="img/logo.png" alt="José Carrizo e Hijos" width="700" height="235" loading="lazy">
-        <p>Mantenimiento de piletas y productos químicos. Una empresa familiar de pileteros de confianza.</p>
+        <p>Una familia de pileteros en Mar del Plata hace más de 30 años. Ahora, con José en tu celular: Mi pileta.</p>
       </div>
       <div class="footer__links">
-        <div><h4>Empresa</h4><a href="#nosotros">Nosotros</a><a href="#servicios">Servicios</a><a href="#pileteros">Pileteros de confianza</a></div>
-        <div><h4>Comprar</h4><a href="#productos">Productos</a><a href="#planes">Planes</a><a href="#app">App Mi Pileta</a></div>
+        <div><h4>Empresa</h4><a href="#nosotros">Nosotros</a><a href="privacidad.html">Privacidad</a></div>
+        <div><h4>Mi pileta</h4><a href="https://mipileta.josecarrizoehijos.ar/">Entrar a la app</a><a href="#funciones">Qué podés hacer</a><a href="#planes-app">Planes</a><a href="mipileta/terminos.html">Términos</a></div>
         <div><h4>Seguinos</h4>
           <div class="social">
             <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
@@ -1267,7 +1450,7 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
   </div>
 </footer>
 
-<aside class="pvpop" id="pvpop" aria-label="Recuperá tu piscina verde">
+<aside class="pvpop" id="pvpop" hidden style="display:none" aria-label="Recuperá tu piscina verde">
   <a href="#piscina-verde" class="pvpop__img" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2 0 2-1.5 4-1.5S8 15 10 15s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 19c2 0 2-1.5 4-1.5S8 19 10 19s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M12 3s-4 4.3-4 7a4 4 0 0 0 8 0c0-2.7-4-7-4-7Z"/></svg></a>
   <a href="#piscina-verde" id="pvpopLink"><b>¿Tu pileta está <span class="hl">verde</span>?</b><span>Recuperala con nuestro paso a paso. <em>Ver paquete →</em></span></a>
   <button class="pvpop__x" id="pvpopX" aria-label="Cerrar">×</button>
@@ -1355,7 +1538,7 @@ body.menu-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45de
     if(reduce) { words.forEach(function(w){w.classList.add('on')}); return; }
     var y = window.scrollY, vh = window.innerHeight;
     if(y < vh*1.2){
-      word.style.transform = 'translateY(' + (y*0.35) + 'px)';
+      if(word) word.style.transform = 'translateY(' + (y*0.35) + 'px)';
       if(window.innerWidth > 720) people.style.transform = 'translateX(-50%) translateY(' + (y*0.12) + 'px)';
     }
     var r = twoWrap.getBoundingClientRect();
