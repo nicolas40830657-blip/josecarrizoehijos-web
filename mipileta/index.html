@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221409">
+<link rel="manifest" href="manifest.webmanifest?v=202612221426">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221409">
-<link rel="stylesheet" href="css/duenos.css?v=202612221409">
+<link rel="stylesheet" href="css/app.css?v=202612221426">
+<link rel="stylesheet" href="css/duenos.css?v=202612221426">
 </head>
 <body>
-<script src="js/splash.js?v=202612221409" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612221426" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -41,6 +41,8 @@
     <!-- ============ INICIO ============ -->
     <section class="view on" id="v-inicio">
       <div class="hero" id="hero"></div>
+      <div class="sec-h sec-h--sigue"><h2>Lo que sigue</h2><button class="pill" id="nuevoRec">+ Recordatorio</button></div>
+      <div class="desl sigue" id="tareas"></div>
       <div id="camino"></div>
 
       <div class="sec-h"><h2>Estado del agua</h2><small id="medFecha"></small></div>
@@ -50,9 +52,6 @@
       <div class="carr" id="ult"></div>
       <div class="carr__pie" id="ultPie"></div>
       <div class="btns"><button class="btn btn--brand" id="registrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Registrar lo que hice hoy</button></div>
-
-      <div class="sec-h"><h2>Lo que sigue</h2><button class="pill" id="nuevoRec">+ Recordatorio</button></div>
-      <div class="desl" id="tareas"></div>
 
       <div class="sec-h"><h2>Tu plan</h2></div>
       <div class="plan" id="plan"></div>
@@ -113,7 +112,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221409"></script>
+<script src="js/comun.js?v=202612221426"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1691,20 +1690,23 @@ function falta(ms){
   var m = Math.round(ms / 6e4); if(m < 60) return 'en ' + Math.max(1, m) + ' min';
   var h = Math.floor(m / 60), r = m % 60; return 'en ' + h + ' h' + (r ? ' ' + r + ' min' : '');
 }
+function stAviso(t){ var p = AV_RAPIDOS.find(function(x){ return x.t === t; }); if(p) return p.st;
+  return /canilla|manguera|llenar/i.test(t) ? 'r-canilla' : /bomba|filtr/i.test(t) ? 'r-bomba' : /robot|limpiafondo/i.test(t) ? 'r-robot' : /med[ií]|ph|cloro/i.test(t) ? 'r-medir' : /tap|cobert/i.test(t) ? 'r-tapar' : 'dias-2'; }
+// Lo que sigue: arriba, debajo de la foto. Primero lo más cercano; deslizando se ven los demás y se marcan como listos.
 function pintarTareas(){
   var u = REGS[0], m = ultMedicion(), t = [];
+  var hora = function(c){ var d = new Date(c), h = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); return (d.toDateString() === new Date().toDateString() ? 'Hoy' : DN[d.getDay()]) + ', ' + h + ' hs'; };
   AVISOS.filter(function(a){ return !a.hecho; }).sort(function(a, b){ return a.cuando.localeCompare(b.cuando); }).forEach(function(a){
     var ms = new Date(a.cuando) - Date.now(), ya = ms <= 0;
-    t.push('<div class="item' + (ya ? ' item--ya' : '') + '"><span class="item__ic">' + IC.reloj + '</span><span class="item__b"><b>' + esc(a.titulo) + '</b><small>' +
-      new Date(a.cuando).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' hs</small></span><span class="item__r">' +
-      (ya ? '<button class="btn btn--sm btn--brand" data-listo="' + esc(a.id) + '">Listo</button>' : '<span class="cuenta">' + falta(ms) + '</span>') + '</span></div>');
+    t.push('<div class="sg' + (ya ? ' sg--ya' : '') + '"><img class="sg__j" src="' + st(stAviso(a.titulo)) + '" alt=""><div class="sg__b"><small>' + (ya ? '¡Ya es hora!' : 'Recordatorio') + '</small><b>' + esc(a.titulo) + '</b>' +
+      '<span class="sg__c">' + (ya ? hora(a.cuando) : falta(ms)) + '</span><div class="sg__acc"><button class="sg__ok" data-listo="' + esc(a.id) + '">' + OK + 'Listo</button>' + (ya ? '' : '<small>' + hora(a.cuando) + '</small>') + '</div></div></div>');
   });
-  var ix = function(ic, b, s){ return '<div class="item"><span class="item__ic">' + ic + '</span><span class="item__b"><b>' + esc(b) + '</b><small>' + esc(s) + '</small></span></div>'; };
-  if(u && !inv() && dias(u.fecha) >= 6) t.push(ix(IC.escoba, 'Toca limpiarla', 'La última vez fue ' + hace(u.fecha)));
-  if(inv() && (!u || dias(u.fecha) >= 7)) t.push(ix(IC.escoba, 'Pasada semanal de invierno', 'Sacá hojas, mirá el nivel del agua y la tapa'));
-  if(!m || dias(m.fecha) >= 4) t.push(ix(IC.gota, 'Medir pH y cloro', m ? 'La última medición fue ' + hace(m.fecha) : 'Cargá tu primera medición'));
+  var ix = function(stk, b, s, acc){ return '<div class="sg sg--sug"><img class="sg__j" src="' + st(stk) + '" alt=""><div class="sg__b"><small>José te sugiere</small><b>' + esc(b) + '</b><span class="sg__s">' + esc(s) + '</span>' + (acc ? '<div class="sg__acc">' + acc + '</div>' : '') + '</div></div>'; };
+  if(u && !inv() && dias(u.fecha) >= 6) t.push(ix('dias-5', 'Toca limpiarla', 'La última vez fue ' + hace(u.fecha), '<button class="sg__ok" data-avreg>Registrar limpieza</button>'));
+  if(inv() && (!u || dias(u.fecha) >= 7)) t.push(ix('invierno2', 'Pasada semanal de invierno', 'Sacá hojas, mirá el nivel del agua y la tapa'));
+  if(!m || dias(m.fecha) >= 4) t.push(ix('r-medir', 'Medir pH y cloro', m ? 'La última medición fue ' + hace(m.fecha) : 'Cargá tu primera medición', '<button class="sg__ok" data-medir>Cargar medición</button>'));
   if(TAB === 'avisos') pintarActivos();
-  $('#tareas').innerHTML = t.join('') || '<div class="item item--sug"><span class="item__ic">' + IC.sol + '</span><span class="item__b"><b>Todo al día</b><small>Disfrutá la pileta</small></span></div>';
+  $('#tareas').innerHTML = t.join('') || '<div class="sg sg--sug"><img class="sg__j" src="' + st('pulgar2') + '" alt=""><div class="sg__b"><small>Todo al día</small><b>Disfrutá la pileta</b><span class="sg__s">Si dejás algo prendido, pedime que te avise.</span><div class="sg__acc"><button class="sg__ok" id="nuevoRec2">+ Recordatorio</button></div></div></div>';
 }
 function revisarAvisos(){
   AVISOS.forEach(function(a){
@@ -1755,11 +1757,44 @@ function avisoListo(id){
 /* ---------- Plan ---------- */
 var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg>';
 function pintarPlan(){
-  var pl = PLAN.plan, li = function(t){ return '<span class="ben__i">' + OK + t + '</span>'; };
-  var ben = li('Muchas más preguntas a José') + li('Diagnóstico por foto sin límite') + li('Los 12 pasos del piletero y la videoteca') + li('Avisos automáticos: José carga los datos por vos') + li('Tu familia o un vecino, para cuando no estás');
-  $('#plan').innerHTML = pl === 'gratis'
-    ? '<div class="plan__top"><div><b>Plan gratis</b><small>Con la suscripción: ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes' + (inv() ? ' en invierno' : '') + '</small></div><button class="btn" id="suscribir">Suscribirme</button></div><div class="desl ben">' + ben + '</div>'
-    : '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div><div class="desl ben">' + ben + '</div><button class="btn" id="famBtn" style="margin-top:14px;background:var(--brand-light);color:var(--ink)">Agregar un familiar</button>';
+  var pl = PLAN.plan;
+  if(pl === 'gratis'){
+    var ben = ['José sin límite', 'Fotos ilimitadas', 'Guías paso a paso', 'Los 12 pasos', 'Avisos del clima'];
+    $('#plan').className = 'plan plan--promo';
+    $('#plan').innerHTML = '<div class="plan__bg" style="background-image:url(img/clima/h-algo.webp)"></div><img class="plan__j" src="' + st('brazos') + '" alt="">' +
+      '<div class="plan__c"><span class="plan__tag">Plan gratis</span><h3>José Carrizo<br><span class="et">hace por vos</span></h3>' +
+      '<p class="plan__p"><b>' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + '</b> por mes' + (inv() ? ' en invierno' : '') + '<small>Lo mismo que una visita de mantenimiento</small></p>' +
+      '<div class="plan__chips">' + ben.map(function(x){ return '<span>' + OK + x + '</span>'; }).join('') + '</div>' +
+      '<button class="btn" id="suscribir">Suscribirme</button></div>';
+  } else {
+    $('#plan').className = 'plan plan--activo';
+    $('#plan').innerHTML = '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div>' +
+      '<button class="plan__tour" data-tour><img src="' + st('agente') + '" alt=""><span><b>Todo lo que podés hacer</b><small>Un recorrido por la app con José</small></span>' + IC_FLECHA + '</button>' +
+      '<div class="desl plan__atajos">' + TOUR.map(function(x, i){ return '<button class="pa" data-tour="' + i + '"><img src="' + st(x.st) + '" alt=""><b>' + x.t + '</b></button>'; }).join('') + '</div>';
+  }
+}
+var IC_FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>';
+// Recorrido: cada tarjeta cuenta qué se puede hacer y te lleva ahí
+var TOUR = [
+  { st: 'b-chat', t: 'Hablarle a José', d: 'Mantené apretado el botón del medio y hablá, o tocalo para escribir. Te responde como un piletero de 30 años.', f: function(){ abrirJose(); } },
+  { st: 'b-foto', t: 'Mandar una foto', d: 'Sacale una foto al agua o al kit de medición y José te dice qué le pasa y qué ponerle.', f: function(){ abrirJose({ foto: true }); } },
+  { st: 'verde', t: 'Guías paso a paso', d: 'Recuperar la pileta verde o hacer la limpieza completa, con checklist, dosis para tu pileta y recordatorios.', f: function(){ abrirJose(); } },
+  { st: 'b-camino', t: 'El camino de José', d: 'Aprendé Los 12 pasos practicándolos, uno por vez, con el video de cada uno.', f: function(){ verCaminoTodo(); } },
+  { st: 'b-calcula', t: 'Registros y métricas', d: 'Lo que hiciste, el pH y el cloro en gráficos, cuánto producto te queda y cuándo se termina.', f: function(){ tab('registros'); } },
+  { st: 'r-bomba', t: 'Recordatorios', d: '"Dejé la canilla abierta, avisame en 1 hora." José te avisa con la app cerrada también.', f: function(){ formRecordatorio(); } },
+  { st: 'piensa', t: 'El clima con José', d: 'Mira el pronóstico de tu zona y te dice cuándo poner cloro, cuándo limpiar y cuándo tapar.', f: function(){ tab('avisos'); } },
+  { st: 'b-video', t: 'Videoteca', d: 'Los 12 pasos del piletero y todos los cursos, como en Netflix.', f: function(){ tab('videoteca'); } },
+  { st: 'b-historias', t: 'Historias', d: 'Compartí cómo quedó tu pileta. Tirá hacia abajo en cualquier pantalla para verlas.', f: function(){ historiasAbrir(true); } },
+  { st: 'invierno2', t: 'Modo invierno', d: 'Cuando la tapás, la suscripción baja a la mitad y José te acompaña con la invernada.', f: function(){ cambiarModo(); } },
+  { st: 'b-familia', t: 'Tu familia', d: 'Sumá hasta 5 personas para que cuiden la pileta cuando no estás.', f: function(){ invitarFamiliar(); } }
+];
+function verTour(i){
+  i = i || 0; var x = TOUR[i];
+  sheet('<div class="tour"><div class="tour__bar">' + TOUR.map(function(_, k){ return '<i' + (k <= i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+    '<img class="tour__j" src="' + st(x.st) + '" alt=""><small>' + (i + 1) + ' de ' + TOUR.length + '</small><h2>' + x.t + '</h2><p class="sub">' + x.d + '</p>' +
+    '<div class="btns"><button class="btn btn--brand" id="tourIr">Probarlo</button><button class="btn btn--ghost" id="tourSig">' + (i < TOUR.length - 1 ? 'Siguiente' : 'Terminar') + '</button></div></div>');
+  $('#tourIr').onclick = function(){ cerrarSheet(); setTimeout(x.f, 250); };
+  $('#tourSig').onclick = function(){ if(i < TOUR.length - 1) verTour(i + 1); else cerrarSheet(); };
 }
 
 /* ---------- Clima del banner ---------- */
@@ -2551,7 +2586,10 @@ document.addEventListener('click', function(e){
     return hojaPlanCompleto();
   }
   if(e.target.closest('#mpIr')) return suscribirme();
-  if(e.target.closest('#famBtn')) return toast('Muy pronto: invitar a tu familia por mail');
+  if(e.target.closest('#famBtn')) return invitarFamiliar();
+  if((x = e.target.closest('[data-tour]'))) return x.dataset.tour === '' ? verTour(0) : verTour(+x.dataset.tour);
+  if(e.target.closest('#nuevoRec2')) return formRecordatorio();
+  if(e.target.closest('[data-medir]')) return hojaMedicion();
   var lb = e.target.closest('[data-listo]'); if(lb) return avisoListo(lb.dataset.listo);
   var x;
   if((x = e.target.closest('[data-avr]'))) return formRecordatorio(+x.dataset.avr);
