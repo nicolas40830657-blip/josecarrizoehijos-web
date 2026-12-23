@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612221844">
+<link rel="manifest" href="manifest.webmanifest?v=202612231856">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612221844">
-<link rel="stylesheet" href="css/duenos.css?v=202612221844">
+<link rel="stylesheet" href="css/app.css?v=202612231856">
+<link rel="stylesheet" href="css/duenos.css?v=202612231856">
 </head>
 <body>
-<script src="js/splash.js?v=202612221844" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612231856" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612221844"></script>
+<script src="js/comun.js?v=202612231856"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -140,7 +140,7 @@ document.addEventListener('dragstart', function(e){ e.preventDefault(); });
 document.addEventListener('contextmenu', function(e){ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 document.addEventListener('touchmove', function(e){ if(e.touches.length > 1 && !e.target.closest('.ed__lz')) e.preventDefault(); }, { passive: false });
 
-var USR = null, PILETA = null, REGS = [], AVISOS = [], PLAN = { plan: 'gratis' }, NOMBRE = '';
+var USR = null, PILETA = null, REGS = [], AVISOS = [], PLAN = { plan: 'gratis', puede_probar: typeof DEMO !== 'undefined' && DEMO }, NOMBRE = '';
 var PRECIO = { verano: 20000, invierno: 10000 };
 var ACCIONES = { limpio: 'Limpié', aspiro: 'Aspiré', cepillo: 'Cepillé', skimmer: 'Skimmer', retrolavo: 'Retrolavé', hojas: 'Saqué hojas', agua: 'Repuse agua', diagnostico: 'Diagnóstico de José' };
 var IC = {
@@ -217,12 +217,26 @@ function pintar(){
 
 /* ---------- Invitación a suscribirse (todo lo que es seguimiento es de pago) ---------- */
 function esPago(){ return PLAN.plan !== 'gratis'; }
+// Prueba gratis de 7 días (con tarjeta, se cobra recién al día 8) y textos del plan gratis
+var GRATIS = { semana: 3, fotos: 1, avisos: 2 }, PRUEBA_SEL = false;
+function puedeProbar(){ return PLAN.plan === 'gratis' && !!PLAN.puede_probar; }
+function enPrueba(){ return esPago() && PLAN.prueba && PLAN.prueba.fin && new Date(PLAN.prueba.fin) > new Date(); }
+function diasPrueba(){ return enPrueba() ? Math.max(1, Math.ceil((new Date(PLAN.prueba.fin) - Date.now()) / 864e5)) : 0; }
+function fechaLarga(d){ return new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }); }
+function finPrueba(){ return enPrueba() ? fechaLarga(PLAN.prueba.fin) : fechaLarga(Date.now() + 7 * 864e5); }
+function txtSus(){ return puedeProbar() ? 'Probá 7 días gratis' : 'Suscribirme'; }
+function avisosActivos(){ return AVISOS.filter(function(a){ return !a.hecho && a.origen !== 'auto' && ((a.repetir || 'no') !== 'no' || new Date(a.cuando) > new Date()); }).length; }
+function quedanGratis(){
+  if(QUEDAN && QUEDAN.periodo) return QUEDAN;
+  return { consultas: Math.max(0, GRATIS.semana - (+PLAN.semana || 0)), fotos: Math.max(0, GRATIS.fotos - ((PLAN.uso && PLAN.uso.fotos) || 0)), periodo: 'semana' };
+}
 function hojaSuscripcion(titulo, texto){
   if($('#jpanel').classList.contains('on')) cerrarJose();
   sheet('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>' + titulo + '</b><small>Con la suscripción · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div></div>' +
     '<p class="sub">' + texto + '</p><div class="desl ben" style="margin:0 -18px 14px;padding:0 18px">' +
     ['José te guía paso a paso', 'Recordatorios y avisos automáticos', 'Historial completo del año', 'Diagnóstico por foto sin límite', 'Los 12 pasos y la videoteca', 'Historias sin límite'].map(function(t){ return '<span class="ben__i ben__i--claro">' + OK + t + '</span>'; }).join('') +
-    '</div><div class="btns"><button class="btn btn--brand" id="suscribir">Suscribirme</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
+    '</div>' + (puedeProbar() ? '<p class="pc__prueba">🎁 <b>Probalo 7 días gratis.</b> Hoy no pagás nada y cancelás cuando quieras.</p>' : '') +
+    '<div class="btns"><button class="btn btn--brand" id="suscribir">' + txtSus() + '</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div>');
 }
 
 /* ---------- Suscripción: todo lo que incluye, antes de ir a Mercado Pago ---------- */
@@ -239,7 +253,8 @@ var BENEFICIOS = [
 ];
 function hojaPlanCompleto(){
   if($('#jpanel').classList.contains('on')) cerrarJose();
-  var invNow = inv();
+  var invNow = inv(), pru = puedeProbar(), precio = peso(invNow ? PRECIO.invierno : PRECIO.verano);
+  PRUEBA_SEL = pru;
   sheet('<div class="pc">' +
     '<div class="pc__top"><img class="pc__jose" src="' + st('brazos') + '" alt="José Carrizo"><small class="rg-k">Suscripción Mi pileta</small>' +
     '<h2 class="pc__h">José Carrizo<br><span class="et">hace por vos</span></h2>' +
@@ -249,14 +264,18 @@ function hojaPlanCompleto(){
       '<div class="pc__p' + (invNow ? ' on' : '') + '"><small>❄️ Modo invierno</small><b>' + peso(PRECIO.invierno) + '</b><span>la mitad, mientras está tapada</span></div>' +
     '</div>' +
     '<div class="pc__l">' + BENEFICIOS.map(function(b, i){ return '<div class="pc__i" style="--i:' + i + '"><span class="pc__ic"><img src="' + st(b[0]) + '" alt="" loading="lazy"></span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
-    '<p class="pc__nota">Cuando pasás tu pileta a modo invierno, la suscripción baja sola a ' + peso(PRECIO.invierno) + ' desde el próximo cobro. Cancelás cuando quieras desde Mercado Pago.</p>' +
+    (pru ? '<div class="pc__prueba pc__prueba--g"><b>🎁 Probalo 7 días gratis</b><span>Hoy no se cobra nada. Si seguís, el <b>' + finPrueba() + '</b> se cobra ' + precio + ' y después cada mes. Cancelás cuando quieras desde Tu cuenta: si cancelás antes del ' + finPrueba() + ', no pagás nada.</span></div>' : '') +
+    '<p class="pc__nota">Cuando pasás tu pileta a modo invierno, la suscripción baja sola a ' + peso(PRECIO.invierno) + ' desde el próximo cobro. Cancelás cuando quieras desde Tu cuenta.</p>' +
     '<div class="pc__pago" id="pcPago" hidden><h3>Confirmá tu <em>suscripción</em></h3>' +
-      '<div class="pc__res"><span>' + (invNow ? 'Mi pileta · Modo invierno' : 'Mi pileta · José Carrizo') + '</span><b>' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + ' <small>por mes</small></b></div>' +
+      '<div class="pc__res" id="pcRes"></div>' +
+      '<label class="f" id="pcTelF" hidden><span>Tu celular (lo usamos solo para la prueba)</span><input id="pcTel" type="tel" inputmode="tel" maxlength="16" placeholder="223 123 4567" autocomplete="tel"></label>' +
       '<div id="mpCard" class="pc__card"><p class="muted" style="text-align:center;padding:30px 0">Cargando el formulario seguro de Mercado Pago…</p></div>' +
       '<p class="pc__seg">🔒 Los datos de tu tarjeta los procesa Mercado Pago. Nosotros no los vemos ni los guardamos.</p>' +
       '<button class="pc__otro" id="mpIr">Prefiero pagar con mi cuenta de Mercado Pago</button></div>' +
-    '<div class="pc__bts" id="pcBts"><button class="btn pc__mp" id="pcTarjeta">Suscribirme · ' + peso(invNow ? PRECIO.invierno : PRECIO.verano) + ' por mes</button><button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div></div>');
+    '<div class="pc__bts" id="pcBts"><button class="btn pc__mp" id="pcTarjeta">' + (pru ? 'Probar 7 días gratis' : 'Suscribirme · ' + precio + ' por mes') + '</button>' +
+      (pru ? '<button class="pc__otro" id="pcSinPrueba">Prefiero suscribirme ya, sin la prueba</button>' : '') + '<button class="btn btn--ghost" onclick="cerrarSheet()">Ahora no</button></div></div>');
   $('#pcTarjeta').onclick = mostrarPago;
+  if($('#pcSinPrueba')) $('#pcSinPrueba').onclick = function(){ PRUEBA_SEL = false; mostrarPago(); };
   $('#sheet').classList.add('sheet--plan');
 }
 
@@ -267,10 +286,19 @@ function cargarSdkMP(){
   return new Promise(function(ok, mal){ var sc = document.createElement('script'); sc.src = 'https://sdk.mercadopago.com/js/v2'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); });
 }
 function mostrarPago(){
-  var plan = inv() ? 'invierno' : 'verano', monto = inv() ? PRECIO.invierno : PRECIO.verano;
+  var plan = inv() ? 'invierno' : 'verano', monto = inv() ? PRECIO.invierno : PRECIO.verano, pr = PRUEBA_SEL;
   $('#pcBts').hidden = true; var box = $('#pcPago'); box.hidden = false;
+  $('#pcRes').innerHTML = pr ? '<span>Hoy pagás<small style="display:block">Desde el ' + finPrueba() + ': ' + peso(monto) + ' por mes</small></span><b>$0</b>'
+    : '<span>' + (inv() ? 'Mi pileta · Modo invierno' : 'Mi pileta · José Carrizo') + '</span><b>' + peso(monto) + ' <small>por mes</small></b>';
+  $('#pcTelF').hidden = true;
+  // Para la prueba hace falta el celular (una prueba por persona): si la cuenta no lo tiene, se pide acá
+  if(pr && !DEMO) sb.from('perfiles').select('telefono').eq('id', USR.id).maybeSingle().then(function(r){ if(!(r.data && String(r.data.telefono || '').replace(/\D/g, '').length >= 8)) $('#pcTelF').hidden = false; });
   setTimeout(function(){ box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
-  if(DEMO){ $('#mpCard').innerHTML = '<div class="pc__demo"><span>Número de tarjeta</span><i></i><span>Vencimiento · Código</span><i></i><span>Titular · DNI</span><i></i><button class="btn btn--brand" onclick="toast(\'En la app de verdad acá se confirma con Mercado Pago\')">Confirmar suscripción</button></div>'; return; }
+  if(DEMO){
+    $('#mpCard').innerHTML = '<div class="pc__demo"><span>Número de tarjeta</span><i></i><span>Vencimiento · Código</span><i></i><span>Titular · DNI</span><i></i><button class="btn btn--brand" id="demoOk">' + (pr ? 'Empezar mis 7 días gratis' : 'Confirmar suscripción') + '</button></div>';
+    $('#demoOk').onclick = function(){ PLAN = { plan: inv() ? 'invierno' : 'verano', prueba: pr ? { inicio: new Date().toISOString(), fin: new Date(Date.now() + 7 * 864e5).toISOString() } : null, puede_probar: false }; cerrarSheet(); pintar(); bienvenidaPlan(pr); };
+    return;
+  }
   cargarSdkMP().then(function(){
     if(MP_BRICK){ try { MP_BRICK.unmount(); } catch(e){} MP_BRICK = null; }
     $('#mpCard').innerHTML = '';
@@ -279,21 +307,27 @@ function mostrarPago(){
       initialization: { amount: monto, payer: { email: (USR && USR.email) || '' } },
       customization: {
         paymentMethods: { maxInstallments: 1, minInstallments: 1 },
-        visual: { hideFormTitle: true, texts: { formSubmit: 'Confirmar suscripción' }, style: { theme: 'default', customVariables: { baseColor: '#1F63E8', borderRadiusLarge: '16px', borderRadiusMedium: '12px', formBackgroundColor: '#ffffff' } } }
+        visual: { hideFormTitle: true, texts: { formSubmit: pr ? 'Empezar mis 7 días gratis' : 'Confirmar suscripción' }, style: { theme: 'default', customVariables: { baseColor: '#1F63E8', borderRadiusLarge: '16px', borderRadiusMedium: '12px', formBackgroundColor: '#ffffff' } } }
       },
       callbacks: {
         onReady: function(){},
         onError: function(err){ console.warn('brick', err); },
         onSubmit: function(datos){
-          return sb.functions.invoke('mp-suscribir', { body: { accion: 'tarjeta', plan: plan, token: datos.token, email: datos.payer && datos.payer.email } }).then(function(r){
+          var tel = ($('#pcTel') && $('#pcTel').value || '').replace(/\D/g, '');
+          if(pr && !$('#pcTelF').hidden && (tel.length < 8 || tel.length > 13)){ toast('Poné tu celular para activar la prueba'); $('#pcTel').focus(); return Promise.reject(new Error('telefono')); }
+          return sb.functions.invoke('mp-suscribir', { body: { accion: 'tarjeta', plan: plan, token: datos.token, email: datos.payer && datos.payer.email, prueba: pr, telefono: tel } }).then(function(r){
             var d = r.data || {};
             if(r.error){ return (r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve({})).then(function(x){ throw new Error((x && x.detalle) || 'No se pudo confirmar'); }); }
+            if(d.falta_telefono){ $('#pcTelF').hidden = false; $('#pcTel').focus(); throw new Error('telefono'); }
+            if(d.sin_prueba){ PRUEBA_SEL = false; PLAN.puede_probar = false; throw new Error('sin_prueba'); }
             if(!d.ok) throw new Error(d.detalle || 'No se pudo confirmar');
             if(d.plan) PLAN = d.plan; CATALOGO = null;
             cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
             if(navigator.vibrate) navigator.vibrate([20, 60, 20]);
-            setTimeout(function(){ globo({ st: 'festeja', t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6500, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }, 500);
+            bienvenidaPlan(!!d.prueba);
           }).catch(function(e){
+            if(e.message === 'telefono'){ toast('Poné tu celular para activar la prueba'); throw e; }
+            if(e.message === 'sin_prueba'){ toast('Ya usaste la prueba gratis. Podés suscribirte directamente.'); mostrarPago(); throw e; }
             toast(/rejected|rechaz|insufficient|fondos/i.test(e.message) ? 'La tarjeta fue rechazada. Probá con otra o pagá con tu cuenta de Mercado Pago.' : 'No se pudo confirmar: ' + e.message);
             throw e;
           });
@@ -303,14 +337,43 @@ function mostrarPago(){
   }).catch(function(){ $('#mpCard').innerHTML = '<p class="muted" style="text-align:center;padding:20px 0">No se pudo cargar el formulario. Usá el botón de abajo para pagar en Mercado Pago.</p>'; });
 }
 
+// Bienvenida al plan (con la prueba, cuándo termina y que le avisamos antes)
+function bienvenidaPlan(prueba){
+  setTimeout(function(){ globo({ st: 'festeja', p: 99, dur: 8000, libre: true,
+    t: prueba ? '¡Arrancó tu prueba de 7 días! 💙 Tenés todo libre hasta el ' + finPrueba() + '. Un día antes te aviso, y si no te convence la cancelás desde Tu cuenta sin pagar nada. Arranquemos por el camino de José.'
+      : '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.',
+    acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }, 500);
+}
+// Cancelar la suscripción (en la prueba no se cobra nada; si ya pagó, sigue con todo hasta el próximo cobro)
+function cancelarSuscripcion(){
+  var pr = enPrueba();
+  if($('#perfil').classList.contains('on')) cerrarCuenta();
+  sheet('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>¿Cancelás la suscripción?</b><small>' + (pr ? 'Estás en la prueba gratis' : 'Mi pileta · José Carrizo') + '</small></div></div>' +
+    '<p class="sub">' + (pr ? 'Si cancelás ahora <b>no se te cobra nada</b> y volvés al plan gratis: 3 consultas por semana, 2 recordatorios y los 2 primeros pasos del camino.'
+      : 'No se te cobra más. Seguís con todo hasta que termine el mes que ya pagaste y después pasás al plan gratis.') + '</p>' +
+    '<div class="btns"><button class="btn btn--danger" id="cxOk">Sí, cancelar</button><button class="btn btn--ghost" onclick="cerrarSheet()">Me quedo</button></div>');
+  $('#cxOk').onclick = function(){
+    var b = $('#cxOk'); b.disabled = true; b.textContent = 'Cancelando…';
+    (DEMO ? Promise.resolve({ data: { ok: true, plan: { plan: pr ? 'gratis' : PLAN.plan, puede_probar: false, vence: pr ? null : new Date(Date.now() + 20 * 864e5).toISOString() } } }) : sb.functions.invoke('mp-suscribir', { body: { accion: 'cancelar' } })).then(function(r){
+      var d = r.data || {};
+      if(d.sin_suscripcion){ cerrarSheet(); return toast('Tu suscripción no es de Mercado Pago. Escribinos por WhatsApp y la damos de baja.'); }
+      if(!d.ok) throw new Error(d.detalle || 'sin respuesta');
+      if(d.plan) PLAN = d.plan; cerrarSheet(); pintar();
+      toast(pr ? 'Listo, cancelada. No se te cobra nada 💙' : 'Listo, cancelada. Seguís con todo hasta el ' + (PLAN.vence ? fechaLarga(PLAN.vence) : 'fin del mes pago'));
+    }).catch(function(e){ b.disabled = false; b.textContent = 'Sí, cancelar'; toast('No se pudo cancelar. Probá de nuevo en un rato.'); console.warn(e); });
+  };
+}
 /* ---------- Suscripción con Mercado Pago ---------- */
 var PLAN_LINK = { verano: 'https://mpago.la/1Weeum4', invierno: '' };
 function suscribirme(){
   var plan = inv() ? 'invierno' : 'verano';
   if(DEMO) return toast('En la app de verdad esto abre Mercado Pago');
   var b = $('#mpIr'); if(b){ b.disabled = true; b.textContent = 'Abriendo Mercado Pago…'; }
-  sb.functions.invoke('mp-suscribir', { body: { accion: 'crear', plan: plan } }).then(function(r){
+  var tel = ($('#pcTel') && $('#pcTel').value || '').replace(/\D/g, '');
+  sb.functions.invoke('mp-suscribir', { body: { accion: 'crear', plan: plan, prueba: PRUEBA_SEL, telefono: tel } }).then(function(r){
     var d = r.data || {};
+    if(d.falta_telefono){ if(b){ b.disabled = false; b.textContent = 'Prefiero pagar con mi cuenta de Mercado Pago'; } $('#pcTelF').hidden = false; $('#pcTel').focus(); return toast('Poné tu celular para activar la prueba'); }
+    if(d.sin_prueba){ PRUEBA_SEL = false; PLAN.puede_probar = false; if(b){ b.disabled = false; b.textContent = 'Prefiero pagar con mi cuenta de Mercado Pago'; } toast('Ya usaste la prueba gratis. Podés suscribirte directamente.'); return mostrarPago(); }
     if(d.link){ location.href = d.link; return; }
     var l = PLAN_LINK[plan] || PLAN_LINK.verano;
     if(d.sin_token && l){
@@ -328,7 +391,7 @@ function volverDeMP(){
   var intento = function(n){
     sb.functions.invoke('mp-suscribir', { body: { accion: 'estado' } }).then(function(r){
       var d = r.data || {};
-      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; CATALOGO = null; pintar(); return globo({ st: 'festeja', t: '¡Bienvenido a la suscripción! 💙 Ahora te acompaño en todo. Arranquemos por el camino de José.', p: 99, dur: 6000, libre: true, acc: [{ l: 'Ver el camino', f: verCaminoTodo }] }); }
+      if(d.plan && d.plan.plan && d.plan.plan !== 'gratis'){ PLAN = d.plan; CATALOGO = null; pintar(); return bienvenidaPlan(enPrueba()); }
       if(n < 4) return setTimeout(function(){ intento(n + 1); }, 4000);
       toast('Mercado Pago todavía está procesando el pago. En unos minutos se activa solo.');
     });
@@ -727,7 +790,8 @@ function pintarChat(abajo){
   c.innerHTML = CHAT.map(function(m, i){
     if(m.rol === 'prop') return htmlPropuesta(m, i);
     if(m.rol === 'reg') return '<div class="jreg"><span>¿Lo anoto en Registros?</span><b>pH ' + n1(m.ph) + ' · cloro ' + n1(m.cl) + ' ppm</b><button class="btn btn--sm btn--brand" data-janota="' + m.ph + '|' + m.cl + '">Anotalo</button></div>';
-    if(m.rol === 'sus') return '<div class="jsus"><b>' + esc(m.texto) + '</b><span>Con la suscripción José te acompaña casi sin límite, con diagnóstico por foto, Los 12 pasos del piletero y la videoteca 💙</span><button class="btn btn--sm" data-jsus style="background:#fff;color:var(--ink)">Suscribirme · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes</button></div>';
+    if(m.rol === 'sus') return '<div class="jsus"><b>' + esc(m.texto) + '</b><span>Con la suscripción José te acompaña casi sin límite, con diagnóstico por foto, Los 12 pasos del piletero y la videoteca 💙</span><button class="btn btn--sm" data-jsus style="background:#fff;color:var(--ink)">' + (puedeProbar() ? '🎁 Probá 7 días gratis' : 'Suscribirme · ' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + ' por mes') + '</button></div>';
+    if(m.rol === 'bloq') return '<div class="jbloq"><div class="jbloq__l" aria-hidden="true"><b>Tu plan para dejarla cristalina</b><i></i><i></i><i></i><i></i><i></i></div><div class="jbloq__c"><span>🔒 El plan paso a paso, con las cantidades para tu pileta</span><button class="btn btn--sm btn--brand" data-jsus>' + (puedeProbar() ? 'Probá 7 días gratis' : 'Destrabalo con la suscripción') + '</button></div></div>';
     if(m.rol === 'usuario') return '<div class="jm jm--yo">' + (m.foto ? (m.foto === 'x' ? '<span class="jm__f">📷 Foto de la pileta</span>' : '<img src="' + m.foto + '" alt="Foto de tu pileta">') : '') + (m.texto ? '<div class="jm__t">' + md(m.texto) + '</div>' : '') + '<small class="jm__h">' + horaDe(m.ts) + '</small></div>';
     var ult = i === ultJ && i > 0;
     return '<div class="jm-fila"><img class="jm__av" src="' + JOSE_IMG + '" alt=""><div class="jm jm--jose' + (ult ? ' ver' : '') + '" data-i="' + i + '"><div class="jm__t">' + md(m.texto || '') + '</div>' +
@@ -743,7 +807,8 @@ function pintarChat(abajo){
     rap.innerHTML = (JOSE_OCUPADO ? '' : (hay ? '' : '<button data-jfoto>📸 Mandale una foto</button>') + gu + sug.map(function(r){ return '<button data-jr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('')); }
   $('#jEstado') && ($('#jEstado').textContent = JOSE_OCUPADO ? 'Escribiendo…' : 'En línea · piletero hace más de 30 años');
   if(cerca) c.scrollTop = c.scrollHeight;
-  var q = $('#jq'); if(q) q.textContent = PLAN.plan === 'gratis' && QUEDAN ? 'Plan gratis: te quedan ' + QUEDAN.consultas + ' consultas y ' + QUEDAN.fotos + (QUEDAN.fotos === 1 ? ' foto' : ' fotos') + ' este mes' : PLAN.plan === 'gratis' ? 'Plan gratis: 5 consultas y 1 foto por mes' : '';
+  var q = $('#jq'); if(q){ var qg = quedanGratis();
+    q.textContent = PLAN.plan === 'gratis' ? 'Plan gratis: te ' + (qg.consultas === 1 ? 'queda 1 consulta' : 'quedan ' + qg.consultas + ' consultas') + ' esta semana' + (qg.fotos ? ' y 1 foto este mes' : '') : enPrueba() ? 'Prueba gratis: te ' + (diasPrueba() === 1 ? 'queda 1 día' : 'quedan ' + diasPrueba() + ' días') : ''; }
   guardarChat();
 }
 // La respuesta de José aparece de a poco, como escribiendo (tocándola se completa)
@@ -782,10 +847,14 @@ function preguntar(texto, foto, otraVez){
     var d = r.data || {};
     if(r.error && !d.limite){ var ctx = r.error.context; return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function(x){ throw new Error(x && x.error === 'sin_clave' ? 'clave' : 'red'); }); }
     if(d.quedan) QUEDAN = d.quedan;
-    if(d.limite){ CHAT.push({ rol: 'sus', texto: d.que === 'fotos' ? 'Ya usaste tu diagnóstico por foto gratis de este mes 📸' : 'Ya usaste tus 5 consultas gratis de este mes 😉' }); return pintarChat(); }
+    if(d.limite){
+      if(d.prueba || enPrueba()){ CHAT.push({ rol: 'jose', ts: Date.now(), texto: d.que === 'fotos' ? 'Ya usaste las 10 fotos de la prueba 📸 Cuando arranque tu suscripción, me mandás todas las que quieras.' : 'Por hoy llegamos al tope de la prueba 😅 Mañana seguimos, ¡descansá!' }); return pintarChat(); }
+      if(esPago()){ CHAT.push({ rol: 'jose', ts: Date.now(), texto: 'Uy, llegamos al tope de consultas del mes 😅 Escribinos por WhatsApp al 223 540-5578 y lo vemos.' }); return pintarChat(); }
+      CHAT.push({ rol: 'sus', texto: d.que === 'fotos' ? 'Ya usaste tu diagnóstico por foto gratis de este mes 📸' : 'Ya usaste tus 3 consultas gratis de esta semana 😉 Se renuevan el lunes.' }); return pintarChat(); }
     CHAT.push({ rol: 'jose', ts: Date.now(), texto: d.texto || 'Uy, no te entendí bien. ¿Me lo contás de otra forma? 🙂' });
  var iJ = CHAT.length - 1;
     if(d.propuesta && ((d.propuesta.nuevos || []).length || (d.propuesta.cambios || []).length)) CHAT.push({ rol: 'prop', p: d.propuesta, estado: 'pendiente' });
+    if(d.foto_bloq) CHAT.push({ rol: 'bloq' });
     var mp = String(texto).toLowerCase().replace(/,/g, '.').match(/ph[^\d]{0,12}(\d(?:\.\d{1,2})?)/), mc = String(texto).toLowerCase().replace(/,/g, '.').match(/cloro[^\d]{0,12}(\d{1,2}(?:\.\d{1,2})?)/);
     if(esPago() && mp && mc && +mp[1] >= 6 && +mp[1] <= 9 && +mc[1] <= 10 && PILETA && PILETA.id) CHAT.push({ rol: 'reg', ph: +mp[1], cl: +mc[1] });
     pintarChat(true); escribirRespuesta(iJ);
@@ -948,10 +1017,11 @@ function mantenerParaHablar(btn, alTexto, conToque){
 
 // Respuestas de muestra (solo en la demo), con el tono de José
 function respuestaDemo(t, foto){
-  if(QUEDAN == null) QUEDAN = { consultas: 5, fotos: 1 };
-  if(foto && QUEDAN.fotos <= 0) return { limite: true, que: 'fotos', quedan: QUEDAN };
-  if(QUEDAN.consultas <= 0) return { limite: true, que: 'consultas', quedan: QUEDAN };
+  if(QUEDAN == null || !QUEDAN.periodo) QUEDAN = esPago() ? { consultas: enPrueba() ? 30 : 900, fotos: enPrueba() ? 10 : 120, periodo: enPrueba() ? 'dia' : 'mes' } : quedanGratis();
+  if(foto && QUEDAN.fotos <= 0) return { limite: true, que: 'fotos', quedan: QUEDAN, prueba: enPrueba() };
+  if(QUEDAN.consultas <= 0) return { limite: true, que: 'consultas', quedan: QUEDAN, prueba: enPrueba() };
   QUEDAN.consultas--; if(foto) QUEDAN.fotos--;
+  if(foto && !esPago()) return { quedan: QUEDAN, foto_bloq: true, texto: '¡Bien ahí que me la mostraste! 👀 Veo el agua **verde y turbia**, pero todavía se distingue el fondo: **se recupera sin vaciarla** 💪\n\nSon algas: se te acabó el cloro y seguro el pH está alto.\n\n**Primer paso:** sacá las hojas y prendé la bomba en filtrado. Sin el filtro andando, no hay tratamiento que valga 😉\n\n⚠️ Nunca mezcles el cloro con el regulador de pH.' };
   var m3 = PILETA.m3 || 45;
   if(foto) return { quedan: QUEDAN, texto: '¡Bien ahí que me la mostraste! 👀 Veo el agua **verde y turbia**, pero todavía se distingue el fondo: **se recupera sin vaciarla** 💪\n\nAntes que nada: no es tirarle cloro y listo 😅 Va en orden:\n**Primer paso:** sacá las hojas y prendé la bomba en filtrar.\n**Segundo paso:** medí el pH. Si está arriba de 7,6, bajalo primero, si no el cloro no trabaja 🧪\n\nEl paso a paso completo con las dosis para tus ' + m3 + ' m³ te lo doy en la suscripción, y te acompaño hasta dejarla cristalina 💙' };
   if(/cloro/i.test(t)) return { quedan: QUEDAN, texto: 'Para mantenimiento, con tus ' + m3 + ' m³ andá con unos **' + Math.round(m3 * 2) + ' a ' + Math.round(m3 * 3) + ' g de cloro granulado** cada 2 o 3 días, al atardecer ☀️➡️🌙\n\nPrimero chequeá que el pH esté entre 7,2 y 7,6 ✅ y nunca mezcles el cloro con el regulador de pH: cada uno en su balde 🙏\n\nOjo: es orientativo, siempre manda la etiqueta de tu producto 😉' };
@@ -1169,7 +1239,7 @@ function verCuenta(yaAbierta){
     '<div class="pf__cab">' +
       '<button class="pf__av" id="pfAv" aria-label="Cambiar tu foto"></button><button class="pf__cam" data-pfav="1" aria-label="Cambiar tu foto">' + IC.cam + '</button>' +
       '<h2>' + esc(NOMBRE || 'Tu cuenta') + '</h2><p>' + esc(DEMO ? 'Vista de muestra' : (USR && USR.email) || '') + '</p>' +
-      '<span class="pill ' + (pl === 'gratis' ? '' : 'pill--ok') + '">' + (pl === 'gratis' ? 'Plan gratis' : pl === 'invierno' ? 'Suscripción · modo invierno' : 'Suscripción activa') + '</span></div>' +
+      '<span class="pill ' + (pl === 'gratis' ? '' : 'pill--ok') + '">' + (pl === 'gratis' ? 'Plan gratis' : enPrueba() ? 'Prueba gratis · ' + (diasPrueba() === 1 ? 'queda 1 día' : 'quedan ' + diasPrueba() + ' días') : pl === 'invierno' ? 'Suscripción · modo invierno' : 'Suscripción activa') + '</span></div>' +
     tarjetaRachas() +
     '<div class="sec-h"><h2>Tu pileta</h2><button class="pill" data-pfed="1">Editar</button></div>' +
     '<div class="card"><dl class="kv">' + kv('Nombre', p.nombre) + kv('Forma', cap(p.forma)) + kv('Material', cap(p.tipo)) + kv('Medidas', med) +
@@ -1185,6 +1255,9 @@ function verCuenta(yaAbierta){
     '<div class="sec-h"><h2>Avisos en el celular</h2></div><div class="card notis">' + filaNotis() + '</div>' +
     '<div class="sec-h"><h2>Ranking del mes</h2></div><div class="card notis"><img src="' + st('trofeo') + '" alt=""><div><b>' + (p.ranking_ok ? 'Participás ✅' : 'No participás') + '</b><p>Cada mes José muestra las 3 piletas mejor cuidadas: tu nombre, tu zona y fotos de tus limpiezas, para todos los usuarios.</p>' +
       '<button class="pill' + (p.ranking_ok ? '' : ' pill--brand') + '" data-rkok>' + (p.ranking_ok ? 'Dejar de participar' : 'Quiero participar') + '</button></div></div>' +
+    (pl !== 'gratis' && !PLAN.familia ? '<div class="sec-h"><h2>Tu suscripción</h2></div><div class="card notis"><img src="' + st(enPrueba() ? 'festeja' : 'brazos') + '" alt=""><div><b>' + (enPrueba() ? 'Prueba gratis hasta el ' + finPrueba() : PLAN.vence ? 'Cancelada' : 'Activa · ' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes') + '</b><p>' +
+      (enPrueba() ? 'Si no la cancelás, el ' + finPrueba() + ' se cobra ' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' y después cada mes. Si cancelás antes, no pagás nada.' : PLAN.vence ? 'Tenés todo hasta el ' + fechaLarga(PLAN.vence) + '. Después pasás al plan gratis.' : 'La podés cancelar cuando quieras. Seguís con todo hasta el fin del mes que ya pagaste.') + '</p>' +
+      (PLAN.vence && !enPrueba() ? '' : '<button class="pill" data-cancelar>Cancelar suscripción</button>') + '</div></div>' : '') +
     '<div class="btns" style="margin-top:22px"><button class="btn btn--danger" data-pfsalir="1">Cerrar sesión</button></div>' +
     '<p class="legales"><a href="privacidad.html">Privacidad</a>·<a href="terminos.html">Términos y condiciones</a>·<a href="' + wa('2235405578', 'Hola! Quiero dar de baja mi cuenta de Mi pileta.') + '" target="_blank" rel="noopener">Borrar mi cuenta</a></p>';
   pintarAvatar($('#pfAv'));
@@ -1341,7 +1414,7 @@ function historiasAbrir(si){
 })();
 
 /* ---------- El camino de José: aprender Los 12 pasos practicando (suscripción) ---------- */
-var CAMINO = [{"id": "inicio", "orden": 0, "titulo": "Arrancamos juntos", "texto": "¡Bienvenido! 💙 Desde hoy te acompaño para que seas tu propio piletero. Vamos de a un paso: lo mirás, lo practicás en tu pileta y lo anotás. Sin apuro, hasta que te salga solo. Primero mirá la introducción y contame cómo es tu pileta.", "tip": "Una pileta bien cuidada se hace con constancia, no con mucho producto.", "practica": "Mirá la introducción y revisá que tu pileta tenga sus medidas cargadas.", "clase_orden": 0, "solo_pago": false}, {"id": "p01", "orden": 1, "titulo": "Paso 1 · Mirar la pileta", "texto": "Antes de tocar nada, date una vuelta alrededor 👀 Fijate el nivel del agua, cuánta suciedad hay en el fondo, si ves partes verdes y cuántas hojas tiene. Eso te dice qué vas a hacer hoy.", "tip": "Mirá siempre desde el mismo lugar: así notás los cambios de un día a otro.", "practica": "Recorré tu pileta y sacale una foto tal como está.", "clase_orden": 1, "solo_pago": true}, {"id": "p02", "orden": 2, "titulo": "Paso 2 · Sacar las hojas", "texto": "Con el saca hojas, sacá todo lo que flota 🍃 Si lo dejás, se va al fondo, se pudre y te ensucia el agua. Además, con la superficie limpia ves mejor el fondo.", "tip": "Pasadas lentas y largas: si vas rápido, las hojas se hunden.", "practica": "Sacá las hojas de la superficie y anotalo.", "clase_orden": 2, "solo_pago": true}, {"id": "p03", "orden": 3, "titulo": "Paso 3 · Retrolavar y enjuagar", "texto": "Con la bomba apagada, poné la multiválvula en retrolavado y prendé 1 minuto. Apagás, pasás a enjuague 30 segundos. Así el filtro queda limpio para trabajar.", "tip": "Nunca muevas la multiválvula con la bomba prendida: se rompe la junta.", "practica": "Hacé un retrolavado de 1 minuto y un enjuague de 30 segundos.", "clase_orden": 3, "solo_pago": true}, {"id": "p04", "orden": 4, "titulo": "Paso 4 · Filtrado y toma de succión", "texto": "Poné la multiválvula en filtrado y prendé la bomba. Confirmá que esté abierta la llave de la cañería por donde vas a aspirar: la toma de limpiafondo o el skimmer, según tu pileta.", "tip": "Aprendete cuál es cada llave: marcalas con una cinta si hace falta.", "practica": "Dejala filtrando y ubicá la llave de la toma de succión.", "clase_orden": 4, "solo_pago": true}, {"id": "p05", "orden": 5, "titulo": "Paso 5 · Preparar los elementos", "texto": "Juntá todo antes de empezar: barrefondo, barral, manguera autoflotante, cepillo, saca hojas, el kit para medir y baldes limpios. Así no tenés que cortar a mitad de la limpieza.", "tip": "Un balde por producto, y que no se mezclen nunca.", "practica": "Prepará tus elementos y fijate si te falta algo.", "clase_orden": 5, "solo_pago": true}, {"id": "p06", "orden": 6, "titulo": "Paso 6 · Llenar la manguera", "texto": "Llevá la manguera a los retornos, por donde vuelve el agua del filtro con la bomba andando. Desplegala en el agua y dejá que el retorno la llene. Así se llena sola y la bomba no chupa aire.", "tip": "Si la manguera queda con aire, la bomba se descebe y hay que purgarla.", "practica": "Llená la manguera con el retorno, sin que quede aire.", "clase_orden": 6, "solo_pago": true}, {"id": "p07", "orden": 7, "titulo": "Paso 7 · Conectar el limpiafondo", "texto": "Conectá el barral y la manguera al barrefondo. Bajá el barrefondo al fondo, abajo del agua, y recién ahí conectá la otra punta a la toma. La bomba sigue andando y no se para.", "tip": "El orden es todo: primero el barrefondo bajo el agua, después la toma.", "practica": "Conectá el limpiafondo sin que la bomba chupe aire.", "clase_orden": 7, "solo_pago": true}, {"id": "p08", "orden": 8, "titulo": "Paso 8 · Limpiar el fondo", "texto": "Barré el fondo y las paredes despacito, para no levantar nada. Si hay mucho polvillo, verdín o lo que asentó el clarificador, apagá la bomba, pasá a desagote y barré así, para tirarlo y no mandarlo al filtro.", "tip": "En desagote baja el nivel: que nunca quede por debajo del skimmer.", "practica": "Limpiá el fondo y anotá si lo hiciste en filtrado o en desagote.", "clase_orden": 8, "solo_pago": true}, {"id": "p09", "orden": 9, "titulo": "Paso 9 · Sacar la manguera", "texto": "Al revés que al conectar: sacá primero el barrefondo y dejá que la manguera se vacíe chupando aire. Justo antes de que el aire llegue a la toma, desconectala. Te queda la manguera vacía y la bomba cebada.", "tip": "Es una técnica: las primeras veces fijate bien cuándo cortar.", "practica": "Sacá la manguera vacía sin que la bomba chupe aire.", "clase_orden": 9, "solo_pago": true}, {"id": "p10", "orden": 10, "titulo": "Paso 10 · Limpiar los prefiltros", "texto": "Con la bomba apagada, limpiá el canasto del skimmer y, sobre todo, el prefiltro de la bomba. Enjuagá el canasto y cerrá bien la tapa. Si estabas en desagote, volvé a filtrado antes de prender.", "tip": "Un prefiltro tapado hace que la bomba trabaje forzada y se queme.", "practica": "Limpiá el canasto del skimmer y el prefiltro de la bomba.", "clase_orden": 10, "solo_pago": true}, {"id": "p11", "orden": 11, "titulo": "Paso 11 · Medir pH y cloro", "texto": "Con la bomba filtrando, tomá el agua a unos 30 cm de profundidad, lejos de los retornos, y medí. pH ideal 7,2 a 7,6; cloro libre 1 a 3 ppm. La medición te dice qué ponerle.", "tip": "Medí siempre a la misma hora: así comparás bien.", "practica": "Medí pH y cloro y cargalos en Registros.", "clase_orden": 11, "solo_pago": true}, {"id": "p12", "orden": 12, "titulo": "Paso 12 · Productos y a dejarla lista", "texto": "Según la medición: primero el regulador de pH si está alto y, un rato después, el cloro granulado. Pastillas en la boya para que el cloro quede parejo. Después la dejás con el automático o la apagás.", "tip": "Cada producto en su balde y siempre el producto sobre el agua, nunca al revés.", "practica": "Poné los productos según tu medición y anotá cuánto.", "clase_orden": 12, "solo_pago": true}, {"id": "fin", "orden": 13, "titulo": "¡Ya sos tu propio piletero!", "texto": "¡Lo lograste! 🏆 Ya sabés hacer los 12 pasos. Ahora es cuestión de repetirlos: dos veces por semana en verano y una en invierno. Yo te sigo avisando y te ayudo cuando algo se complique.", "tip": "Si un día el agua se pone verde, mandame una foto: tiene arreglo.", "practica": "Hacé una limpieza completa, de punta a punta, y anotala.", "clase_orden": null, "solo_pago": true}];
+var CAMINO = [{"id": "inicio", "orden": 0, "titulo": "Arrancamos juntos", "texto": "¡Bienvenido! 💙 Desde hoy te acompaño para que seas tu propio piletero. Vamos de a un paso: lo mirás, lo practicás en tu pileta y lo anotás. Sin apuro, hasta que te salga solo. Primero mirá la introducción y contame cómo es tu pileta.", "tip": "Una pileta bien cuidada se hace con constancia, no con mucho producto.", "practica": "Mirá la introducción y revisá que tu pileta tenga sus medidas cargadas.", "clase_orden": 0, "solo_pago": false}, {"id": "p01", "orden": 1, "titulo": "Paso 1 · Mirar la pileta", "texto": "Antes de tocar nada, date una vuelta alrededor 👀 Fijate el nivel del agua, cuánta suciedad hay en el fondo, si ves partes verdes y cuántas hojas tiene. Eso te dice qué vas a hacer hoy.", "tip": "Mirá siempre desde el mismo lugar: así notás los cambios de un día a otro.", "practica": "Recorré tu pileta y sacale una foto tal como está.", "clase_orden": 1, "solo_pago": false}, {"id": "p02", "orden": 2, "titulo": "Paso 2 · Sacar las hojas", "texto": "Con el saca hojas, sacá todo lo que flota 🍃 Si lo dejás, se va al fondo, se pudre y te ensucia el agua. Además, con la superficie limpia ves mejor el fondo.", "tip": "Pasadas lentas y largas: si vas rápido, las hojas se hunden.", "practica": "Sacá las hojas de la superficie y anotalo.", "clase_orden": 2, "solo_pago": false}, {"id": "p03", "orden": 3, "titulo": "Paso 3 · Retrolavar y enjuagar", "texto": "Con la bomba apagada, poné la multiválvula en retrolavado y prendé 1 minuto. Apagás, pasás a enjuague 30 segundos. Así el filtro queda limpio para trabajar.", "tip": "Nunca muevas la multiválvula con la bomba prendida: se rompe la junta.", "practica": "Hacé un retrolavado de 1 minuto y un enjuague de 30 segundos.", "clase_orden": 3, "solo_pago": true}, {"id": "p04", "orden": 4, "titulo": "Paso 4 · Filtrado y toma de succión", "texto": "Poné la multiválvula en filtrado y prendé la bomba. Confirmá que esté abierta la llave de la cañería por donde vas a aspirar: la toma de limpiafondo o el skimmer, según tu pileta.", "tip": "Aprendete cuál es cada llave: marcalas con una cinta si hace falta.", "practica": "Dejala filtrando y ubicá la llave de la toma de succión.", "clase_orden": 4, "solo_pago": true}, {"id": "p05", "orden": 5, "titulo": "Paso 5 · Preparar los elementos", "texto": "Juntá todo antes de empezar: barrefondo, barral, manguera autoflotante, cepillo, saca hojas, el kit para medir y baldes limpios. Así no tenés que cortar a mitad de la limpieza.", "tip": "Un balde por producto, y que no se mezclen nunca.", "practica": "Prepará tus elementos y fijate si te falta algo.", "clase_orden": 5, "solo_pago": true}, {"id": "p06", "orden": 6, "titulo": "Paso 6 · Llenar la manguera", "texto": "Llevá la manguera a los retornos, por donde vuelve el agua del filtro con la bomba andando. Desplegala en el agua y dejá que el retorno la llene. Así se llena sola y la bomba no chupa aire.", "tip": "Si la manguera queda con aire, la bomba se descebe y hay que purgarla.", "practica": "Llená la manguera con el retorno, sin que quede aire.", "clase_orden": 6, "solo_pago": true}, {"id": "p07", "orden": 7, "titulo": "Paso 7 · Conectar el limpiafondo", "texto": "Conectá el barral y la manguera al barrefondo. Bajá el barrefondo al fondo, abajo del agua, y recién ahí conectá la otra punta a la toma. La bomba sigue andando y no se para.", "tip": "El orden es todo: primero el barrefondo bajo el agua, después la toma.", "practica": "Conectá el limpiafondo sin que la bomba chupe aire.", "clase_orden": 7, "solo_pago": true}, {"id": "p08", "orden": 8, "titulo": "Paso 8 · Limpiar el fondo", "texto": "Barré el fondo y las paredes despacito, para no levantar nada. Si hay mucho polvillo, verdín o lo que asentó el clarificador, apagá la bomba, pasá a desagote y barré así, para tirarlo y no mandarlo al filtro.", "tip": "En desagote baja el nivel: que nunca quede por debajo del skimmer.", "practica": "Limpiá el fondo y anotá si lo hiciste en filtrado o en desagote.", "clase_orden": 8, "solo_pago": true}, {"id": "p09", "orden": 9, "titulo": "Paso 9 · Sacar la manguera", "texto": "Al revés que al conectar: sacá primero el barrefondo y dejá que la manguera se vacíe chupando aire. Justo antes de que el aire llegue a la toma, desconectala. Te queda la manguera vacía y la bomba cebada.", "tip": "Es una técnica: las primeras veces fijate bien cuándo cortar.", "practica": "Sacá la manguera vacía sin que la bomba chupe aire.", "clase_orden": 9, "solo_pago": true}, {"id": "p10", "orden": 10, "titulo": "Paso 10 · Limpiar los prefiltros", "texto": "Con la bomba apagada, limpiá el canasto del skimmer y, sobre todo, el prefiltro de la bomba. Enjuagá el canasto y cerrá bien la tapa. Si estabas en desagote, volvé a filtrado antes de prender.", "tip": "Un prefiltro tapado hace que la bomba trabaje forzada y se queme.", "practica": "Limpiá el canasto del skimmer y el prefiltro de la bomba.", "clase_orden": 10, "solo_pago": true}, {"id": "p11", "orden": 11, "titulo": "Paso 11 · Medir pH y cloro", "texto": "Con la bomba filtrando, tomá el agua a unos 30 cm de profundidad, lejos de los retornos, y medí. pH ideal 7,2 a 7,6; cloro libre 1 a 3 ppm. La medición te dice qué ponerle.", "tip": "Medí siempre a la misma hora: así comparás bien.", "practica": "Medí pH y cloro y cargalos en Registros.", "clase_orden": 11, "solo_pago": true}, {"id": "p12", "orden": 12, "titulo": "Paso 12 · Productos y a dejarla lista", "texto": "Según la medición: primero el regulador de pH si está alto y, un rato después, el cloro granulado. Pastillas en la boya para que el cloro quede parejo. Después la dejás con el automático o la apagás.", "tip": "Cada producto en su balde y siempre el producto sobre el agua, nunca al revés.", "practica": "Poné los productos según tu medición y anotá cuánto.", "clase_orden": 12, "solo_pago": true}, {"id": "fin", "orden": 13, "titulo": "¡Ya sos tu propio piletero!", "texto": "¡Lo lograste! 🏆 Ya sabés hacer los 12 pasos. Ahora es cuestión de repetirlos: dos veces por semana en verano y una en invierno. Yo te sigo avisando y te ayudo cuando algo se complique.", "tip": "Si un día el agua se pone verde, mandame una foto: tiene arreglo.", "practica": "Hacé una limpieza completa, de punta a punta, y anotala.", "clase_orden": null, "solo_pago": true}];
 var AVANCE = {};
 var REG_CAMINO = { p02: ['hojas'], p03: ['retrolavo'], p08: ['aspiro'], p10: ['skimmer'] };
 function cargarCamino(){
@@ -1365,7 +1438,7 @@ function pintarCamino(){
   c.innerHTML = '<div class="cm' + (libre ? '' : ' cm--bloq') + '"><div class="cm-h"><b>El camino de José</b><button class="cm-todo" data-cm="todo">' + n + '/' + tot + ' · ver todo</button></div>' + barra +
     '<button class="cm-et" data-cm="' + esc(e.id) + '"><img class="cm-jose" src="' + st(n === 0 ? 'saluda' : 'camina') + '" alt=""><span class="cm-et__b"><small>' + (n === 0 ? 'Empezá acá' : 'Te toca hoy') + '</small><b>' + esc(e.titulo) + '</b><span>' + esc(e.texto) + '</span></span></button>' +
     (libre ? '<div class="cm-bts">' + (e.clase_orden != null ? '<button class="btn btn--sm btn--ghost" data-cmv="' + esc(e.id) + '">▶ Ver el paso</button>' : '') + '<button class="btn btn--sm btn--brand" data-cmok="' + esc(e.id) + '">✓ Lo practiqué</button></div>'
-      : '<button class="cm-lock" data-cmsus>🔒 Seguí el camino con la suscripción</button>') + '</div>';
+      : '<button class="cm-lock" data-cmsus>🔒 ' + (puedeProbar() ? 'Seguí el camino: probá 7 días gratis' : 'Seguí el camino con la suscripción') + '</button>') + '</div>';
 }
 function verEtapa(id){
   var e = CAMINO.filter(function(x){ return x.id === id; })[0]; if(!e) return;
@@ -1967,13 +2040,15 @@ function confirmarPropuesta(i){
     m.estado = 'ok'; if(notisEstado() === 'preguntar') activarNotis(true);
     CHAT.push({ rol: 'jose', ts: Date.now(), texto: '¡Listo! Quedó agendado ✅ Lo ves arriba en **Lo que sigue** y te aviso en el celular cuando sea la hora. Si querés cambiar algo, decime.' });
     guardarChat(); pintarTareas(); pintarChat(true); escribirRespuesta(CHAT.length - 1);
-  }).catch(function(e){ m.estado = 'pendiente'; toast('No se pudo guardar: ' + (e.message || e)); pintarChat(); });
+  }).catch(function(e){ m.estado = 'pendiente'; pintarChat();
+    if(/plan gratis/i.test(e.message || '')) return hojaSuscripcion('Avisos con José', 'En el plan gratis tenés 2 recordatorios a la vez. Con la suscripción, José te arma la rutina completa de la semana y te avisa de todo.');
+    toast('No se pudo guardar: ' + (e.message || e)); });
 }
 function avisosDelChat(texto){
   var L = leerAvisos(texto); if(!L.length) return false;
   var hora = function(m){ return new Date(Date.now() + m * 6e4).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
-  if(!esPago()){
-    CHAT.push({ rol: 'jose', ts: Date.now(), texto: 'Me encantaría programártelo yo 🙌 pero eso es con la suscripción: me pedís los avisos que quieras, te los programo y me acuerdo de los que usás para ofrecértelos cuando limpiás.\n\nMientras, podés tener **1 recordatorio** desde el botón **+ Recordatorio**.' });
+  if(!esPago() && (avisosActivos() >= GRATIS.avisos || !PILETA || !PILETA.id)){
+    CHAT.push({ rol: 'jose', ts: Date.now(), texto: (avisosActivos() >= GRATIS.avisos ? 'Ya tenés tus **2 recordatorios** del plan gratis ⏰ ' : '') + 'Me encantaría programarte todos los que quieras 🙌 pero eso es con la suscripción: me pedís los avisos que quieras, te los programo y me acuerdo de los que usás para ofrecértelos cuando limpiás.\n\nMientras, podés tener **1 recordatorio** desde el botón **+ Recordatorio**.' });
     CHAT.push({ rol: 'sus', texto: 'Que José te programe los avisos' });
     pintarChat(true); escribirRespuesta(CHAT.length - 2); return true;
   }
@@ -2013,7 +2088,7 @@ function formRecordatorio(ini){
     var p = PRESETS[+b.dataset.i]; sel.t = p.t; $('#recT').value = ''; if(p.m.indexOf(sel.m) < 0) sel.m = p.m[0]; pintarM(p.m); };
   $('#preM').onclick = function(e){ var b = e.target.closest('[data-m]'); if(!b) return; sel.m = +b.dataset.m; $$('#preM button').forEach(function(x){ x.classList.toggle('on', x === b); }); };
   $('#recOk').onclick = function(){
-    if(!esPago() && AVISOS.filter(function(a){ return !a.hecho; }).length >= 1) return hojaSuscripcion('Avisos con José', 'En el plan gratis tenés 1 recordatorio a la vez. Con la suscripción, todos los que quieras: le pedís a José "avisame que apague la bomba en 2 horas", él te los programa, se acuerda de los que usás y te los ofrece cuando limpiás.');
+    if(!esPago() && avisosActivos() >= GRATIS.avisos) return hojaSuscripcion('Avisos con José', 'En el plan gratis tenés 2 recordatorios a la vez. Con la suscripción, todos los que quieras: le pedís a José "avisame que apague la bomba en 2 horas", él te los programa, se acuerda de los que usás y te los ofrece cuando limpiás.');
     var titulo = ($('#recT').value.trim().replace(/\s+/g, ' ') || sel.t).slice(0, 80);
     var d = { pileta: PILETA.id, titulo: titulo, cuando: new Date(Date.now() + sel.m * 6e4).toISOString() };
     if(notisEstado() === 'preguntar') activarNotis(true);
@@ -2057,10 +2132,13 @@ function pintarPlan(){
       '<div class="plan__c"><span class="plan__tag">Plan gratis</span><h3>José Carrizo<br><span class="et">hace por vos</span></h3>' +
       '<p class="plan__p"><b>' + peso(inv() ? PRECIO.invierno : PRECIO.verano) + '</b> por mes' + (inv() ? ' en invierno' : '') + '<small>Lo mismo que una visita de mantenimiento</small></p>' +
       '<div class="plan__chips">' + ben.map(function(x){ return '<span>' + OK + x + '</span>'; }).join('') + '</div>' +
-      '<div class="plan__bts"><button class="btn" id="suscribir">Suscribirme</button><button class="plan__ver" data-tourini>Conocé la app</button></div></div>';
+      '<div class="plan__bts' + (puedeProbar() ? ' plan__bts--pru' : '') + '"><button class="btn" id="suscribir">' + txtSus() + '</button>' +
+      (puedeProbar() ? '<small class="plan__prueba">Hoy no pagás nada · cancelás cuando quieras</small>' : '') + '<button class="plan__ver" data-tourini>Conocé la app</button></div></div>';
   } else {
     $('#plan').className = 'plan plan--activo';
-    $('#plan').innerHTML = '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">Activa</span></div>' +
+    $('#plan').innerHTML = '<div class="plan__top"><div><b>José Carrizo · ' + (pl === 'invierno' ? 'modo invierno' : 'suscripción') + '</b><small>' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + ' por mes</small></div><span class="pill pill--ok">' + (enPrueba() ? 'Prueba gratis' : PLAN.vence ? 'Cancelada' : 'Activa') + '</span></div>' +
+      (enPrueba() ? '<div class="plan__pru"><span>🎁 Te ' + (diasPrueba() === 1 ? 'queda <b>1 día</b>' : 'quedan <b>' + diasPrueba() + ' días</b>') + ' de prueba. El ' + finPrueba() + ' se cobra ' + peso(pl === 'invierno' ? PRECIO.invierno : PRECIO.verano) + '.</span><button data-cancelar>Cancelar</button></div>' : '') +
+      (PLAN.vence && !enPrueba() ? '<div class="plan__pru"><span>Tenés todo hasta el <b>' + fechaLarga(PLAN.vence) + '</b>. Después pasás al plan gratis.</span></div>' : '') +
       '<button class="plan__tour" data-tour><img src="' + st('agente') + '" alt=""><span><b>Todo lo que podés hacer</b><small>Un recorrido por la app con José</small></span>' + IC_FLECHA + '</button>' +
       '<div class="desl plan__atajos">' + TOUR.map(function(x, i){ return '<button class="pa" data-tour="' + i + '"><img src="' + st(x.st) + '" alt=""><b>' + x.t + '</b></button>'; }).join('') + '</div>';
   }
@@ -3247,6 +3325,7 @@ document.addEventListener('click', function(e){
   if(e.target.closest('[data-vguia]')) return empezarGuia('verde');
   if(e.target.closest('[data-notiact]')){ var r0 = notisEstado() === 'apagadas' || DEMO ? tocarCampanita() : activarNotis(); setTimeout(function(){ if($('#perfil.on')) verCuenta(true); }, 400); return r0; }
   if(e.target.closest('[data-tourini]')) return recorrido();
+  if(e.target.closest('[data-cancelar]')) return cancelarSuscripcion();
   if(e.target.closest('[data-rkok]')){ var nv = !PILETA.ranking_ok;
     return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ ranking_ok: nv }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.ranking_ok = nv; verCuenta(true); toast(nv ? '¡Listo! Ya estás en el ranking del mes 🏆' : 'Listo, ya no participás'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); }
   if(e.target.closest('[data-notiprueba]')) return probarNotis();
