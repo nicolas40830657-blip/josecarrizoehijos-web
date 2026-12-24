@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612231856">
+<link rel="manifest" href="manifest.webmanifest?v=202612241315">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612231856">
-<link rel="stylesheet" href="css/duenos.css?v=202612231856">
+<link rel="stylesheet" href="css/app.css?v=202612241315">
+<link rel="stylesheet" href="css/duenos.css?v=202612241315">
 </head>
 <body>
-<script src="js/splash.js?v=202612231856" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612241315" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612231856"></script>
+<script src="js/comun.js?v=202612241315"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -320,6 +320,7 @@ function mostrarPago(){
             if(r.error){ return (r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve({})).then(function(x){ throw new Error((x && x.detalle) || 'No se pudo confirmar'); }); }
             if(d.falta_telefono){ $('#pcTelF').hidden = false; $('#pcTel').focus(); throw new Error('telefono'); }
             if(d.sin_prueba){ PRUEBA_SEL = false; PLAN.puede_probar = false; throw new Error('sin_prueba'); }
+            if(d.sin_token) throw new Error('Los pagos todavía no están activados. Probá de nuevo en un rato 🙏');
             if(!d.ok) throw new Error(d.detalle || 'No se pudo confirmar');
             if(d.plan) PLAN = d.plan; CATALOGO = null;
             cerrarSheet(); pintar(); if(TAB === 'registros') pintarRegistros();
