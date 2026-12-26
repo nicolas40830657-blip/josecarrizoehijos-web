@@ -1357,3 +1357,25 @@ video.hv__img{object-fit:cover;background:#000}
 .plan__pru b{display:inline;font:inherit;font-weight:700}
 .plan__bts--pru{flex-direction:column;align-items:flex-start;gap:6px}
 .plan__bts--pru .plan__prueba{margin:0 0 4px;max-width:58%}
+
+/* ---------- Guía: todo lo que necesita tu pileta ---------- */
+.geb{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:20px;border:0;background:linear-gradient(135deg,#071B45,#1450C8);color:#fff;text-align:left;box-shadow:0 14px 30px -20px rgba(7,27,69,.7)}
+.geb__ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px}
+.geb b{display:block;font-family:var(--ff-title);font-size:16px;font-weight:600;letter-spacing:-.01em}
+.geb small{display:block;margin-top:2px;font-size:12.5px;color:#D8EAFF}
+.geb>span:nth-child(2){flex:1;min-width:0}
+.geb__f{flex:none;font-size:26px;line-height:1;color:#8CC8FF}
+.ge{display:grid;gap:12px;margin:4px 0 14px}
+.ge section{background:#fff;border-radius:20px;padding:12px 14px 6px;box-shadow:0 10px 24px -20px rgba(7,27,69,.5)}
+.ge h3{margin:0 0 6px;font-family:var(--ff-title);font-size:16.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.ge ul{list-style:none;margin:0;padding:0}
+.ge li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid #EEF2F8}
+.ge li:first-child{border-top:0}
+.ge li b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.ge li span{grid-column:1;font-size:13.5px;line-height:1.38;color:#4A5875}
+.ge li span b{font-size:inherit}
+.ge li i{grid-column:2;grid-row:1/span 2;align-self:center;font-style:normal;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.ge li.ok i{background:#E3F6EA;color:#1E7A43}
+.ge li.no i{background:#FFF1E6;color:#A4520F}
+.ge li.nf{grid-template-columns:1fr}
+.ge li.op i{background:#EEF2F8;color:#5B6B88}

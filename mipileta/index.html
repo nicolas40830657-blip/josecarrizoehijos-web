@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612261530">
+<link rel="manifest" href="manifest.webmanifest?v=202612261535">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612261530">
-<link rel="stylesheet" href="css/duenos.css?v=202612261530">
+<link rel="stylesheet" href="css/app.css?v=202612261535">
+<link rel="stylesheet" href="css/duenos.css?v=202612261535">
 </head>
 <body>
-<script src="js/splash.js?v=202612261530" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612261535" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612261530"></script>
+<script src="js/comun.js?v=202612261535"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1204,8 +1204,58 @@ window.addEventListener('load', function(){ setTimeout(ajustarHero, 300); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ ajustarHero(); });
 
 /* ---------- Cuenta: se agranda desde el ícono de arriba ---------- */
-var EQUIPO = { bomba: 'Bomba', filtro: 'Filtro', skimmer: 'Skimmer', barrefondo: 'Barrefondo', limpiafondos: 'Limpiafondos o robot', sacahojas: 'Saca hojas',
-  cepillo: 'Cepillo', kit: 'Kit para medir pH y cloro', flotador: 'Flotador de pastillas', cobertor: 'Cobertor', climatizador: 'Climatizador' };
+var EQUIPO = { bomba: 'Bomba', filtro: 'Filtro', skimmer: 'Skimmer', barrefondo: 'Barrefondo', manguera: 'Manguera autoflotante', barral: 'Barral telescópico', sacahojas: 'Saca hojas',
+  cepillo: 'Cepillo', kit: 'Kit para medir pH y cloro', flotador: 'Flotador de pastillas', limpiafondos: 'Limpiafondos o robot', cobertor: 'Cobertor', climatizador: 'Climatizador' };
+// Guía rápida: todo lo que necesita una pileta para estar en condiciones (se abre desde Tu equipo)
+function medidaManguera(p){
+  if(!(p && p.largo && p.ancho)) return 0;
+  var d = Math.sqrt(p.largo * p.largo + p.ancho * p.ancho) + (+p.prof || 1.5) + 1, tam = [8, 10, 12, 15, 18, 20, 25, 30];
+  for(var i = 0; i < tam.length; i++) if(tam[i] >= d) return tam[i];
+  return Math.ceil(d);
+}
+function guiaEquipo(){
+  if($('#perfil').classList.contains('on')) cerrarCuenta();
+  var p = PILETA || {}, tengo = (p.equipo && p.equipo.items) || [], mang = medidaManguera(p);
+  var barral = p.ancho ? (Math.sqrt(Math.pow(p.ancho / 2, 2) + Math.pow(+p.prof || 1.5, 2)) + 0.8 <= 3.6 ? '3,6 m' : '4,8 m') : '';
+  var it = function(k, txt, opc){ var ok = tengo.indexOf(k) >= 0; return '<li class="' + (ok ? 'ok' : opc ? 'op' : 'no') + '"><b>' + EQUIPO[k] + '</b><span>' + txt + '</span><i>' + (ok ? '✓ Lo tenés' : opc ? 'Opcional' : 'Te falta') + '</i></li>'; };
+  var tx = function(t, d){ return '<li class="nf"><b>' + t + '</b><span>' + d + '</span></li>'; };
+  var falta = ['sacahojas', 'barral', 'barrefondo', 'manguera', 'cepillo', 'kit', 'flotador'].filter(function(k){ return tengo.indexOf(k) < 0; }).map(function(k){ return EQUIPO[k]; });
+  sheet('<div class="jose-h"><span class="av"><img src="' + JOSE_IMG + '" alt=""></span><div><b>Todo lo que necesita tu pileta</b><small>Guía rápida de José para tenerla en condiciones</small></div></div>' +
+    '<div class="ge">' +
+    '<section><h3>🏊 El vaso y el agua</h3><ul>' +
+      tx('El vaso sano', 'Sin fisuras, venecitas sueltas ni pintura que se sale. Si pierde agua, hay que revisarlo.') +
+      tx('El nivel justo', 'A la mitad de la boca del skimmer. Con menos, la bomba chupa aire.') +
+      tx('El agua equilibrada', 'pH entre 7,2 y 7,6 y cloro entre 1 y 3 ppm. Se mide antes de poner cualquier producto.') + '</ul></section>' +
+    '<section><h3>🔧 Cañerías y tomas</h3><ul>' +
+      it('skimmer', 'Junta lo que flota. Con su canasto sano y la compuerta que se mueva.') +
+      tx('Toma de limpiafondo y retornos', 'Por la toma se aspira y por los retornos vuelve el agua filtrada.') +
+      tx('Llaves de paso o válvula selectora', 'Que abran y cierren bien, sin pérdidas ni entradas de aire.') + '</ul></section>' +
+    '<section><h3>⚙️ El sistema de filtrado</h3><ul>' +
+      it('bomba', 'Con el prefiltro limpio y la tapa con su o-ring sano.') +
+      it('filtro', 'Filtro de arena con multiválvula y manómetro. La arena se cambia cada 3 a 5 años.') +
+      tx('Sala de máquinas y tablero', 'Seca y ventilada, con térmica y disyuntor. Lo eléctrico, siempre con un electricista.') + '</ul></section>' +
+    '<section><h3>🧹 Para limpiarla</h3><ul>' +
+      it('sacahojas', 'Para lo que flota y lo grueso del fondo. Lo más usado de todo.') +
+      it('barral', 'Va con el saca hojas, el cepillo y el barrefondo.' + (barral ? ' Para tu pileta, uno que se estire hasta <b>' + barral + '</b>.' : ' Que se estire hasta el medio de la pileta.')) +
+      it('barrefondo', 'El cabezal con ruedas o cepillos, según el piso de tu pileta.') +
+      it('manguera', mang ? 'Para tu pileta, de <b>' + mang + ' m</b>: tiene que llegar desde la toma hasta el rincón más lejano, con un metro de sobra.' : 'Tiene que llegar desde la toma hasta el rincón más lejano, con un metro de sobra. Cargá las medidas y te digo cuántos metros.') +
+      it('cepillo', 'Para las paredes y los escalones, donde empiezan las algas.') +
+      it('limpiafondos', 'Un robot limpia solo, pero no reemplaza el saca hojas.', true) + '</ul></section>' +
+    '<section><h3>🧪 Para medir y tratar el agua</h3><ul>' +
+      it('kit', 'Con los reactivos en fecha. Sin medir, no sabés qué ponerle.') +
+      tx('Productos básicos', 'Cloro granulado, regulador de pH, pastillas de cloro, clarificador y alguicida.') +
+      it('flotador', 'Para las pastillas. Mejor que ponerlas en el skimmer.') +
+      tx('Dónde guardarlos', 'Cerrados, separados entre sí, en un lugar fresco y lejos de los chicos. Nunca mezclarlos.') + '</ul></section>' +
+    '<section><h3>🛡️ Extras</h3><ul>' +
+      it('cobertor', 'En invierno la protege y gastás menos productos.', true) +
+      it('climatizador', 'Para estirar la temporada.', true) + '</ul></section>' +
+    '</div>' +
+    '<div class="btns"><button class="btn btn--brand" id="geJose">Preguntale a José qué te falta</button>' +
+    '<a class="btn btn--wa" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Estoy armando lo de mi pileta' + (falta.length ? ' y me falta: ' + falta.join(', ').toLowerCase() : '') + '. ¿Me pasan precios?') + '">Consultar productos por WhatsApp</a>' +
+    '<button class="btn btn--ghost" id="geMarcar">Marcar lo que tengo</button></div>');
+  $('#geJose').onclick = function(){ cerrarSheet(); abrirJose(); setTimeout(function(){ preguntar('Mirá mi equipo: ¿qué me falta para tener mi pileta en condiciones y por dónde arranco?'); }, 450); };
+  $('#geMarcar').onclick = function(){ cerrarSheet(); setTimeout(function(){ verCuenta(); setTimeout(function(){ var e = $('#pfEq'); if(e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 700); }, 300); };
+}
 var SUGIERE = [
   ['kit', 'Sin medir no sabés qué ponerle. Es lo primero que tenés que tener.'],
   ['sacahojas', 'Sacar las hojas todos los días evita que se ponga verde.'],
@@ -1248,6 +1298,7 @@ function verCuenta(yaAbierta){
       '<button class="pill" data-lugar style="margin-top:8px">Cambiar la ubicación</button>' +
       (!p.m3 ? '<p class="muted" style="margin:6px 0 0;font-size:13.5px">Cargá las medidas y José calcula las dosis.</p>' : '') + '</div>' +
     '<div class="sec-h"><h2>Tu equipo</h2><small>Tocá lo que tenés</small></div>' +
+    '<button class="geb" data-guiaeq><span class="geb__ic">📋</span><span><b>Todo lo que necesita tu pileta</b><small>Guía rápida de José para tenerla en condiciones</small></span><span class="geb__f">›</span></button>' +
     '<div class="eq" id="pfEq">' + Object.keys(EQUIPO).map(function(k){ return '<button data-eq="' + k + '"' + (tengo.indexOf(k) >= 0 ? ' class="on"' : '') + '>' + (tengo.indexOf(k) >= 0 ? OK : '') + EQUIPO[k] + '</button>'; }).join('') + '</div>' +
     (faltan.length ? '<div class="sec-h"><h2>José te sugiere tener</h2><small>Deslizá</small></div><div class="desl">' + faltan.map(function(x){
       return '<div class="sug"><span class="sug__j"><img src="' + JOSE_IMG + '" alt=""></span><b>' + EQUIPO[x[0]] + '</b><p>' + x[1] + '</p><button class="pill" data-tengo="' + x[0] + '">Ya lo tengo</button></div>'; }).join('') + '</div>' : '') +
@@ -3327,6 +3378,7 @@ document.addEventListener('click', function(e){
   if(e.target.closest('[data-notiact]')){ var r0 = notisEstado() === 'apagadas' || DEMO ? tocarCampanita() : activarNotis(); setTimeout(function(){ if($('#perfil.on')) verCuenta(true); }, 400); return r0; }
   if(e.target.closest('[data-tourini]')) return recorrido();
   if(e.target.closest('[data-cancelar]')) return cancelarSuscripcion();
+  if(e.target.closest('[data-guiaeq]')) return guiaEquipo();
   if(e.target.closest('[data-rkok]')){ var nv = !PILETA.ranking_ok;
     return (DEMO ? Promise.resolve({}) : sb.from('dp_piletas').update({ ranking_ok: nv }).eq('id', PILETA.id)).then(function(r){ if(r.error) throw r.error; PILETA.ranking_ok = nv; verCuenta(true); toast(nv ? '¡Listo! Ya estás en el ranking del mes 🏆' : 'Listo, ya no participás'); }).catch(function(e){ toast(e.message || 'No se pudo'); }); }
   if(e.target.closest('[data-notiprueba]')) return probarNotis();
