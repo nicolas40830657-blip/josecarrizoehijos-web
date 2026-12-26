@@ -38,11 +38,33 @@ function toast(t){ var e = $('#toast'); e.textContent = t; e.classList.add('on')
 
 /* ---------- Hoja inferior ---------- */
 function sheet(html){
-  var s = $('#sheet'); s.classList.remove('sheet--plan'); $('#sheetBody').innerHTML = '<i class="grab"></i>' + html;
+  var s = $('#sheet'); s.classList.remove('sheet--plan'); $('#sheetBody').innerHTML = '<i class="grab"></i><button type="button" class="sheet__x" aria-label="Cerrar" onclick="cerrarSheet()">×</button>' + html;
   s.classList.add('on'); document.body.style.overflow = 'hidden';
-  var p = $('.sheet__p', s); p.scrollTop = 0;
+  var p = $('.sheet__p', s); p.scrollTop = 0; p.style.transform = '';
+  armarArrastreSheet(p);
 }
-function cerrarSheet(){ $('#sheet').classList.remove('on'); document.body.style.overflow = ''; }
+// Bajar la hoja arrastrándola desde arriba (o cuando ya está scrolleada hasta arriba)
+function armarArrastreSheet(p){
+  if(p.dataset.arrastre) return; p.dataset.arrastre = '1';
+  var y0 = null, dy = 0, activo = false;
+  p.addEventListener('touchstart', function(e){
+    var t = e.touches[0], arriba = t.clientY - p.getBoundingClientRect().top < 64;
+    if(e.target.closest('input,textarea,select,[contenteditable]')) { y0 = null; return; }
+    y0 = (arriba || p.scrollTop <= 0) ? t.clientY : null; dy = 0; activo = false;
+  }, { passive: true });
+  p.addEventListener('touchmove', function(e){
+    if(y0 == null) return;
+    dy = e.touches[0].clientY - y0;
+    if(!activo && dy > 8 && p.scrollTop <= 0){ activo = true; p.style.transition = 'none'; }
+    if(activo){ if(e.cancelable) e.preventDefault(); p.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }
+  }, { passive: false });
+  p.addEventListener('touchend', function(){
+    if(!activo){ y0 = null; return; }
+    p.style.transition = ''; activo = false; y0 = null;
+    if(dy > 110){ cerrarSheet(); setTimeout(function(){ p.style.transform = ''; }, 350); } else p.style.transform = '';
+  });
+}
+function cerrarSheet(){ $('#sheet').classList.remove('on'); document.body.style.overflow = ''; var p = $('.sheet__p', $('#sheet')); if(p) setTimeout(function(){ p.style.transform = ''; }, 350); }
 document.addEventListener('click', function(e){ if(e.target.id === 'sheet') cerrarSheet(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarSheet(); });
 

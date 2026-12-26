@@ -164,3 +164,7 @@ h1,h2,h3{font-family:var(--ff-title);letter-spacing:-.03em;line-height:1.05;marg
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,20px);z-index:200;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:.3s var(--ease);pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .demo{background:var(--warn-bg);color:var(--warn);font-size:12.5px;text-align:center;padding:8px 14px}
+.sheet__p{position:relative}
+.sheet__x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(7,27,69,.08);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.sheet--plan .sheet__x{background:rgba(255,255,255,.18);color:#fff}
+.sheet__p>.jose-h,.sheet__p>h2:first-of-type{padding-right:38px}

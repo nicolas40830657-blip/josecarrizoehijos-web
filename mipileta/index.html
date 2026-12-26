@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612261547">
+<link rel="manifest" href="manifest.webmanifest?v=202612261608">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612261547">
-<link rel="stylesheet" href="css/duenos.css?v=202612261547">
+<link rel="stylesheet" href="css/app.css?v=202612261608">
+<link rel="stylesheet" href="css/duenos.css?v=202612261608">
 </head>
 <body>
-<script src="js/splash.js?v=202612261547" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612261608" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612261547"></script>
+<script src="js/comun.js?v=202612261608"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1204,42 +1204,70 @@ window.addEventListener('load', function(){ setTimeout(ajustarHero, 300); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ ajustarHero(); });
 
 /* ---------- Recuperá tu pileta verde: guía interactiva de la Videoteca ---------- */
-// Se abre a pantalla completa, como un video que se toca: elegís el estado, José te dice si se recupera,
-// qué productos hacen falta (con las cantidades para tus m³ y el precio si está cargado) y te lleva paso a paso.
-var GV = null, GV_PRECIOS = null;
+// Pantalla completa, como un video que se toca: elegís el estado del agua (fotos reales), José te dice si se recupera,
+// qué productos hacen falta (cantidades para tus m³ y precio si está cargado) y te lleva con los pasos de ESE estado.
+// El avance queda guardado en el celular (dp_gv) y en la cuenta (dp_guia_avance), así sigue donde quedó.
+var GV = null, GV_PRECIOS = null, GV_SYNC = null;
 try { GV = JSON.parse(localStorage.getItem('dp_gv') || 'null'); } catch(e){}
 var GV_ESTADOS = [
-  { id: 'turbia', t: 'Turbia, pero no verde', d: 'Blancuzca o gris, el fondo se ve borroso.', agua: '#9FC3C9', op: .62, hojas: 0, se: 'Se recupera fácil', dias: '1 día', st: 'pulgar2', shock: false,
-    j: '¡Esta es la más fácil! 💪 Casi siempre es pH alto, falta de filtrado o de clarificador. En un día la tenés.' },
-  { id: 'verde', t: 'Verde clara, se ve el fondo', d: 'Verde o turbia, pero todavía distinguís el piso.', agua: '#6FA86A', op: .72, hojas: 2, se: 'Se recupera sin vaciarla', dias: '2 días', st: 'festeja', shock: true,
-    j: '¡Se recupera sin vaciarla! 💚 Es lo ideal para recuperar: más turbia que verde. Son 2 días: hoy el tratamiento y mañana el barrido.' },
-  { id: 'oscura', t: 'Verde oscura, no se ve el fondo', d: 'Verde intenso, con hojas, el piso no se ve.', agua: '#2F6B3A', op: .93, hojas: 7, se: 'Se recupera, con más trabajo', dias: '2 a 4 días', st: 'piensa', shock: true,
-    j: 'Se recupera, pero va a llevar más trabajo 😅 Puede que haya que repetir el shock al otro día. Vamos tranqui, paso a paso.' },
-  { id: 'negra', t: 'Negra o con barro', d: 'Oscura, con olor fuerte o barro grueso.', agua: '#2B2A1E', op: .97, hojas: 9, barro: true, se: 'Conviene vaciarla', dias: '', st: 'alto',
-    j: 'Uh, así como está conviene evaluar vaciarla 🙏 Con barro grueso o meses sin bomba, los productos no alcanzan y gastás de más. Escribinos y lo vemos juntos.' }
+  { id: 'verde', img: 'verde', t: 'Verde', sub: 'Algas vivas', d: 'Verde intenso, el fondo casi no se ve.', se: 'Se recupera sin vaciarla', dias: '2 a 3 días', st: 'piensa', cloroX: 3,
+    pasos: ['antes', 'ph', 'shock', 'noche', 'barrer'], j: 'Tiene algas vivas, pero se recupera sin vaciarla 💪 Va el tratamiento completo: pH, shock fuerte y barrido. Puede que haya que repetir el shock al otro día.' },
+  { id: 'turquesa', img: 'turquesa', t: 'Verde claro o turquesa', sub: 'Algas muriendo', d: 'Verdecita, pero se ve el fondo.', se: 'Se recupera fácil', dias: '2 días', st: 'festeja', cloroX: 2,
+    pasos: ['antes', 'ph', 'shock', 'noche', 'barrer'], j: '¡Esta se recupera fácil! 💚 Las algas se están muriendo: con un shock más suave, el clarificador y el barrido, en 2 días la tenés.' },
+  { id: 'lechosa', img: 'lechosa', t: 'Blanca o lechosa', sub: 'Algas muertas', d: 'Blancuzca, como leche aguada.', se: '¡Ya casi está!', dias: '1 a 2 días', st: 'pulgar2', cloroX: 0,
+    pasos: ['antes', 'ph', 'clarif', 'noche', 'barrer'], j: '¡Ya casi está! 🙌 Las algas ya murieron, por eso se ve blanca: no hace falta otro shock. Ahora hay que juntarlas con el clarificador y sacarlas barriendo.' },
+  { id: 'turbia', img: 'turbia', t: 'Celeste, pero turbia', sub: 'Le falta poco', d: 'Celeste, el fondo se ve borroso.', se: 'Le falta poquito', dias: '1 día', st: 'ok', cloroX: 1,
+    pasos: ['antes', 'ph', 'clarif', 'filtrar'], j: 'Le falta poquito 😉 Casi siempre es pH alto o poco filtrado. Con el pH bien, el cloro de siempre, clarificador y unas horas de filtro, queda cristalina.' },
+  { id: 'negra', svg: { agua: '#2B2A1E', op: .97, hojas: 9, barro: true }, t: 'Negra o con barro', sub: 'Meses sin bomba', d: 'Oscura, con olor fuerte o barro grueso.', se: 'Conviene vaciarla', dias: '', st: 'alto',
+    pasos: [], j: 'Uh, así como está conviene evaluar vaciarla 🙏 Con barro grueso o meses sin bomba, los productos no alcanzan y gastás de más. Escribinos y lo vemos juntos.' }
 ];
 function gvEstado(){ return GV_ESTADOS.filter(function(e){ return GV && e.id === GV.estado; })[0] || null; }
-function gvGuardar(){ try { localStorage.setItem('dp_gv', JSON.stringify(GV)); } catch(e){} }
-// Dibujo de la pileta vista desde arriba, según el estado
+function gvLista(){ var e = gvEstado(); return ['intro', 'estado', 'resultado'].concat(e && e.pasos.length ? ['productos'].concat(e.pasos, ['como', 'fin']) : []); }
+function gvGuardar(){
+  if(GV) GV.ts = Date.now();
+  try { GV ? localStorage.setItem('dp_gv', JSON.stringify(GV)) : localStorage.removeItem('dp_gv'); } catch(e){}
+  if(DEMO || !USR) return;
+  clearTimeout(GV_SYNC);
+  GV_SYNC = setTimeout(function(){
+    if(GV) sb.from('dp_guia_avance').upsert({ usuario: USR.id, guia: 'verde', datos: GV, actualizado: new Date().toISOString() }).then(function(){}, function(){});
+    else sb.from('dp_guia_avance').delete().eq('usuario', USR.id).eq('guia', 'verde').then(function(){}, function(){});
+  }, 600);
+}
+// Trae el avance de la cuenta si es más nuevo que el del celular (por ejemplo, empezó en Safari y sigue en la app instalada)
+function gvTraer(cb){
+  if(DEMO || !USR) return cb();
+  sb.from('dp_guia_avance').select('datos').eq('usuario', USR.id).eq('guia', 'verde').maybeSingle().then(function(r){
+    var d = r.data && r.data.datos; if(d && (!GV || (d.ts || 0) > (GV.ts || 0))){ GV = d; try { localStorage.setItem('dp_gv', JSON.stringify(GV)); } catch(e){} }
+    cb();
+  }, function(){ cb(); });
+}
+function gvFoto(e, w){ return e.img ? '<img class="gv__img" src="img/estados/' + e.img + '.webp" alt="Pileta ' + esc(e.t.toLowerCase()) + '"' + (w ? ' style="width:' + w + 'px"' : '') + '>' : svgPileta(e.svg, w); }
+// Dibujo de la pileta vista desde arriba (para el estado sin foto)
 function svgPileta(e, w){
   var hoj = '', n = e.hojas || 0, pos = [[30,30],[120,42],[62,88],[150,96],[96,60],[40,110],[132,70],[80,120],[160,30]];
   for(var i = 0; i < n; i++) hoj += '<ellipse cx="' + pos[i][0] + '" cy="' + pos[i][1] + '" rx="6" ry="3.2" fill="#8A6A2E" transform="rotate(' + (i * 37) + ' ' + pos[i][0] + ' ' + pos[i][1] + ')" opacity=".9"/>';
-  return '<svg viewBox="0 0 200 150" width="' + (w || '100%') + '" aria-hidden="true"><defs><pattern id="gvt" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#7FD0EC"/><path d="M14 0H0V14" fill="none" stroke="#5DB8DA" stroke-width="1.4"/></pattern>' +
-    '<linearGradient id="gvb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-    '<rect width="200" height="150" rx="16" fill="#E9DCC3"/><rect x="14" y="14" width="172" height="122" rx="12" fill="url(#gvt)"/>' +
-    '<rect x="14" y="14" width="172" height="122" rx="12" fill="' + e.agua + '" opacity="' + e.op + '"/>' +
-    (e.barro ? '<path d="M14 110 Q60 96 100 112 T186 104 V124 Q186 136 174 136 H26 Q14 136 14 124Z" fill="#4A3B22" opacity=".85"/>' : '') + hoj +
-    '<path d="M30 40 q12 -6 24 0 t24 0 M110 100 q12 -6 24 0 t24 0" stroke="#fff" stroke-width="2" fill="none" opacity=".35"/>' +
-    '<rect x="14" y="14" width="172" height="122" rx="12" fill="url(#gvb)"/><rect x="84" y="6" width="32" height="10" rx="3" fill="#C9C2B0"/></svg>';
+  return '<svg viewBox="0 0 200 140" width="' + (w || '100%') + '" class="gv__img" aria-hidden="true"><defs><pattern id="gvt" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#7FD0EC"/><path d="M14 0H0V14" fill="none" stroke="#5DB8DA" stroke-width="1.4"/></pattern></defs>' +
+    '<rect width="200" height="140" rx="14" fill="#E9DCC3"/><rect x="14" y="14" width="172" height="112" rx="10" fill="url(#gvt)"/>' +
+    '<rect x="14" y="14" width="172" height="112" rx="10" fill="' + e.agua + '" opacity="' + e.op + '"/>' +
+    (e.barro ? '<path d="M14 100 Q60 86 100 102 T186 94 V116 Q186 126 174 126 H26 Q14 126 14 116Z" fill="#4A3B22" opacity=".85"/>' : '') + hoj + '</svg>';
 }
-// Cantidades orientativas para la pileta (mismo criterio que dosisShock)
+// Cantidades orientativas para la pileta, según el estado
 function gvProductos(e){
   var m3 = +(PILETA && PILETA.m3) || 0, L = [];
   var ac = !m3 ? 1 : m3 <= 35 ? 1 : m3 <= 70 ? 2 : 3;
-  L.push({ id: 'ph-menos-5l', n: 'Regulador de pH − (ácido) · bidón de 5 L', q: ac, u: ac === 1 ? '1 bidón' : ac + ' bidones', d: !m3 ? 'unos 5 L si es chica, 10 L si es grande' : 'unos ' + ac * 5 + ' L para tus ' + n1(m3) + ' m³' });
-  if(e.shock){ var cl = !m3 ? 1 : m3 <= 60 ? 1 : 2; L.push({ id: 'cloro-1kg', n: 'Cloro granulado · 1 kg', q: cl, u: cl === 1 ? '1 kg' : cl + ' kg', d: !m3 ? 'de un par de vasos a 1 kg, según el tamaño' : m3 <= 30 ? 'vas a usar unos 300 g' : m3 <= 60 ? 'vas a usar medio kilo o un poco más' : 'vas a usar 1 kg o más' }); }
-  var cf = m3 > 50 ? 2 : 1; L.push({ id: 'clarificador-1l', n: 'Clarificador · 1 L', q: cf, u: cf === 1 ? '1 L' : cf + ' L', d: 'para que la suciedad se junte y baje al fondo' });
+  if(e.cloroX >= 2) L.push({ id: 'ph-menos-5l', n: 'Regulador de pH − (ácido) · bidón de 5 L', q: ac, u: ac === 1 ? '1 bidón' : ac + ' bidones', d: !m3 ? 'unos 5 L si es chica, 10 L si es grande' : 'unos ' + ac * 5 + ' L para tus ' + n1(m3) + ' m³' });
+  else L.push({ id: 'ph-menos-5l', n: 'Regulador de pH − (ácido) · bidón de 5 L', q: 1, u: '1 bidón', d: 'solo lo que haga falta para dejar el pH en 7,2 a 7,6' });
+  if(e.cloroX >= 2){
+    var cl = !m3 ? 1 : e.cloroX === 3 && m3 > 60 ? 2 : 1;
+    L.push({ id: 'cloro-1kg', n: 'Cloro granulado · 1 kg', q: cl, u: cl === 1 ? '1 kg' : cl + ' kg', d: gvDosisCloro(e) });
+  }
+  var cf = m3 > 50 ? 2 : 1; L.push({ id: 'clarificador-1l', n: 'Clarificador · 1 L', q: cf, u: cf === 1 ? '1 L' : cf + ' L', d: 'junta la suciedad y la baja al fondo' });
   return L;
+}
+function gvDosisCloro(e){
+  var m3 = +(PILETA && PILETA.m3) || 0;
+  if(e.cloroX === 3) return dosisShock().cloro;
+  return !m3 ? 'un vaso si es chica, unos 300 a 400 g si es mediana, medio kilo si es grande' : m3 <= 30 ? 'unos 200 g' : m3 <= 60 ? 'unos 300 a 400 g' : 'unos 600 g';
 }
 function gvCargarPrecios(cb){
   if(GV_PRECIOS || DEMO) return cb && cb();
@@ -1247,105 +1275,129 @@ function gvCargarPrecios(cb){
     GV_PRECIOS = {}; (r.data || []).forEach(function(x){ if(x.precio) GV_PRECIOS[x.id] = +x.precio; }); if(cb) cb();
   }, function(){ GV_PRECIOS = {}; if(cb) cb(); });
 }
-var GV_PASOS = ['intro', 'estado', 'resultado', 'productos', 'antes', 'ph', 'shock', 'noche', 'barrer', 'como', 'fin'];
+function gvPasoActual(){ var L = gvLista(); return L[Math.min(GV.i, L.length - 1)]; }
+var GV_NOMBRE = { antes: 'Bomba, filtro y lo grueso', ph: 'Regular el pH', shock: 'Shock de cloro', clarif: 'Clarificador', noche: 'Dejarla quieta', barrer: 'Barrer en desagote', filtrar: 'Filtrar y mirar', productos: 'Conseguir los productos', como: '¿Cómo quedó?', fin: '¡Cristalina!' };
 function guiaVerde(){
-  if(!GV) GV = { i: 0, estado: null, ts: Date.now() };
   if(!$('#gv')){ var d = document.createElement('div'); d.id = 'gv'; d.className = 'gv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Recuperá tu pileta verde'); document.body.appendChild(d); d.addEventListener('click', gvClick); }
   document.body.classList.add('gv-on');
   $('#gv').classList.add('on');
-  gvCargarPrecios(function(){ gvPintar(); });
+  var arrancar = function(){ if(!GV) GV = { i: 0, estado: null, ts: Date.now() }; GV.volvio = GV.i > 1; gvPintar(true); };
+  if(!GV) GV = { i: 0, estado: null, ts: Date.now() };
   gvPintar();
+  gvTraer(function(){ gvCargarPrecios(arrancar); });
 }
-function gvCerrar(){ var g = $('#gv'); if(g) g.classList.remove('on'); document.body.classList.remove('gv-on'); }
-function gvIr(i){ GV.i = Math.max(0, Math.min(GV_PASOS.length - 1, i)); gvGuardar(); gvPintar(true); }
+function gvCerrar(){ var g = $('#gv'); if(g) g.classList.remove('on'); document.body.classList.remove('gv-on'); if(TAB === 'videoteca' && typeof pintarVideoteca === 'function') try { pintarVideoteca(); } catch(e){} }
+function gvIr(i){ GV.i = Math.max(0, Math.min(gvLista().length - 1, i)); GV.volvio = false; gvGuardar(); gvPintar(true); }
 function gvPintar(anim){
-  var g = $('#gv'); if(!g) return;
-  var paso = GV_PASOS[GV.i], e = gvEstado(), m3 = +(PILETA && PILETA.m3) || 0, ds = dosisShock(), cont = '', jose = '', stk = 'verde', cta = '';
-  var bloqueado = !esPago() && GV.i >= 4 && paso !== 'fin';
-  var avance = GV.i / (GV_PASOS.length - 1);
-  // El fondo pasa de verde a azul a medida que avanza: el agua se va aclarando
+  var g = $('#gv'); if(!g || !GV) return;
+  var L = gvLista(); if(GV.i >= L.length) GV.i = L.length - 1;
+  var paso = L[GV.i], e = gvEstado(), m3 = +(PILETA && PILETA.m3) || 0, ds = dosisShock(), cont = '', jose = '', stk = 'verde', cta = '';
+  var pasos = e ? e.pasos : [], np = pasos.indexOf(paso) + 1, tot = pasos.length;
+  var bloqueado = !esPago() && pasos.indexOf(paso) >= 0;
+  var avance = GV.i / Math.max(1, L.length - 1);
   var c1 = avance < .5 ? '#1F5B33' : avance < .85 ? '#185E73' : '#0C3E8F', c2 = avance < .5 ? '#0B2A1A' : avance < .85 ? '#0A2D45' : '#041437';
+  var QUIM = OJO_QUIMICOS.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + ' Confirmá la dosis con la etiqueta.';
   if(bloqueado){
     stk = 'brazos'; jose = 'Hasta acá llega la parte gratis 🙌 El paso a paso con las dosis para tu pileta, los avisos y el seguimiento hasta dejarla cristalina es con la suscripción.';
-    cont = '<div class="gv__lock">' + svgPileta(e || GV_ESTADOS[1]) + '<div><b>🔒 La guía completa, con tu pileta</b><ul><li>Las dosis justas para tus m³</li><li>José te avisa cuándo seguir</li><li>Qué hacer si queda turbia</li></ul></div></div>';
+    cont = '<div class="gv__lock">' + gvFoto(e) + '<div><b>🔒 Los ' + tot + ' pasos para tu pileta ' + e.t.toLowerCase() + '</b><ul>' + pasos.map(function(p){ return '<li>' + GV_NOMBRE[p] + '</li>'; }).join('') + '</ul></div></div>';
     cta = '<button class="btn gv__cta" data-gv="sus">' + (puedeProbar() ? '🎁 Probá 7 días gratis' : 'Suscribirme') + '</button>';
   } else if(paso === 'intro'){
     stk = 'verde'; jose = '¡Vamos a recuperar tu pileta! 💚 Te guío paso a paso, con las cantidades para tu pileta. Primero vemos cómo está.';
-    cont = '<div class="gv__intro"><span class="gv__tag">Videoteca · Guía interactiva</span><h2>Recuperá tu<br><em>pileta verde</em></h2><p>El método de José Carrizo: diagnóstico, productos, shock y barrido. Unos 2 días.</p></div>';
+    cont = '<div class="gv__intro"><span class="gv__tag">Videoteca · Guía interactiva</span><h2>Recuperá tu<br><em>pileta verde</em></h2><p>El método de José Carrizo: diagnóstico, productos, tratamiento y barrido, según cómo esté tu agua.</p>' +
+      '<div class="gv__tira">' + ['verde', 'turquesa', 'lechosa', 'turbia', 'cristalina'].map(function(x){ return '<img src="img/estados/' + x + '.webp" alt="">'; }).join('<span>›</span>') + '</div></div>';
     cta = '<button class="btn gv__cta" data-gv="sig">Empezar</button>';
   } else if(paso === 'estado'){
     stk = 'piensa'; jose = '¿Cuál se parece más a tu pileta? Tocá la que más se acerque. Si no estás seguro, mandame una foto y te digo yo 📸';
     cont = '<h3 class="gv__h">¿Cómo está tu pileta?</h3><div class="gv__est">' + GV_ESTADOS.map(function(x, k){
-      return '<button class="gv__op' + (GV.estado === x.id ? ' on' : '') + '" data-gve="' + x.id + '">' + svgPileta(x) + '<b><span>' + (k + 1) + '</span>' + x.t + '</b><small>' + x.d + '</small></button>'; }).join('') + '</div>';
+      return '<button class="gv__op' + (GV.estado === x.id ? ' on' : '') + '" data-gve="' + x.id + '">' + gvFoto(x) + '<b><span>' + (k + 1) + '</span>' + x.t + '</b><small>' + x.sub + ' · ' + x.d + '</small></button>'; }).join('') + '</div>';
     cta = '<button class="btn gv__cta" data-gv="sig"' + (GV.estado ? '' : ' disabled') + '>Así está mi pileta</button><button class="gv__sec" data-gv="foto">📸 Mejor le mando una foto a José</button>';
   } else if(paso === 'resultado' && e){
     stk = e.st; jose = e.j;
-    var L = gvProductos(e), precios = GV_PRECIOS || {}, tot = 0, todos = true;
-    L.forEach(function(p){ if(precios[p.id]) tot += precios[p.id] * p.q; else todos = false; });
-    cont = '<div class="gv__res gv__res--' + e.id + '">' + svgPileta(e, 120) + '<div><span>' + e.t + '</span><b>' + e.se + '</b>' + (e.dias ? '<small>⏱️ Tiempo estimado: <b>' + e.dias + '</b></small>' : '') + '</div></div>' +
+    var lp = gvProductos(e), precios = GV_PRECIOS || {}, total = 0, todos = true;
+    lp.forEach(function(p){ if(precios[p.id]) total += precios[p.id] * p.q; else todos = false; });
+    cont = '<div class="gv__res gv__res--' + e.id + '">' + gvFoto(e, 118) + '<div><span>' + e.t + ' · ' + e.sub + '</span><b>' + e.se + '</b>' + (e.dias ? '<small>⏱️ Tiempo estimado: <b>' + e.dias + '</b></small>' : '') + '</div></div>' +
       (e.id === 'negra' ? '<div class="gv__card"><p>Antes de gastar en productos, que lo vea un piletero. Con barro grueso, olor fuerte o meses sin bomba, casi siempre conviene vaciarla y limpiarla.</p></div>'
-        : '<div class="gv__card"><h4>Lo que vas a necesitar' + (m3 ? ' para tus ' + n1(m3) + ' m³' : '') + '</h4><ul class="gv__prod">' + L.map(function(p){
+        : '<div class="gv__card"><h4>Lo que vas a necesitar' + (m3 ? ' para tus ' + n1(m3) + ' m³' : '') + '</h4><ul class="gv__prod">' + lp.map(function(p){
             return '<li><b>' + p.u + '</b><span>' + p.n + '<small>' + p.d + '</small></span>' + (precios[p.id] ? '<i>' + peso(precios[p.id] * p.q) + '</i>' : '') + '</li>'; }).join('') + '</ul>' +
-          (tot && todos ? '<p class="gv__tot">Gasto aproximado en productos: <b>' + peso(tot) + '</b></p>' : '<p class="gv__tot">Pedinos el precio por WhatsApp y te lo pasamos al toque.</p>') +
-          (!m3 ? '<button class="gv__sec gv__sec--l" data-gv="medidas">📏 Cargá las medidas y te calculo las cantidades justas</button>' : '') + '<p class="gv__ojo">Las cantidades son orientativas: siempre manda la etiqueta del producto.</p></div>');
+          (total && todos ? '<p class="gv__tot">Gasto aproximado en productos: <b>' + peso(total) + '</b></p>' : '<p class="gv__tot">Pedinos el precio por WhatsApp y te lo pasamos al toque.</p>') +
+          (!m3 ? '<button class="gv__sec gv__sec--l" data-gv="medidas">📏 Cargá las medidas y te calculo las cantidades justas</button>' : '') +
+          '<p class="gv__pasos">Los pasos: ' + pasos.map(function(p, k){ return (k + 1) + '. ' + GV_NOMBRE[p]; }).join(' · ') + '</p><p class="gv__ojo">Las cantidades son orientativas: siempre manda la etiqueta del producto.</p></div>');
     cta = e.id === 'negra' ? '<a class="btn btn--wa gv__cta" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Mi pileta está negra o con barro y quería consultar por vaciarla.') + '">Consultar por WhatsApp</a><button class="gv__sec" data-gv="foto">📸 Mandale una foto a José</button>'
       : '<button class="btn gv__cta" data-gv="sig">¡Vamos! Conseguir los productos</button>';
   } else if(paso === 'productos' && e){
     stk = 'productos'; jose = 'Antes de arrancar, juntá todo. Así no te quedás a mitad de camino con la pileta a medio tratar 😉';
-    var lp = gvProductos(e), ch = GV.tengo || {};
-    var cosas = lp.map(function(p){ return { k: p.id, t: p.u + ' de ' + p.n.split(' · ')[0].toLowerCase() }; }).concat([{ k: 'sacahojas', t: 'Saca hojas y barral' }, { k: 'barrefondo', t: 'Barrefondo y manguera' }, { k: 'epp', t: 'Guantes, anteojos y dos baldes (uno por producto)' }]);
+    var lq = gvProductos(e), ch = GV.tengo || {};
+    var cosas = lq.map(function(p){ return { k: p.id, t: p.u + ' de ' + p.n.split(' · ')[0].toLowerCase() }; }).concat([{ k: 'sacahojas', t: 'Saca hojas y barral' }, { k: 'barrefondo', t: 'Barrefondo y manguera' }, { k: 'epp', t: 'Guantes, anteojos y dos baldes (uno por producto)' }]);
     cont = '<h3 class="gv__h">Conseguí esto antes de empezar</h3><div class="gv__card"><ul class="gv__check">' + cosas.map(function(c){ return '<li><button data-gvc="' + c.k + '" class="' + (ch[c.k] ? 'on' : '') + '"><i>' + (ch[c.k] ? '✓' : '') + '</i>' + c.t + '</button></li>'; }).join('') + '</ul></div>' +
-      '<a class="gv__sec gv__sec--l" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Voy a recuperar mi pileta verde y necesito: ' + lp.map(function(p){ return p.u + ' de ' + p.n.split(' · ')[0].toLowerCase(); }).join(', ') + '. ¿Me pasan precio?') + '">🛒 Pedir los productos por WhatsApp</a>';
+      '<a class="gv__sec gv__sec--l" target="_blank" rel="noopener" href="' + wa('2235405578', 'Hola! Voy a recuperar mi pileta (' + e.t.toLowerCase() + ') y necesito: ' + lq.map(function(p){ return p.u + ' de ' + p.n.split(' · ')[0].toLowerCase(); }).join(', ') + '. ¿Me pasan precio?') + '">🛒 Pedir los productos por WhatsApp</a>';
     cta = '<button class="btn gv__cta" data-gv="sig">Ya tengo todo, ¡arrancamos!</button>';
   } else if(paso === 'antes'){
-    stk = 'sacahojas'; jose = 'Primero lo primero: sin bomba y filtro andando no hay shock que valga. Y sacá lo grueso antes de tirar nada.';
-    cont = gvPaso(1, 'Bomba, filtro y lo grueso', ['Fijate que la <b>bomba y el filtro funcionen</b> y que el nivel llegue a la mitad del skimmer.', 'Sacá las <b>hojas</b> de arriba y <b>lo grueso del fondo</b> con el saca hojas. Todavía no se aspira.', 'Medí el <b>pH</b> si tenés el kit: te sirve para ver cuánto bajarlo.'], '');
+    stk = 'sacahojas'; jose = 'Primero lo primero: sin bomba y filtro andando no hay tratamiento que valga. Y sacá lo grueso antes de tirar nada.';
+    cont = gvPaso(np, tot, 'Bomba, filtro y lo grueso', ['Fijate que la <b>bomba y el filtro funcionen</b> y que el nivel llegue a la mitad del skimmer.', 'Sacá las <b>hojas</b> de arriba y <b>lo grueso del fondo</b> con el saca hojas. Todavía no se aspira.', 'Si el manómetro marca alto, hacé un <b>retrolavado</b> 1 minuto y enjuague 30 segundos, con la bomba apagada al mover la multiválvula.', 'Medí el <b>pH y el cloro</b> si tenés el kit.'], '');
     cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está</button>';
   } else if(paso === 'ph'){
-    stk = 'r-medir'; jose = 'Primero el pH: con el pH alto, el cloro no trabaja. El ácido y el cloro, nunca juntos.';
-    cont = gvPaso(2, 'Regulá el pH con el ácido', ['Con la bomba <b>filtrando</b>, disolvé el <b>regulador de pH − (ácido)</b> en un balde con agua de la pileta.', 'Volcalo despacio <b>frente a los retornos</b>. Cantidad orientativa: <b>' + ds.acido + '</b>.', 'Dejá la bomba andando <b>1 a 2 horas</b> antes del cloro. El objetivo es pH 7,2 a 7,4.'], OJO_QUIMICOS.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + ' Confirmá la dosis con la etiqueta.');
-    cta = '<button class="btn gv__cta" data-gv="sig">Ya lo tiré, sigamos</button><button class="gv__sec" data-gv="av:Tirar el shock de cloro:120">⏰ Avisame en 2 horas</button>';
+    stk = 'r-medir'; jose = e.cloroX >= 2 ? 'Primero el pH: con el pH alto, el cloro no trabaja. El ácido y el cloro, nunca juntos.' : 'Con el pH bien, el clarificador y el cloro trabajan mucho mejor. Fijate cuánto te da antes de tirar.';
+    cont = gvPaso(np, tot, 'Regulá el pH con el ácido', [e.cloroX >= 2 ? 'Con la bomba <b>filtrando</b>, disolvé el <b>regulador de pH − (ácido)</b> en un balde con agua de la pileta.' : 'Medí el pH. Si está <b>arriba de 7,6</b>, con la bomba <b>filtrando</b> disolvé el <b>regulador de pH − (ácido)</b> en un balde con agua de la pileta. Si ya está bien, pasá al paso que sigue.',
+      'Volcalo despacio <b>frente a los retornos</b>. Cantidad orientativa: <b>' + (e.cloroX >= 2 ? ds.acido : 'de a poco, medio litro o un litro por vez, y volvé a medir') + '</b>.', 'Dejá la bomba andando <b>1 a 2 horas</b> antes de seguir. El objetivo es pH 7,2 a 7,6.'], QUIM);
+    cta = '<button class="btn gv__cta" data-gv="sig">Ya está, sigamos</button><button class="gv__sec" data-gv="av:' + (e.cloroX >= 2 ? 'Tirar el shock de cloro' : 'Tirar el clarificador') + ':120">⏰ Avisame en 2 horas</button>';
   } else if(paso === 'shock'){
-    stk = 'cloro'; jose = 'Ahora sí, el shock. Mejor al atardecer: el sol se come el cloro. Y ahí mismo, el clarificador.';
-    if(e && !e.shock){ jose = 'Como la tuya no está verde, no hace falta el shock: con el cloro de siempre y el clarificador alcanza.'; cont = gvPaso(3, 'Cloro y clarificador', ['Tirale el <b>cloro de siempre</b>, disuelto en un balde y repartido por el borde. Si medís, que quede entre 1 y 3 ppm.', 'Ahí mismo, en <b>otro balde</b>, el <b>clarificador</b>, repartido igual.', 'Dejala <b>filtrando 4 a 6 horas</b>. Después la ponés en automático o la apagás.'], OJO_QUIMICOS.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + ' Confirmá la dosis con la etiqueta.'); }
-    else cont = gvPaso(3, 'Shock de cloro y clarificador', ['Cloro granulado, unas <b>3 veces</b> lo de siempre: <b>' + ds.cloro + '</b>. Disolvelo de a partes en un balde y repartilo <b>por todo el borde</b>.', 'Ahí mismo, en <b>otro balde</b>, el <b>clarificador</b>, repartido igual.', 'Dejala <b>filtrando o recirculando 4 a 6 horas</b>. Después la ponés en automático o la apagás.'], OJO_QUIMICOS.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + ' Confirmá la dosis con la etiqueta.');
+    stk = 'cloro'; jose = e.cloroX === 3 ? 'Ahora sí, el shock fuerte. Mejor al atardecer: el sol se come el cloro. Y ahí mismo, el clarificador.' : 'Un shock más suave alcanza, porque las algas ya se están muriendo. Mejor al atardecer, y ahí mismo el clarificador.';
+    cont = gvPaso(np, tot, 'Shock de cloro y clarificador', ['Cloro granulado, unas <b>' + (e.cloroX === 3 ? '3 veces' : '2 veces') + '</b> lo de siempre: <b>' + gvDosisCloro(e) + '</b>. Disolvelo de a partes en un balde y repartilo <b>por todo el borde</b>.', 'Ahí mismo, en <b>otro balde</b>, el <b>clarificador</b>, repartido igual.', 'Dejala <b>filtrando o recirculando 4 a 6 horas</b>. Después la ponés en automático o la apagás.'], QUIM);
     cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está andando</button><button class="gv__sec" data-gv="av:Apagar la bomba y dejar quieta la pileta:300">⏰ Avisame en 5 horas para apagarla</button>';
+  } else if(paso === 'clarif'){
+    stk = 'productos';
+    if(e.id === 'lechosa'){
+      jose = 'Lo blanco son las algas muertas flotando. El clarificador las junta en grumos y las baja al fondo, para sacarlas barriendo.';
+      cont = gvPaso(np, tot, 'Clarificador para juntar lo muerto', ['Medí el cloro: si está <b>debajo de 1 ppm</b>, tirale el cloro de siempre disuelto en un balde (en otro balde, separado del clarificador).', 'Tirá el <b>clarificador</b> disuelto en un balde y repartido por todo el borde (o floculante, si tenés).', 'Dejá filtrando <b>1 a 2 horas</b> para que se mezcle, y después <b>apagá la bomba</b>.'], QUIM);
+      cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya lo tiré</button><button class="gv__sec" data-gv="av:Apagar la bomba para que decante:120">⏰ Avisame en 2 horas para apagarla</button>';
+    } else {
+      jose = 'Con el cloro de siempre y el clarificador, el filtro hace el resto. No hace falta shock.';
+      cont = gvPaso(np, tot, 'Cloro de siempre y clarificador', ['Tirale el <b>cloro de siempre</b>, disuelto en un balde y repartido por el borde. Que quede entre 1 y 3 ppm.', 'En <b>otro balde</b>, el <b>clarificador</b>, repartido igual.', 'Dejala <b>filtrando 6 a 8 horas</b>.'], QUIM);
+      cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está filtrando</button><button class="gv__sec" data-gv="av:Mirar cómo quedó la pileta:420">⏰ Avisame en 7 horas</button>';
+    }
+  } else if(paso === 'filtrar'){
+    stk = 'ok'; jose = 'Ya casi. Si al otro día ves polvillo en el fondo, es lo que juntó el clarificador: se barre y listo.';
+    cont = gvPaso(np, tot, 'Filtrá y mirá', ['Después de las horas de filtro, mirá el agua: tiene que verse el fondo clarito.', 'Si quedó un <b>polvillo en el fondo</b>, barrelo despacio en <b>desagote</b> (bomba apagada para mover la multiválvula).', 'Si el manómetro subió, hacé un <b>retrolavado</b>: el filtro juntó mucha suciedad.'], OJO_BOMBA.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
+    cta = '<button class="btn gv__cta" data-gv="sig">Listo, a ver cómo quedó</button>';
   } else if(paso === 'noche'){
     stk = 'invierno2'; jose = 'Ahora, paciencia 😌 Con el agua quieta, el clarificador junta la suciedad y la baja al fondo. Mañana la barremos.';
-    cont = gvPaso(4, 'Dejala quieta hasta mañana', ['Pasadas las 4 a 6 horas, <b>apagá la bomba</b> (o dejala en automático para que frene).', 'Dejá el agua <b>quieta toda la noche</b>: así decanta lo que juntó el clarificador.', '<b>Nadie adentro</b> de la pileta.'], '');
+    cont = gvPaso(np, tot, 'Dejala quieta hasta mañana', ['Pasadas las horas de filtro, <b>apagá la bomba</b> (o dejala en automático para que frene).', 'Dejá el agua <b>quieta toda la noche</b>: así decanta lo que juntó el clarificador.', '<b>Nadie adentro</b> de la pileta.'], '');
     cta = '<button class="btn gv__cta" data-gv="sig">Ya es mañana, sigamos</button><button class="gv__sec" data-gv="manana">⏰ Recordame mañana a las 9</button>';
   } else if(paso === 'barrer'){
-    stk = 'barre'; jose = 'Día 2: a barrer lo que bajó. Despacio, que si se levanta la nube hay que esperar de nuevo.';
-    cont = gvPaso(5, 'Barré el fondo en desagote', ['Bomba <b>apagada</b>, multiválvula en <b>desagote</b>, y recién ahí prendé.', 'Barré <b>muy despacio</b>, desde la parte baja, en pasadas superpuestas: así lo que decantó se va a la cloaca y no al filtro.', 'Mientras desagota, <b>llenala con una manguera</b>: que el nivel <b>nunca baje del skimmer</b>.', 'Al terminar: bomba apagada, multiválvula en <b>filtrado</b> y prendé.'], OJO_BOMBA.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
+    stk = 'barre'; jose = 'A barrer lo que bajó. Despacio, que si se levanta la nube hay que esperar de nuevo.';
+    cont = gvPaso(np, tot, 'Barré el fondo en desagote', ['Bomba <b>apagada</b>, multiválvula en <b>desagote</b>, y recién ahí prendé.', 'Barré <b>muy despacio</b>, desde la parte baja, en pasadas superpuestas: así lo que decantó se va a la cloaca y no al filtro.', 'Mientras desagota, <b>llenala con una manguera</b>: que el nivel <b>nunca baje del skimmer</b>.', 'Al terminar: bomba apagada, multiválvula en <b>filtrado</b> y prendé.'], OJO_BOMBA.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
     cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya la barrí</button>';
   } else if(paso === 'como'){
     stk = 'piensa'; jose = '¿Cómo quedó? Contame la verdad, que a veces lleva un día más 😉';
     cont = '<h3 class="gv__h">¿Cómo quedó el agua?</h3><div class="gv__est gv__est--2">' +
-      '<button class="gv__op" data-gv="sig">' + svgPileta({ agua: '#7FD0EC', op: .1, hojas: 0 }) + '<b>Cristalina 🤩</b><small>Se ve el fondo clarito.</small></button>' +
-      '<button class="gv__op" data-gv="turbia">' + svgPileta({ agua: '#8FB98A', op: .66, hojas: 1 }) + '<b>Todavía turbia o verde</b><small>Mejoró, pero no del todo.</small></button></div>' +
-      (GV.turbia ? '<div class="gv__card"><h4>Tranqui, pasa seguido</h4><ol class="gv__lista"><li>Tirale un poco más de <b>clarificador</b> (o floculante).</li><li>Esperá <b>1 o 2 días</b> con el agua quieta para que vuelva a asentar.</li><li>Barré de nuevo en <b>desagote</b>, despacio. Si sigue, hacé Los 12 pasos del piletero barriendo en desagote.</li></ol><button class="gv__sec gv__sec--l" data-gv="av2">⏰ Recordame en 2 días volver a barrer</button></div>' : '');
+      '<button class="gv__op" data-gv="sig">' + gvFoto({ img: 'cristalina', t: 'cristalina' }) + '<b>Cristalina 🤩</b><small>Celeste y transparente.</small></button>' +
+      '<button class="gv__op" data-gv="turbia">' + gvFoto({ img: 'celeste', t: 'todavía turbia' }) + '<b>Todavía turbia o verdosa</b><small>Mejoró, pero no del todo.</small></button></div>' +
+      (GV.turbia ? '<div class="gv__card"><h4>Tranqui, pasa seguido</h4><ol class="gv__lista">' + (e && e.cloroX === 3 ? '<li>Si todavía está <b>verde</b>, repetí el shock esta noche (paso de shock) y volvé a barrer mañana.</li>' : '') +
+        '<li>Si está <b>blancuzca o turbia</b>, tirale un poco más de <b>clarificador</b> (o floculante).</li><li>Esperá <b>1 o 2 días</b> con el agua quieta para que vuelva a asentar.</li><li>Barré de nuevo en <b>desagote</b>, despacio. Si sigue, hacé Los 12 pasos del piletero barriendo en desagote.</li></ol>' +
+        '<button class="gv__sec gv__sec--l" data-gv="av2">⏰ Recordame en 2 días volver a barrer</button>' + (e && e.pasos.indexOf('shock') >= 0 ? '<button class="gv__sec gv__sec--l" data-gv="repetir">🔁 Volver al paso del shock</button>' : '') + '</div>' : '');
     cta = '';
   } else if(paso === 'fin'){
     stk = 'festeja'; jose = '¡Bien ahí! 🏊‍♂️ La recuperaste vos. Antes de meterte, medí: cloro entre 1 y 3 ppm y pH entre 7,2 y 7,6.';
-    cont = '<div class="gv__fin">' + svgPileta({ agua: '#7FD0EC', op: .08, hojas: 0 }, 180) + '<h2>¡Cristalina!</h2><p>Sacale una foto del después desde el mismo lugar, anotalo en Registros y compartilo 💙</p></div>';
+    cont = '<div class="gv__fin">' + gvFoto({ img: 'cristalina', t: 'cristalina' }, 220) + '<h2>¡Cristalina!</h2><p>Sacale una foto del después desde el mismo lugar, anotalo en Registros y compartilo 💙</p></div>';
     cta = '<button class="btn gv__cta" data-gv="registrar">Anotarlo en Registros</button><button class="gv__sec" data-gv="reiniciar">Volver a empezar la guía</button>';
   } else { GV.i = 1; return gvPintar(); }
-  var barras = GV_PASOS.map(function(p, k){ return '<i class="' + (k < GV.i ? 'ok' : k === GV.i ? 'now' : '') + '"></i>'; }).join('');
+  var barras = L.map(function(p, k){ return '<i class="' + (k < GV.i ? 'ok' : k === GV.i ? 'now' : '') + '"></i>'; }).join('');
+  var aviso = GV.volvio && GV.i > 1 ? '<div class="gv__volvio">👋 Seguís donde lo dejaste<button data-gv="reiniciar">Empezar de nuevo</button></div>' : '';
   g.style.setProperty('--gv1', c1); g.style.setProperty('--gv2', c2);
-  g.innerHTML = '<div class="gv__top"><div class="gv__bar">' + barras + '</div><button class="gv__x" data-gv="cerrar" aria-label="Cerrar">×</button></div>' +
+  g.innerHTML = '<div class="gv__top"><div class="gv__bar">' + barras + '</div><button class="gv__x" data-gv="cerrar" aria-label="Cerrar">×</button></div>' + aviso +
     '<div class="gv__body' + (anim ? ' gv__anim' : '') + '">' + cont + '</div>' +
     '<div class="gv__jose' + (anim ? ' gv__anim2' : '') + '"><img src="' + st(stk) + '" alt=""><p>' + jose + '</p></div>' +
     '<div class="gv__nav">' + (GV.i > 0 ? '<button class="gv__back" data-gv="ant" aria-label="Atrás">‹</button>' : '') + '<div class="gv__ctas">' + cta + '</div></div>';
 }
-function gvPaso(n, titulo, items, ojo){
-  return '<div class="gv__paso"><span class="gv__num">Paso ' + n + ' de 5</span><h3 class="gv__h">' + titulo + '</h3><div class="gv__card"><ol class="gv__lista">' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+function gvPaso(n, tot, titulo, items, ojo){
+  return '<div class="gv__paso"><span class="gv__num">Paso ' + n + ' de ' + tot + '</span><h3 class="gv__h">' + titulo + '</h3><div class="gv__card"><ol class="gv__lista">' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>' +
     (ojo ? '<p class="gv__seg">⚠️ ' + ojo + '</p>' : '') + '</div></div>';
 }
 function gvClick(ev){
   var c = ev.target.closest('[data-gvc]');
   if(c){ GV.tengo = GV.tengo || {}; GV.tengo[c.dataset.gvc] = !GV.tengo[c.dataset.gvc]; gvGuardar(); return gvPintar(); }
   var o = ev.target.closest('[data-gve]');
-  if(o){ GV.estado = o.dataset.gve; gvGuardar(); return gvPintar(); }
+  if(o){ if(GV.estado !== o.dataset.gve){ GV.estado = o.dataset.gve; GV.turbia = false; } gvGuardar(); return gvPintar(); }
   var b = ev.target.closest('[data-gv]'); if(!b) return;
   var a = b.dataset.gv;
   if(a === 'cerrar') return gvCerrar();
@@ -1355,15 +1407,16 @@ function gvClick(ev){
   if(a === 'foto'){ gvCerrar(); abrirJose(); return setTimeout(mandarFoto, 400); }
   if(a === 'medidas'){ gvCerrar(); return formPileta(!(PILETA && PILETA.id)); }
   if(a === 'turbia'){ GV.turbia = true; gvGuardar(); return gvPintar(); }
+  if(a === 'repetir'){ GV.turbia = false; return gvIr(gvLista().indexOf('shock')); }
   if(a === 'reiniciar'){ GV = { i: 0, estado: null, ts: Date.now() }; gvGuardar(); return gvPintar(true); }
-  if(a === 'registrar'){ gvCerrar(); GV = null; try { localStorage.removeItem('dp_gv'); } catch(e){} return formRegistro(); }
+  if(a === 'registrar'){ gvCerrar(); GV = null; gvGuardar(); return formRegistro(); }
   if(a.indexOf('av:') === 0){ var pa = a.split(':'); return gvAviso(pa[1], +pa[2]); }
   if(a === 'manana'){ var m = new Date(); m.setDate(m.getDate() + 1); m.setHours(9, 0, 0, 0); return gvAviso('Barrer la pileta en desagote', Math.round((m - Date.now()) / 60000)); }
   if(a === 'av2') return gvAviso('Volver a barrer la pileta en desagote', 2 * 24 * 60);
 }
 function gvAviso(titulo, min){
-  if(!PILETA || !PILETA.id){ if(!DEMO) return toast('Primero cargá tu pileta para que te pueda avisar'); }
-  try { var r = crearAviso(titulo, min, 'jose'); if(r && r.then) r.then(function(){ toast('⏰ Listo, te aviso'); }, function(e){ toast(/plan gratis/i.test(e && e.message || '') ? 'Ya tenés 2 recordatorios: con la suscripción te aviso de todo' : 'No se pudo agendar'); }); else toast('⏰ Listo, te aviso'); }
+  if((!PILETA || !PILETA.id) && !DEMO) return toast('Primero cargá tu pileta para que te pueda avisar');
+  try { crearAviso(titulo, min, 'jose').then(function(){ toast('⏰ Listo, te aviso'); }, function(e){ toast(/plan gratis/i.test(e && e.message || '') ? 'Ya tenés 2 recordatorios: con la suscripción te aviso de todo' : 'No se pudo agendar'); }); }
   catch(e){ toast('No se pudo agendar'); }
 }
 
@@ -3451,7 +3504,7 @@ function pintarVideoteca(){
         if(!(m.clases || []).some(function(c){ return c.tiene_video; })){
           var col = '--c1:' + esc((m.colores || [])[0] || '#2FB57A') + ';--c2:' + esc((m.colores || [])[1] || '#0B4D3A');
           return '<section class="vt-fila"><div class="vt-fila__h"><h3>' + esc(m.titulo) + '</h3><span class="pill">Próximamente</span></div><div class="desl vt-desl">' +
-            (m.id === 'shock' ? '<button class="vt-prox vt-prox--gv" data-gverde style="' + col + '"><img src="' + st('verde') + '" alt=""><small>Guía interactiva</small><b>José te guía paso a paso</b><span>Elegí cómo está tu pileta y te digo si se recupera, qué productos necesitás y cada paso, con las dosis para tu pileta.</span><em>' + (GV && GV.i > 0 ? 'Seguir la guía →' : 'Empezar la guía →') + '</em></button>'
+            (m.id === 'shock' ? '<button class="vt-prox vt-prox--gv" data-gverde style="' + col + '"><img src="' + st('verde') + '" alt=""><small>Guía interactiva</small><b>José te guía paso a paso</b><span>Elegí cómo está tu pileta y te digo si se recupera, qué productos necesitás y cada paso, con las dosis para tu pileta.</span><em>' + (GV && GV.i > 1 ? 'Seguir: ' + (GV_NOMBRE[gvPasoActual()] || 'la guía') + ' →' : 'Empezar la guía →') + '</em></button>'
               : '<button class="vt-prox" data-vguia style="' + col + '"><img src="' + st('agente') + '" alt=""><small>Mientras tanto</small><b>José te guía paso a paso</b><span>Los mismos pasos del curso, en el chat, con las dosis para tu pileta.</span><em>Empezar la guía →</em></button>') +
             '<div class="vt-prox vt-prox--v" style="' + col + '"><span class="vt-prox__ic">🎬</span><small>Próximamente</small><b>Los videos oficiales</b><span>' + esc(m.descripcion || 'Estamos grabando las clases.') + '</span></div></div></section>';
         }

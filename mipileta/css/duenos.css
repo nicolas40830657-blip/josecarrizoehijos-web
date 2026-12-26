@@ -1459,3 +1459,12 @@ body.gv-on{overflow:hidden}
 .gv__sec--l{display:block;width:100%;margin-top:8px;border-radius:14px;background:#EAF2FF;color:#1450C8}
 .gv__est--2{grid-template-columns:1fr 1fr}
 .vt-prox--gv{outline:2px solid rgba(140,200,255,.5)}
+.gv__img{display:block;width:100%;aspect-ratio:10/7;object-fit:cover;border-radius:12px}
+.gv__res .gv__img{flex:none;width:118px}
+.gv__tira{display:flex;align-items:center;gap:4px;margin-top:10px}
+.gv__tira img{flex:1;min-width:0;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.35)}
+.gv__tira span{flex:none;color:#CFE3D6;font-size:14px}
+.gv__pasos{margin-top:8px!important;font-size:12.5px!important;color:#1450C8;font-weight:600}
+.gv__volvio{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.14);font-size:13.5px;font-weight:600;animation:gvIn .4s}
+.gv__volvio button{border:0;background:none;color:#CFE3D6;font-size:12.5px;text-decoration:underline}
+.gv__lock .gv__img{filter:blur(2px)}
