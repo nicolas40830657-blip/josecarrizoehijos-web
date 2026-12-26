@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612261617">
+<link rel="manifest" href="manifest.webmanifest?v=202612261622">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612261617">
-<link rel="stylesheet" href="css/duenos.css?v=202612261617">
+<link rel="stylesheet" href="css/app.css?v=202612261622">
+<link rel="stylesheet" href="css/duenos.css?v=202612261622">
 </head>
 <body>
-<script src="js/splash.js?v=202612261617" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612261622" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612261617"></script>
+<script src="js/comun.js?v=202612261622"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1339,21 +1339,21 @@ function gvPintar(anim){
     stk = 'r-medir'; jose = e.cloroX >= 2 ? 'Primero el pH: con el pH alto, el cloro no trabaja. El ácido y el cloro, nunca juntos.' : 'Con el pH bien, el clarificador y el cloro trabajan mucho mejor. Fijate cuánto te da antes de tirar.';
     cont = gvPaso(np, tot, 'Regulá el pH con el ácido', [e.cloroX >= 2 ? 'Con la bomba <b>filtrando</b>, disolvé el <b>regulador de pH − (ácido)</b> en un balde con agua de la pileta.' : 'Medí el pH. Si está <b>arriba de 7,6</b>, con la bomba <b>filtrando</b> disolvé el <b>regulador de pH − (ácido)</b> en un balde con agua de la pileta. Si ya está bien, pasá al paso que sigue.',
       'Volcalo despacio <b>frente a los retornos</b>. Cantidad orientativa: <b>' + (e.cloroX >= 2 ? ds.acido : 'de a poco, medio litro o un litro por vez, y volvé a medir') + '</b>.', 'Dejá la bomba andando <b>1 a 2 horas</b> antes de seguir. El objetivo es pH 7,2 a 7,6.'], QUIM);
-    cta = '<button class="btn gv__cta" data-gv="sig">Ya está, sigamos</button><button class="gv__sec" data-gv="av:' + (e.cloroX >= 2 ? 'Tirar el shock de cloro' : 'Tirar el clarificador') + ':120">⏰ Avisame en 2 horas</button>';
+    cta = '<button class="btn gv__cta" data-gv="sig">Ya está, sigamos</button>' + gvBtnAviso('ph', e.cloroX >= 2 ? 'Tirar el shock de cloro' : 'Tirar el clarificador', 120, '⏰ Avisame en 2 horas');
   } else if(paso === 'shock'){
     stk = 'cloro'; jose = e.cloroX === 3 ? 'Ahora sí, el shock fuerte. Mejor al atardecer: el sol se come el cloro. Y ahí mismo, el clarificador.' : 'Un shock más suave alcanza, porque las algas ya se están muriendo. Mejor al atardecer, y ahí mismo el clarificador.';
     cont = gvPaso(np, tot, 'Shock de cloro y clarificador', ['Cloro granulado, unas <b>' + (e.cloroX === 3 ? '3 veces' : '2 veces') + '</b> lo de siempre: <b>' + gvDosisCloro(e) + '</b>. Disolvelo de a partes en un balde y repartilo <b>por todo el borde</b>.', 'Ahí mismo, en <b>otro balde</b>, el <b>clarificador</b>, repartido igual.', 'Dejala <b>filtrando o recirculando 4 a 6 horas</b>. Después la ponés en automático o la apagás.'], QUIM);
-    cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está andando</button><button class="gv__sec" data-gv="av:Apagar la bomba y dejar quieta la pileta:300">⏰ Avisame en 5 horas para apagarla</button>';
+    cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está andando</button>' + gvBtnAviso('shock', 'Apagar la bomba y dejar quieta la pileta', 300, '⏰ Avisame en 5 horas para apagarla');
   } else if(paso === 'clarif'){
     stk = 'productos';
     if(e.id === 'lechosa'){
       jose = 'Lo blanco son las algas muertas flotando. El clarificador las junta en grumos y las baja al fondo, para sacarlas barriendo.';
       cont = gvPaso(np, tot, 'Clarificador para juntar lo muerto', ['Medí el cloro: si está <b>debajo de 1 ppm</b>, tirale el cloro de siempre disuelto en un balde (en otro balde, separado del clarificador).', 'Tirá el <b>clarificador</b> disuelto en un balde y repartido por todo el borde (o floculante, si tenés).', 'Dejá filtrando <b>1 a 2 horas</b> para que se mezcle, y después <b>apagá la bomba</b>.'], QUIM);
-      cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya lo tiré</button><button class="gv__sec" data-gv="av:Apagar la bomba para que decante:120">⏰ Avisame en 2 horas para apagarla</button>';
+      cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya lo tiré</button>' + gvBtnAviso('clarif', 'Apagar la bomba para que decante', 120, '⏰ Avisame en 2 horas para apagarla');
     } else {
       jose = 'Con el cloro de siempre y el clarificador, el filtro hace el resto. No hace falta shock.';
       cont = gvPaso(np, tot, 'Cloro de siempre y clarificador', ['Tirale el <b>cloro de siempre</b>, disuelto en un balde y repartido por el borde. Que quede entre 1 y 3 ppm.', 'En <b>otro balde</b>, el <b>clarificador</b>, repartido igual.', 'Dejala <b>filtrando 6 a 8 horas</b>.'], QUIM);
-      cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está filtrando</button><button class="gv__sec" data-gv="av:Mirar cómo quedó la pileta:420">⏰ Avisame en 7 horas</button>';
+      cta = '<button class="btn gv__cta" data-gv="sig">Listo, ya está filtrando</button>' + gvBtnAviso('clarif', 'Mirar cómo quedó la pileta', 420, '⏰ Avisame en 7 horas');
     }
   } else if(paso === 'filtrar'){
     stk = 'ok'; jose = 'Ya casi. Si al otro día ves polvillo en el fondo, es lo que juntó el clarificador: se barre y listo.';
@@ -1362,7 +1362,7 @@ function gvPintar(anim){
   } else if(paso === 'noche'){
     stk = 'invierno2'; jose = 'Ahora, paciencia 😌 Con el agua quieta, el clarificador junta la suciedad y la baja al fondo. Mañana la barremos.';
     cont = gvPaso(np, tot, 'Dejala quieta hasta mañana', ['Pasadas las horas de filtro, <b>apagá la bomba</b> (o dejala en automático para que frene).', 'Dejá el agua <b>quieta toda la noche</b>: así decanta lo que juntó el clarificador.', '<b>Nadie adentro</b> de la pileta.'], '');
-    cta = '<button class="btn gv__cta" data-gv="sig">Ya es mañana, sigamos</button><button class="gv__sec" data-gv="manana">⏰ Recordame mañana a las 9</button>';
+    cta = '<button class="btn gv__cta" data-gv="sig">Ya es mañana, sigamos</button>' + gvBtnAviso('noche', 'Barrer la pileta en desagote', 'manana', '⏰ Recordame mañana a las 9');
   } else if(paso === 'barrer'){
     stk = 'barre'; jose = 'A barrer lo que bajó. Despacio, que si se levanta la nube hay que esperar de nuevo.';
     cont = gvPaso(np, tot, 'Barré el fondo en desagote', ['Bomba <b>apagada</b>, multiválvula en <b>desagote</b>, y recién ahí prendé.', 'Barré <b>muy despacio</b>, desde la parte baja, en pasadas superpuestas: así lo que decantó se va a la cloaca y no al filtro.', 'Mientras desagota, <b>llenala con una manguera</b>: que el nivel <b>nunca baje del skimmer</b>.', 'Al terminar: bomba apagada, multiválvula en <b>filtrado</b> y prendé.'], OJO_BOMBA.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
@@ -1374,7 +1374,7 @@ function gvPintar(anim){
       '<button class="gv__op" data-gv="turbia">' + gvFoto({ img: 'celeste', t: 'todavía turbia' }) + '<b>Todavía turbia o verdosa</b><small>Mejoró, pero no del todo.</small></button></div>' +
       (GV.turbia ? '<div class="gv__card"><h4>Tranqui, pasa seguido</h4><ol class="gv__lista">' + (e && e.cloroX === 3 ? '<li>Si todavía está <b>verde</b>, repetí el shock esta noche (paso de shock) y volvé a barrer mañana.</li>' : '') +
         '<li>Si está <b>blancuzca o turbia</b>, tirale un poco más de <b>clarificador</b> (o floculante).</li><li>Esperá <b>1 o 2 días</b> con el agua quieta para que vuelva a asentar.</li><li>Barré de nuevo en <b>desagote</b>, despacio. Si sigue, hacé Los 12 pasos del piletero barriendo en desagote.</li></ol>' +
-        '<button class="gv__sec gv__sec--l" data-gv="av2">⏰ Recordame en 2 días volver a barrer</button>' + (e && e.pasos.indexOf('shock') >= 0 ? '<button class="gv__sec gv__sec--l" data-gv="repetir">🔁 Volver al paso del shock</button>' : '') + '</div>' : '');
+        gvBtnAviso('como', 'Volver a barrer la pileta en desagote', 2880, '⏰ Recordame en 2 días volver a barrer', true) + (e && e.pasos.indexOf('shock') >= 0 ? '<button class="gv__sec gv__sec--l" data-gv="repetir">🔁 Volver al paso del shock</button>' : '') + '</div>' : '');
     cta = '';
   } else if(paso === 'fin'){
     stk = 'festeja'; jose = '¡Bien ahí! 🏊‍♂️ La recuperaste vos. Antes de meterte, medí: cloro entre 1 y 3 ppm y pH entre 7,2 y 7,6.';
@@ -1410,14 +1410,41 @@ function gvClick(ev){
   if(a === 'repetir'){ GV.turbia = false; return gvIr(gvLista().indexOf('shock')); }
   if(a === 'reiniciar'){ GV = { i: 0, estado: null, ts: Date.now() }; gvGuardar(); return gvPintar(true); }
   if(a === 'registrar'){ gvCerrar(); GV = null; gvGuardar(); return formRegistro(); }
-  if(a.indexOf('av:') === 0){ var pa = a.split(':'); return gvAviso(pa[1], +pa[2]); }
-  if(a === 'manana'){ var m = new Date(); m.setDate(m.getDate() + 1); m.setHours(9, 0, 0, 0); return gvAviso('Barrer la pileta en desagote', Math.round((m - Date.now()) / 60000)); }
-  if(a === 'av2') return gvAviso('Volver a barrer la pileta en desagote', 2 * 24 * 60);
+  if(a === 'avc'){ var dd = b.dataset; return gvConfirmar(dd.k, dd.t, dd.m); }
+  if(a === 'avok') return gvAviso();
+  if(a === 'avno'){ var cf = $('#gvConf'); if(cf) cf.remove(); GV_CONF = null; return; }
 }
-function gvAviso(titulo, min){
-  if((!PILETA || !PILETA.id) && !DEMO) return toast('Primero cargá tu pileta para que te pueda avisar');
-  try { crearAviso(titulo, min, 'jose').then(function(){ toast('⏰ Listo, te aviso'); }, function(e){ toast(/plan gratis/i.test(e && e.message || '') ? 'Ya tenés 2 recordatorios: con la suscripción te aviso de todo' : 'No se pudo agendar'); }); }
-  catch(e){ toast('No se pudo agendar'); }
+// Recordatorios de la guía: ya vienen armados (qué y cuándo) y el usuario solo los confirma
+function gvMin(m){ if(m === 'manana'){ var d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return Math.round((d - Date.now()) / 60000); } return +m; }
+function gvBtnAviso(k, titulo, min, label, ancho){
+  var hecho = GV.av && GV.av[k] && new Date(GV.av[k].c) > new Date() && GV.av[k].t === titulo;
+  if(hecho) return '<span class="gv__avok' + (ancho ? ' gv__avok--l' : '') + '">✓ Te aviso ' + cuandoTxt(GV.av[k].c) + '</span>';
+  return '<button class="gv__sec' + (ancho ? ' gv__sec--l' : '') + '" data-gv="avc" data-k="' + k + '" data-t="' + esc(titulo) + '" data-m="' + min + '">' + label + '</button>';
+}
+var GV_CONF = null;
+function gvConfirmar(k, titulo, m){
+  var min = gvMin(m), c = new Date(Date.now() + min * 6e4).toISOString();
+  GV_CONF = { k: k, t: titulo, min: min, c: c };
+  var v = $('#gvConf'); if(v) v.remove();
+  v = document.createElement('div'); v.id = 'gvConf'; v.className = 'gv__conf';
+  v.innerHTML = '<div class="gv__confc"><img src="' + st(stAviso(titulo)) + '" alt=""><small>José te propone este recordatorio</small><b>' + esc(titulo) + '</b>' +
+    '<span class="gv__confh">⏰ ' + cap1(cuandoTxt(c)) + '</span><p>Te llega la notificación al celular y la ves en "Lo que sigue".</p>' +
+    '<button class="btn gv__cta" data-gv="avok">Confirmar recordatorio</button><button class="gv__sec" data-gv="avno">Ahora no</button></div>';
+  $('#gv').appendChild(v);
+}
+function gvAviso(){
+  var x = GV_CONF; if(!x) return;
+  var cerrar = function(){ var v = $('#gvConf'); if(v) v.remove(); GV_CONF = null; };
+  if((!PILETA || !PILETA.id) && !DEMO){ cerrar(); return toast('Primero cargá tu pileta para que te pueda avisar'); }
+  var b = $('#gvConf [data-gv="avok"]'); if(b){ b.disabled = true; b.textContent = 'Agendando…'; }
+  crearAviso(x.t, x.min, 'jose').then(function(){
+    GV.av = GV.av || {}; GV.av[x.k] = { t: x.t, c: x.c }; gvGuardar(); cerrar(); gvPintar();
+    toast('⏰ Listo, te aviso ' + cuandoTxt(x.c));
+  }, function(e){
+    cerrar();
+    if(/plan gratis/i.test(e && e.message || '')){ gvCerrar(); return hojaSuscripcion('Avisos con José', 'En el plan gratis tenés 2 recordatorios a la vez. Con la suscripción, José te avisa de cada paso.'); }
+    toast('No se pudo agendar. Probá de nuevo.');
+  });
 }
 
 /* ---------- Cuenta: se agranda desde el ícono de arriba ---------- */
