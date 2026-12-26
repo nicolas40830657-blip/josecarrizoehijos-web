@@ -1743,6 +1743,19 @@ body.mmenu-on .ay-btn,body.mmenu-on .ay-noti{display:none}
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var AND = /Android/i.test(navigator.userAgent), ocupado = false, mostrado = false;
   var CHAT = []; try { CHAT = JSON.parse(sessionStorage.getItem('ay_chat') || '[]'); } catch(e){}
+  // Estadísticas anónimas: un número al azar por visita (sin cookies ni datos personales)
+  var SES = ''; try { SES = sessionStorage.getItem('ay_ses') || ''; if(!SES){ SES = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('ay_ses', SES); } } catch(e){ SES = Math.random().toString(36).slice(2, 12); }
+  var MOVIL = matchMedia('(max-width: 820px)').matches;
+  function ev(evento, detalle){
+    var data = JSON.stringify({ accion: 'evento', sesion: SES, evento: evento, detalle: detalle || null, movil: MOVIL });
+    try { if(navigator.sendBeacon && navigator.sendBeacon(URL_FN, new Blob([data], { type: 'text/plain' }))) return; } catch(e){}
+    try { fetch(URL_FN, { method: 'POST', body: data, keepalive: true, headers: { 'Content-Type': 'text/plain' } }); } catch(e){}
+  }
+  try { if(!sessionStorage.getItem('ay_vis')){ sessionStorage.setItem('ay_vis', '1'); ev('visita', (document.referrer && !/josecarrizoehijos/.test(document.referrer)) ? new URL(document.referrer).hostname : null); } } catch(e){}
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href*="mipileta.josecarrizoehijos.ar"]'); if(!a) return;
+    var sec = a.closest('section,[id]'); ev('clic_app', a.closest('#ayPanel') ? 'burbujita' : sec && sec.id ? sec.id : 'menu');
+  }, true);
   function guardar(){ try { sessionStorage.setItem('ay_chat', JSON.stringify(CHAT.slice(-20))); } catch(e){} }
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(mipileta\.josecarrizoehijos\.ar[\w\/.\-]*)/g, '<a href="https://$1" target="_blank" rel="noopener">$1</a>'); }
@@ -1767,7 +1780,7 @@ body.mmenu-on .ay-btn,body.mmenu-on .ay-noti{display:none}
     guardar();
   }
   function abrir(){
-    pn.classList.add('on'); btn.classList.add('abierta'); btn.setAttribute('aria-expanded', 'true'); ocultarNoti(true);
+    pn.classList.add('on'); btn.classList.add('abierta'); btn.setAttribute('aria-expanded', 'true'); ocultarNoti(true); ev('burbuja_abre');
     bienvenida(); pintar();
     try { sessionStorage.setItem('ay_visto', '1'); } catch(e){}
   }
@@ -1780,6 +1793,7 @@ body.mmenu-on .ay-btn,body.mmenu-on .ay-noti{display:none}
   chips.addEventListener('click', function(e){
     var b = e.target.closest('[data-ay]'); if(!b || ocupado) return;
     var k = b.getAttribute('data-ay');
+    ev('boton', k);
     if(k === 'wa'){ window.open(WA, '_blank', 'noopener'); return; }
     var L = LOCALES[k]; CHAT.push({ r: 'u', t: L.u }); CHAT.push({ r: 'j', t: L.t, cta: L.cta }); guardar(); pintar();
   });
@@ -1788,7 +1802,7 @@ body.mmenu-on .ay-btn,body.mmenu-on .ay-noti{display:none}
     var t = inp.value.trim(); if(!t || ocupado) return;
     inp.value = ''; CHAT.push({ r: 'u', t: t }); ocupado = true; env.disabled = true; pintar();
     var hist = CHAT.filter(function(m){ return m.t; }).slice(-8).map(function(m){ return { rol: m.r === 'u' ? 'usuario' : 'jose', texto: m.t }; });
-    fetch(URL_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensajes: hist }) })
+    fetch(URL_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensajes: hist, sesion: SES, movil: MOVIL }) })
       .then(function(r){ return r.json(); })
       .then(function(d){ CHAT.push({ r: 'j', t: d.texto || 'Uy, no te pude responder ahora 😅 Probá de nuevo o escribinos por WhatsApp al 223 540-5578.', cta: !!d.texto && /registr|instal|abr[ií]|gratis|prob/i.test(d.texto) }); })
       .catch(function(){ CHAT.push({ r: 'j', t: 'Uy, se cortó la conexión 😅 Probá de nuevo en un ratito o escribinos por WhatsApp al 223 540-5578.' }); })
@@ -1797,7 +1811,7 @@ body.mmenu-on .ay-btn,body.mmenu-on .ay-noti{display:none}
   // Aparece después de que se ve la primera parte de la web: a los 6 s o al bajar un poco
   function aparecer(){
     if(mostrado) return; mostrado = true;
-    btn.classList.add('show');
+    btn.classList.add('show'); ev('burbuja_vista');
     setTimeout(function(){ btn.classList.add('wig'); }, 600);
     var vista = false; try { vista = sessionStorage.getItem('ay_noti') || sessionStorage.getItem('ay_visto'); } catch(e){}
     if(!vista){ setTimeout(function(){ if(!pn.classList.contains('on')) noti.classList.add('show'); }, 1400); setTimeout(function(){ ocultarNoti(false); }, 14000); }
