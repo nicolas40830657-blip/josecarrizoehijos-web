@@ -23,18 +23,18 @@
 <meta name="theme-color" content="#041437">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=202612261608">
+<link rel="manifest" href="manifest.webmanifest?v=202612261617">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi pileta">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612261608">
-<link rel="stylesheet" href="css/duenos.css?v=202612261608">
+<link rel="stylesheet" href="css/app.css?v=202612261617">
+<link rel="stylesheet" href="css/duenos.css?v=202612261617">
 </head>
 <body>
-<script src="js/splash.js?v=202612261608" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
+<script src="js/splash.js?v=202612261617" data-logo="img/logo-blanco.png" data-equipo="img/equipo-cut.webp"></script>
 
 <div class="gate" id="gate" hidden></div>
 
@@ -129,7 +129,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/comun.js?v=202612261608"></script>
+<script src="js/comun.js?v=202612261617"></script>
 <script>
 /* ==========================================================================
    MI PILETA PARA DUEÑOS — pantalla de Inicio
@@ -1303,7 +1303,7 @@ function gvPintar(anim){
     cta = '<button class="btn gv__cta" data-gv="sus">' + (puedeProbar() ? '🎁 Probá 7 días gratis' : 'Suscribirme') + '</button>';
   } else if(paso === 'intro'){
     stk = 'verde'; jose = '¡Vamos a recuperar tu pileta! 💚 Te guío paso a paso, con las cantidades para tu pileta. Primero vemos cómo está.';
-    cont = '<div class="gv__intro"><span class="gv__tag">Videoteca · Guía interactiva</span><h2>Recuperá tu<br><em>pileta verde</em></h2><p>El método de José Carrizo: diagnóstico, productos, tratamiento y barrido, según cómo esté tu agua.</p>' +
+    cont = '<div class="gv__intro"><img class="gv__sapo" src="' + st('dias-7') + '" alt="José con un sapito en la gorra"><span class="gv__tag">Videoteca · Guía interactiva</span><h2>Recuperá tu<br><em>pileta verde</em></h2><p>El método de José Carrizo: diagnóstico, productos, tratamiento y barrido, según cómo esté tu agua.</p>' +
       '<div class="gv__tira">' + ['verde', 'turquesa', 'lechosa', 'turbia', 'cristalina'].map(function(x){ return '<img src="img/estados/' + x + '.webp" alt="">'; }).join('<span>›</span>') + '</div></div>';
     cta = '<button class="btn gv__cta" data-gv="sig">Empezar</button>';
   } else if(paso === 'estado'){
@@ -3504,7 +3504,7 @@ function pintarVideoteca(){
         if(!(m.clases || []).some(function(c){ return c.tiene_video; })){
           var col = '--c1:' + esc((m.colores || [])[0] || '#2FB57A') + ';--c2:' + esc((m.colores || [])[1] || '#0B4D3A');
           return '<section class="vt-fila"><div class="vt-fila__h"><h3>' + esc(m.titulo) + '</h3><span class="pill">Próximamente</span></div><div class="desl vt-desl">' +
-            (m.id === 'shock' ? '<button class="vt-prox vt-prox--gv" data-gverde style="' + col + '"><img src="' + st('verde') + '" alt=""><small>Guía interactiva</small><b>José te guía paso a paso</b><span>Elegí cómo está tu pileta y te digo si se recupera, qué productos necesitás y cada paso, con las dosis para tu pileta.</span><em>' + (GV && GV.i > 1 ? 'Seguir: ' + (GV_NOMBRE[gvPasoActual()] || 'la guía') + ' →' : 'Empezar la guía →') + '</em></button>'
+            (m.id === 'shock' ? '<button class="vt-prox vt-prox--gv" data-gverde style="' + col + '"><img src="' + st('dias-7') + '" alt=""><small>Guía interactiva</small><b>José te guía paso a paso</b><span>Elegí cómo está tu pileta y te digo si se recupera, qué productos necesitás y cada paso, con las dosis para tu pileta.</span><em>' + (GV && GV.i > 1 ? 'Seguir: ' + (GV_NOMBRE[gvPasoActual()] || 'la guía') + ' →' : 'Empezar la guía →') + '</em></button>'
               : '<button class="vt-prox" data-vguia style="' + col + '"><img src="' + st('agente') + '" alt=""><small>Mientras tanto</small><b>José te guía paso a paso</b><span>Los mismos pasos del curso, en el chat, con las dosis para tu pileta.</span><em>Empezar la guía →</em></button>') +
             '<div class="vt-prox vt-prox--v" style="' + col + '"><span class="vt-prox__ic">🎬</span><small>Próximamente</small><b>Los videos oficiales</b><span>' + esc(m.descripcion || 'Estamos grabando las clases.') + '</span></div></div></section>';
         }
